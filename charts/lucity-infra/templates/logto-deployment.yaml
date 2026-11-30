@@ -47,7 +47,7 @@ spec:
       initContainers:
         # Wait for CNPG PostgreSQL to be ready
         - name: wait-for-postgres
-          image: busybox:1.37
+          image: busybox:1.38
           command: ['sh', '-c', 'until nc -z $POSTGRES_HOST $POSTGRES_PORT; do echo "waiting for postgres..."; sleep 2; done']
           env:
             - name: POSTGRES_HOST
