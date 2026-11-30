@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
 
 WORKDIR /workspace
 ENV GOWORK=off
@@ -16,7 +16,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     cd services/agent && \
     GOOS=$TARGETOS GOARCH=$TARGETARCH CGO_ENABLED=0 go build -ldflags="-s -w" -o /out/agent ./cmd/agent
 
-FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS harnesses
+FROM --platform=$BUILDPLATFORM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530 AS harnesses
 
 ARG TARGETARCH
 WORKDIR /opt/harness
@@ -27,7 +27,7 @@ RUN NPM_CPU=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) && \
     ln -s "../$OPENCODE/bin/opencode" node_modules/.bin/opencode && \
     npm cache clean --force
 
-FROM node:24-bookworm-slim
+FROM node:24-bookworm-slim@sha256:873f586f3794f52281bd039bf02c048a0be08fde619338f9941bad1eb6b34530
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends ca-certificates curl git ripgrep && \
