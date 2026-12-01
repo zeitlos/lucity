@@ -73,6 +73,12 @@
       "enabled": false
     },
     {
+      "description": "The release guard parses post-rendered manifests with kio exactly as Helm does; kyaml stays on the version Helm requires and moves with Helm",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["sigs.k8s.io/kustomize/kyaml"],
+      "enabled": false
+    },
+    {
       "description": "Platform images are tagged per release by the release workflow",
       "matchManagers": ["helm-values"],
       "matchPackageNames": ["ghcr.io/zeitlos/lucity/**"],
