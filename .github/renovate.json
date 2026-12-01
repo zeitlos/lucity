@@ -220,15 +220,6 @@
       "groupName": "docs npm non-major"
     },
     {
-      "description": "The 2.1.2 pin shapes llms-full.txt escaping; check the output before moving it",
-      "matchFileNames": ["docs/package.json"],
-      "matchDepTypes": ["overrides"],
-      "matchPackageNames": ["mdast-util-to-markdown"],
-      "groupName": null,
-      "dependencyDashboardApproval": true,
-      "addLabels": ["planned"]
-    },
-    {
       "description": "A fresh docs lockfile fails on an esbuild peer conflict and pulls a docus release that breaks prerendering",
       "matchFileNames": ["docs/package.json"],
       "matchUpdateTypes": ["lockFileMaintenance"],

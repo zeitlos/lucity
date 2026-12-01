@@ -160,7 +160,7 @@ engines:
     "17":
       image:
         repository: ghcr.io/cloudnative-pg/postgresql
-        tag: 17.12-202611230809-standard-bookworm
+        tag: 17.12-202611300810-standard-bookworm
   valkey:
     "8":
       image:
@@ -169,7 +169,7 @@ engines:
     "9":
       image:
         repository: valkey/valkey
-        tag: 9.2.0-alpine
+        tag: 9.2.1-alpine
 
 databases:
   postgres: {}
