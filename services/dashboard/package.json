@@ -49,7 +49,7 @@
     "@graphql-codegen/cli": "^8.0.0",
     "@graphql-codegen/client-preset": "^7.0.0",
     "@graphql-codegen/introspection": "7.0.0",
-    "@tsconfig/node24": "^24.0.5",
+    "@tsconfig/node26": "^26.0.0",
     "@types/markdown-it": "^14.1.2",
     "@types/node": "^26.6.3",
     "@vitejs/plugin-vue": "^6.0.9",
