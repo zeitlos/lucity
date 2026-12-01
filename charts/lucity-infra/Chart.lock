@@ -1,7 +1,7 @@
 dependencies:
 - name: zot
   repository: http://zotregistry.dev/helm-charts
-  version: 0.1.125
+  version: 0.1.136
 - name: cloudnative-pg
   repository: https://cloudnative-pg.github.io/charts
   version: 0.29.1
@@ -35,5 +35,5 @@ dependencies:
 - name: agentgateway
   repository: oci://cr.agentgateway.dev/charts
   version: v1.7.0
-digest: sha256:07969203e61136d68b9cd011b1757661aee5ee43cc0d02fd93765002c667320b
-generated: "2026-11-30T03:22:05.258630749Z"
+digest: sha256:ddb4cb2eaf5ed0311d2c1995b217bc61edd2b37728c368d095b0e0265b7dff8a
+generated: "2026-12-01T16:18:02.651806+01:00"
