@@ -185,7 +185,7 @@
     },
     {
       "description": "The Node runtime and its tsconfig base move together",
-      "matchPackageNames": ["node", "/^@tsconfig/node\\d+$/"],
+      "matchPackageNames": ["node", "actions/node-versions", "/^@tsconfig/node\\d+$/"],
       "matchUpdateTypes": ["major", "replacement"],
       "groupName": "node"
     },
