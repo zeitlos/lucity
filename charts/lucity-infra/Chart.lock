@@ -1,13 +1,13 @@
 dependencies:
 - name: zot
   repository: http://zotregistry.dev/helm-charts
-  version: 0.1.125
+  version: 0.1.136
 - name: cloudnative-pg
   repository: https://cloudnative-pg.github.io/charts
-  version: 0.29.1
+  version: 0.29.2
 - name: plugin-barman-cloud
   repository: https://cloudnative-pg.github.io/charts
-  version: 0.8.1
+  version: 0.9.0
 - name: victoria-metrics-single
   repository: https://victoriametrics.github.io/helm-charts/
   version: 0.52.0
@@ -35,5 +35,5 @@ dependencies:
 - name: agentgateway
   repository: oci://cr.agentgateway.dev/charts
   version: v1.7.0
-digest: sha256:6401720aeaacaec2e66611cb004f26d4dd0b7b8b3bbbd12941ff483b51583feb
-generated: "2026-12-01T16:45:07.206843+01:00"
+digest: sha256:cebe02e344d183a9a09325e3141fabd82a7def70cdc0aec369f8e6d6db17431c
+generated: "2026-12-01T16:53:54.833786+01:00"
