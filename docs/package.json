@@ -24,7 +24,7 @@
     "playwright": "^1.63.0"
   },
   "overrides": {
-    "mdast-util-to-markdown": "2.1.2"
+    "mdast-util-to-markdown": "2.2.5"
   },
   "engines": {
     "node": ">=24"
