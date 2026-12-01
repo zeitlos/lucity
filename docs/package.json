@@ -12,7 +12,6 @@
   "dependencies": {
     "@nuxt/content": "^3.16.1",
     "@nuxt/ui": "^4.11.3",
-    "@nuxtjs/sitemap": "^8.6.1",
     "better-sqlite3": "^12.5.0",
     "docus": "^5.15.0",
     "flo-mat": "^4.1.4",

@@ -1,5 +1,4 @@
 export default defineNuxtConfig({
-  modules: ['@nuxtjs/sitemap'],
   css: ['~/assets/css/fonts.css'],
   site: {
     url: 'https://lucity.cloud',
