@@ -35,7 +35,7 @@ dependencies:
     repository: "https://grafana-community.github.io/helm-charts"
     condition: grafana.enabled
   - name: traefik
-    version: "41.6.1"
+    version: "43.0.0"
     repository: "https://traefik.github.io/charts"
     condition: traefik.enabled
   - name: hcloud-exporter
