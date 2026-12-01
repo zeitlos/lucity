@@ -24,8 +24,8 @@
     "vue": "3.5.46"
   },
   "devDependencies": {
-    "@graphql-codegen/cli": "7.4.6",
-    "@graphql-codegen/client-preset": "6.2.3",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.1",
     "@tsconfig/node24": "24.0.6",
     "@types/node": "26.6.11",
     "@vitejs/plugin-vue": "6.0.11",

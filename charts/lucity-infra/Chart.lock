@@ -19,7 +19,7 @@ dependencies:
   version: 0.54.0
 - name: grafana
   repository: https://grafana-community.github.io/helm-charts
-  version: 13.7.0
+  version: 14.7.0
 - name: traefik
   repository: https://traefik.github.io/charts
   version: 41.6.1
@@ -35,5 +35,5 @@ dependencies:
 - name: agentgateway
   repository: oci://cr.agentgateway.dev/charts
   version: v1.7.0
-digest: sha256:f97a97277238e057d3fc47f42698443e19ab0215c4eb1a4e20191db1e30ec903
-generated: "2026-12-01T16:17:08.340709+01:00"
+digest: sha256:7ffbeafb82641009df40a4e13385316020631326ec1e5c1c2d2827f328db42ee
+generated: "2026-12-01T16:44:02.32539+01:00"

@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	gh "github.com/google/go-github/v92/github"
+	gh "github.com/google/go-github/v93/github"
 )
 
 var ErrTreeTruncated = errors.New("tree has too many entries to list")
