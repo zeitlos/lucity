@@ -11,6 +11,10 @@ zot:
   service:
     type: ClusterIP
     port: 5000
+  # -- A cold start parses every repository before zot answers; the chart's
+  # default allows only about 35s.
+  startupProbe:
+    failureThreshold: 30
 
 # -- Gateway resource configuration
 # Set enabled: true and configure listeners for your environment.
