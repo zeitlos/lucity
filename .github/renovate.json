@@ -266,6 +266,7 @@
       "matchFileNames": ["charts/lucity-app/values.yaml"],
       "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "valkey/valkey"],
       "groupName": "tenant engine images",
+      "schedule": ["before 6am on the first day of the month"],
       "dependencyDashboardApproval": true,
       "addLabels": ["planned", "tier:workload"]
     },
@@ -274,6 +275,7 @@
       "matchFileNames": ["charts/lucity-infra/values.yaml"],
       "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "valkey/valkey"],
       "groupName": "platform engine images",
+      "schedule": ["before 6am on the first day of the month"],
       "dependencyDashboardApproval": true,
       "addLabels": ["planned"]
     }
