@@ -450,7 +450,7 @@ rybbit:
     storageClass: ""
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 17.12-202611230809-system-bookworm
+      tag: 17.12-202611300810-system-bookworm
     database: analytics
     resources:
       requests:
@@ -1372,7 +1372,7 @@ logto:
     storageClass: ""
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 17.12-202611230809-system-bookworm
+      tag: 17.12-202611300810-system-bookworm
     resources:
       requests:
         cpu: 100m
