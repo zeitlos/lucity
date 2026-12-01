@@ -611,7 +611,15 @@ func (c *Client) AddCustomDomain(ctx context.Context, serviceID platform.Service
 		return nil, err
 	}
 
-	if !slices.ContainsFunc(current.Endpoints, func(endpoint platform.Endpoint) bool { return endpoint.Host == hostname }) {
+	updated := slices.Clone(current.Endpoints)
+
+	if i := slices.IndexFunc(updated, func(endpoint platform.Endpoint) bool { return endpoint.Host == hostname }); i >= 0 {
+		updated[i].RedirectTo = redirectTo
+	} else {
+		updated = append(updated, platform.Endpoint{Host: hostname, RedirectTo: redirectTo})
+	}
+
+	if c.countedDomains(updated) > c.countedDomains(current.Endpoints) {
 		capabilities, err := c.freshCapabilities(ctx, serviceID.Workspace)
 
 		if err != nil {

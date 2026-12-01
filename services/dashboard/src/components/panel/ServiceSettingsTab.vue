@@ -875,7 +875,32 @@ const cpuAboveLimit = computed(() => aboveLimit(capabilities.value?.services.cpu
 const memoryAboveLimit = computed(() => aboveLimit(capabilities.value?.services.memory, resources.value?.memory));
 
 const newDomainGated = computed(() => capabilities.value?.customDomains.availability === Availability.PlanRequired);
-const domainGated = computed(() => !isDomainUpdate.value && newDomainGated.value);
+type CustomDomain = { host: string; redirectTo?: string | null };
+
+function countedDomains(domains: CustomDomain[]): number {
+  const served = new Set(domains.filter(d => !d.redirectTo).map(d => d.host));
+  const redirected = new Set<string>();
+  let count = 0;
+  for (const domain of domains) {
+    if (domain.redirectTo && served.has(domain.redirectTo) && !redirected.has(domain.redirectTo)) {
+      redirected.add(domain.redirectTo);
+      continue;
+    }
+    count++;
+  }
+  return count;
+}
+
+const addsCountedDomain = computed(() => {
+  const host = normalizedHostname.value;
+  const redirectTo = requestedRedirect.value || null;
+  const updated: CustomDomain[] = existingEndpoint.value
+    ? customEndpoints.value.map(d => (d.host === host ? { host, redirectTo } : d))
+    : [...customEndpoints.value, { host, redirectTo }];
+  return countedDomains(updated) > countedDomains(customEndpoints.value);
+});
+
+const domainGated = computed(() => addsCountedDomain.value && newDomainGated.value);
 
 function addDomainClicked() {
   const gate = capabilities.value?.customDomains;
