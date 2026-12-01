@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	gh "github.com/google/go-github/v92/github"
+	gh "github.com/google/go-github/v93/github"
 )
 
 func (a *App) Branches(ctx context.Context, installationID int64, repository string) ([]string, error) {

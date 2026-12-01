@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	gh "github.com/google/go-github/v92/github"
+	gh "github.com/google/go-github/v93/github"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/metadata"
 

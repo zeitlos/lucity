@@ -26,12 +26,14 @@ type claudeCode struct {
 type claudeSettings struct {
 	Permissions                     claudePermissions `json:"permissions"`
 	AllowManagedPermissionRulesOnly bool              `json:"allowManagedPermissionRulesOnly"`
+	IdleCompaction                  bool              `json:"idleCompaction"`
 }
 
 type claudePermissions struct {
 	Allow                        []string `json:"allow"`
 	Ask                          []string `json:"ask"`
 	Deny                         []string `json:"deny"`
+	DefaultMode                  string   `json:"defaultMode"`
 	DisableBypassPermissionsMode string   `json:"disableBypassPermissionsMode"`
 }
 
@@ -40,6 +42,7 @@ func (c *claudeCode) Configure() error {
 		Allow:                        append([]string{}, claudeBuiltinTools...),
 		Ask:                          []string{},
 		Deny:                         []string{"AskUserQuestion"},
+		DefaultMode:                  "default",
 		DisableBypassPermissionsMode: "disable",
 	}
 	for _, connector := range c.agent.Connectors {

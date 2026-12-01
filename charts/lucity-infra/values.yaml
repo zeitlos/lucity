@@ -11,6 +11,10 @@ zot:
   service:
     type: ClusterIP
     port: 5000
+  # -- A cold start parses every repository before zot answers; the chart's
+  # default allows only about 35s.
+  startupProbe:
+    failureThreshold: 30
 
 # -- Gateway resource configuration
 # Set enabled: true and configure listeners for your environment.
@@ -450,7 +454,7 @@ rybbit:
     storageClass: ""
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 17.12-202611230809-system-bookworm
+      tag: 17.12-202611300810-system-bookworm
     database: analytics
     resources:
       requests:
@@ -1360,7 +1364,7 @@ logto:
   replicaCount: 2
   image:
     repository: ghcr.io/logto-io/logto
-    tag: "1.44.0"
+    tag: "1.46.0"
     pullPolicy: IfNotPresent
   endpoint: ""              # public URL, e.g. https://id.lucity.cloud
   route:
@@ -1372,7 +1376,7 @@ logto:
     storageClass: ""
     image:
       repository: ghcr.io/cloudnative-pg/postgresql
-      tag: 17.12-202611230809-system-bookworm
+      tag: 17.12-202611300810-system-bookworm
     resources:
       requests:
         cpu: 100m

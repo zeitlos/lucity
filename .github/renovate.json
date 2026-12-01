@@ -179,6 +179,32 @@
       "allowedVersions": "<7"
     },
     {
+      "description": "npm 12 refuses Tailwind's oxide-wasm32-wasi tarball (EALLOWREMOTE) on a fresh resolve; move with the Node release that bundles npm 12",
+      "matchDepNames": ["npm"],
+      "allowedVersions": "<12"
+    },
+    {
+      "description": "The Node runtime and its tsconfig base move together",
+      "matchPackageNames": ["node", "/^@tsconfig/node\\d+$/"],
+      "matchUpdateTypes": ["major", "replacement"],
+      "groupName": "node"
+    },
+    {
+      "description": "Generated types change with a codegen major",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@graphql-codegen/**"],
+      "matchUpdateTypes": ["major"],
+      "prBodyNotes": [
+        "Generated types must be regenerated: run `npm run codegen` in `services/dashboard` and `services/cockpit/web` and push the result. CI fails until it matches."
+      ]
+    },
+    {
+      "description": "13.x runs node-gyp despite its bundled prebuilds (WiseLibs/better-sqlite3#1516) and the docs image has no compiler; docus reads content through node:sqlite, so the driver only satisfies a peer",
+      "matchFileNames": ["docs/package.json"],
+      "matchPackageNames": ["better-sqlite3"],
+      "allowedVersions": "<13"
+    },
+    {
       "matchFileNames": ["services/dashboard/package.json"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "dashboard npm non-major"
@@ -192,15 +218,6 @@
       "matchFileNames": ["docs/package.json"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "docs npm non-major"
-    },
-    {
-      "description": "The 2.1.2 pin shapes llms-full.txt escaping; check the output before moving it",
-      "matchFileNames": ["docs/package.json"],
-      "matchDepTypes": ["overrides"],
-      "matchPackageNames": ["mdast-util-to-markdown"],
-      "groupName": null,
-      "dependencyDashboardApproval": true,
-      "addLabels": ["planned"]
     },
     {
       "description": "A fresh docs lockfile fails on an esbuild peer conflict and pulls a docus release that breaks prerendering",
@@ -229,12 +246,26 @@
       "groupName": "agentgateway"
     },
     {
-      "description": "traefik keeps its CRDs in crds/, which upgrades skip; zot is a single-replica registry, so every bump is a registry outage",
+      "description": "traefik keeps its CRDs in crds/, which upgrades skip",
       "matchManagers": ["helmv3"],
-      "matchDepNames": ["traefik", "zot"],
+      "matchDepNames": ["traefik"],
       "groupName": null,
       "dependencyDashboardApproval": true,
-      "addLabels": ["planned"]
+      "addLabels": ["planned"],
+      "prBodyNotes": [
+        "Apply the CRDs on each cluster before the infra deploy, dev first: `helm show crds traefik --repo https://traefik.github.io/charts --version {{{newVersion}}} | kubectl --context <cluster> apply --server-side --force-conflicts -f -`"
+      ]
+    },
+    {
+      "description": "zot is a single-replica registry, so every bump is a registry outage",
+      "matchManagers": ["helmv3"],
+      "matchDepNames": ["zot"],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"],
+      "prBodyNotes": [
+        "Restarts the registry: deploy the infra release while no build Jobs run in `lucity-builds`, and check that zot passes its startup probe and logs no errors afterwards."
+      ]
     },
     {
       "description": "Logto runs schema migrations on rollout; ClickHouse has no backup",
@@ -244,9 +275,10 @@
       "addLabels": ["planned"]
     },
     {
-      "description": "LTS releases only",
+      "description": "Stays on the 26.3 LTS line Rybbit pins; a new line moves by hand once Rybbit moves, since ClickHouse has no backup",
       "matchPackageNames": ["clickhouse/clickhouse-server"],
-      "allowedVersions": "/^\\d+\\.(3|8)\\.\\d+\\.\\d+$/"
+      "allowedVersions": "/^26\\.3\\.\\d+\\.\\d+$/",
+      "schedule": ["before 6am on the first day of the month"]
     },
     {
       "description": "Immutable CloudNativePG tags: the build timestamp counts as the patch, the flavor must stay the same",
@@ -266,6 +298,7 @@
       "matchFileNames": ["charts/lucity-app/values.yaml"],
       "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "valkey/valkey"],
       "groupName": "tenant engine images",
+      "schedule": ["before 6am on the first day of the month"],
       "dependencyDashboardApproval": true,
       "addLabels": ["planned", "tier:workload"]
     },
@@ -274,6 +307,7 @@
       "matchFileNames": ["charts/lucity-infra/values.yaml"],
       "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "valkey/valkey"],
       "groupName": "platform engine images",
+      "schedule": ["before 6am on the first day of the month"],
       "dependencyDashboardApproval": true,
       "addLabels": ["planned"]
     }
