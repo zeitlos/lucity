@@ -13,7 +13,7 @@ import (
 	"time"
 
 	containername "github.com/google/go-containerregistry/pkg/name"
-	gh "github.com/google/go-github/v92/github"
+	gh "github.com/google/go-github/v93/github"
 	"k8s.io/apimachinery/pkg/api/resource"
 
 	"github.com/zeitlos/lucity/pkg/auth"
