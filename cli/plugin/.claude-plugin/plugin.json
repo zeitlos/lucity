@@ -1,6 +1,6 @@
 {
   "name": "lucity",
-  "description": "Deploy software to Lucity with one prompt — zero-config builds, PostgreSQL, Redis, S3-compatible storage.",
+  "description": "Deploy software to Lucity with one prompt: zero-config builds, PostgreSQL, Redis, S3-compatible storage.",
   "author": {
     "name": "zeitlos",
     "url": "https://github.com/zeitlos/lucity"

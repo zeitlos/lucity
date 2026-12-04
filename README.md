@@ -10,7 +10,7 @@
 </p>
 
 <p>
-  Lucity is an open-source Vercel/Railway/Heroku alternative deliberately designed to avoid lock-in. Push to deploy, one-click PostgreSQL, Redis and object storage.
+  The European open source alternative to Vercel, Heroku and Railway. Connect a repo and Lucity runs it, with databases, domains, backups and scaling built in.
 </p>
 
 <p>
