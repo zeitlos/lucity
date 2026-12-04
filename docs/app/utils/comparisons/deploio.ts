@@ -10,7 +10,7 @@ export const deploio: Comparison = {
   intro: 'Deploio and Lucity are both European platforms that turn a repository into a running app, with databases and object storage next to it. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Deploio is a careful, well-documented platform from Nine, a Swiss hosting company since 1999, built together with an agency that ran on Heroku for years.',
   sources: "Deploio's guides, Nine's docs and pricing",
-  short: 'Both are run by Swiss companies, and both feel familiar if you know Heroku. Deploio keeps everything in Zürich, on infrastructure Nine has run for decades, with buildpacks, fixed sizes, and deploy, worker and scheduled jobs. Lucity hosts in Germany and France, bills on use, and adds what Deploio leaves out today: volumes, a database standby with point-in-time recovery, autoscaling, checks for leaked keys and vulnerabilities, and an open-source platform you can run yourself.',
+  short: 'Both are run by Swiss companies, and both feel familiar if you know Heroku. Deploio keeps everything in Zürich, on infrastructure Nine has run for decades, with buildpacks, fixed sizes, and deploy, worker and scheduled jobs. Lucity hosts in Germany and France, bills on use, and adds what Deploio leaves out today: volumes, replicated databases with point-in-time recovery, autoscaling, checks for leaked keys and vulnerabilities, and an open-source platform you can run yourself.',
   fitOther: [
     'Your data has to stay in Switzerland, by contract or by regulation.',
     'Your auditors ask for ISO 27001 or FINMA-relevant reports from the data centre.',
@@ -228,7 +228,7 @@ export const deploio: Comparison = {
     },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby on another machine and restores to a point in time you pick, down to the second, from the dashboard. Deploio has no failover in self-service and keeps daily backups that you restore by hand or through support.',
+      text: 'Every Postgres database is replicated to another machine and restores to a point in time you pick, down to the second, from the dashboard. Deploio has no failover in self-service and keeps daily backups that you restore by hand or through support.',
     },
     {
       title: 'Paying for use, and autoscaling.',
@@ -265,7 +265,7 @@ export const deploio: Comparison = {
       text: 'Nine is an established hosting company with office-hours support and a paid 24/7 emergency line. Lucity is a small team, and the person answering your email probably wrote the code.',
     },
   ],
-  priceIntro: 'Deploio sells five fixed sizes, billed by the minute they run, and a paused app costs nothing. Lucity bills what the app actually uses. For the three setups below Lucity comes out lower, and its databases include a standby that Deploio does not offer in self-service. Deploio prices are in Swiss francs before VAT, Lucity prices in euros.',
+  priceIntro: 'Deploio sells five fixed sizes, billed by the minute they run, and a paused app costs nothing. Lucity bills what the app actually uses. For the three setups below Lucity comes out lower, and its databases are replicated, which Deploio does not offer in self-service. Deploio prices are in Swiss francs before VAT, Lucity prices in euros.',
   prices: [
     {
       setup: 'Side project',
@@ -279,20 +279,20 @@ export const deploio: Comparison = {
       setup: 'Small production app',
       detail: 'Two instances using 0.1 vCPU and 400 MB each, Postgres using 0.05 vCPU and 0.5 GB with 10 GB of disk, 50 GB of traffic.',
       other: 'CHF 57.00',
-      otherNote: 'Two Mini instances and shared Economy Postgres, without a standby; with dedicated Business XS, CHF 103.20',
+      otherNote: 'Two Mini instances and shared Economy Postgres, without replication; with dedicated Business XS, CHF 103.20',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and point-in-time recovery',
+      lucityNote: 'Postgres replicated, with point-in-time recovery',
     },
     {
       setup: 'Growing team',
       detail: 'Four instances using 0.25 vCPU and 800 MB each, Postgres using 0.25 vCPU and 4 GB with 100 GB of disk, 500 GB of traffic, five people.',
       other: 'CHF 256.00',
-      otherNote: 'Four Standard-1 instances and Business S Postgres with 100 GB, without a standby',
+      otherNote: 'Four Standard-1 instances and Business S Postgres with 100 GB, without replication',
       lucity: '€172.00',
-      lucityNote: 'Pro, Postgres with a standby',
+      lucityNote: 'Pro, Postgres replicated',
     },
   ],
-  priceMethod: "Deploio: the list price of the smallest size and database plan that fits each setup, from Deploio's pricing page and Nine's docs on 12 November 2026, before 8.1% Swiss VAT. Business storage beyond the included 20 GB is CHF 1.60 per 10 GB. We found no charge for app traffic on Deploio's price list. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because of its standby. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
+  priceMethod: "Deploio: the list price of the smallest size and database plan that fits each setup, from Deploio's pricing page and Nine's docs on 12 November 2026, before 8.1% Swiss VAT. Business storage beyond the included 20 GB is CHF 1.60 per 10 GB. We found no charge for app traffic on Deploio's price list. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because it is replicated. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
   moveIntro: 'Both deploy from a repository with environment variables and managed Postgres, so most apps move without code changes. Check two things first: the build, since Lucity uses Railpack instead of buildpacks and ignores Dockerfiles, and any MySQL database, which Lucity does not manage.',
   map: [
     ['Organisation', 'Workspace'],
@@ -301,7 +301,7 @@ export const deploio: Comparison = {
     ['Deploy job', 'Chained in front of the start command'],
     ['Worker job', 'A second service from the same repository, without a domain'],
     ['Scheduled job', 'No counterpart yet'],
-    ['Postgres, Economy or Business', 'Postgres, with a standby'],
+    ['Postgres, Economy or Business', 'Postgres, replicated'],
     ['MySQL', 'No managed counterpart'],
     ['Key-value store', 'Key-value store'],
     ['Bucket', 'Bucket'],

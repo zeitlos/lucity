@@ -10,12 +10,13 @@ export const heroku: Comparison = {
   intro: 'Heroku made “push your code and it runs” normal, and Lucity borrows plenty of its ideas. This page explains where the two differ today, to help you pick the one that fits your project.',
   respect: 'Heroku invented much of what platforms like Lucity do, from buildpacks to the twelve-factor app.',
   sources: "Heroku's Dev Center, pricing and changelog",
-  short: "Heroku is the original: mature, documented in depth, with pipelines, review apps (an app for every pull request), a large add-on marketplace and a tight fit with Salesforce. It sells fixed dyno and database sizes and keeps its standard runtime simple: no volumes, no buckets, no private network. And since February 2026 Heroku is in a sustaining engineering model: it keeps running and gets fixes, but no new features. For a new project that matters, because what Heroku can't do today, it likely never will. Lucity, on the other hand, is under active development, bills what your app uses, includes volumes, buckets and private networking, gives every database a standby and point-in-time recovery, and is open source and European.",
+  short: "Heroku is the original: mature, documented in depth, with pipelines, review apps (an app for every pull request), a large add-on marketplace and a tight fit with Salesforce. It sells fixed dyno and database sizes and keeps its standard runtime simple: no volumes, no buckets, no private network. But since February 2026 Heroku is in a sustaining engineering model: it keeps running and gets fixes, but no new features. For a new project that matters, because what Heroku can't do today, it likely never will. Lucity, on the other hand, is under active development, bills only what your app uses, includes volumes, buckets and private networking, replicates every database with point-in-time recovery, and is open source and European.",
   fitOther: [
-    'You rely on review apps for every pull request, pipelines with promotion, or Heroku CI.',
+    "You're already deep in the Heroku ecosystem and need nothing it doesn't offer today.",
+    'You rely on review apps for every pull request, or on promoting a build from staging to production.',
     'You work with Salesforce: Heroku Connect, AppLink or Agentforce.',
     'You need many regions, HIPAA or PCI, and can pay for Private Spaces or Shield.',
-    'Your team knows Heroku well, and its add-ons cover what you need.',
+    'You rely on offerings from the add-on catalog.',
   ],
   fitLucity: [
     'You want an open source, European platform built on open standards: your data stays in Europe, and you can run it yourself.',
@@ -24,6 +25,24 @@ export const heroku: Comparison = {
     'You want volumes and buckets built in.',
     'You want production-grade databases on every plan, not only on the expensive ones.',
   ],
+  background: {
+    title: 'Three ways to run on Heroku',
+    intro: 'What Heroku can do, and what it costs, depends on where your app runs. Unless a row says otherwise, this page describes the Common Runtime, and the prices below use it.',
+    points: [
+      {
+        title: 'Common Runtime.',
+        text: "Where most apps run, on Heroku's Cedar generation: a network shared with other customers, in the US or Ireland. Dynos cost $5 to $1,500 a month and Postgres starts at $5. Dynos only take traffic from Heroku's router, so services can't reach each other privately, and databases are open to the internet.",
+      },
+      {
+        title: 'Private Spaces.',
+        text: 'A dedicated network for one team, in one of ten regions, with private networking between apps, fixed outbound addresses and address rules for databases. A space costs about $1,000 a month before anything runs in it, Private dynos start at $125 and Private Postgres at $300. Only verified Teams can buy one. Shield, the variant for HIPAA and PCI, costs about $3,000 a month.',
+      },
+      {
+        title: 'Fir.',
+        text: "Heroku's newer generation, generally available since April 2025, built on Cloud Native Buildpacks and OpenTelemetry. It runs only in Private Spaces, so it starts at the same $1,000 a month. Autoscaling, Heroku CI, Shield and internal routing are still listed as to be added.",
+      },
+    ],
+  },
   shotsIntro: 'The same small app on both: a web service and a Postgres database. On our other comparison pages the app also has a bucket, but Heroku has no buckets of its own, so we left it out here. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
   shots: [
     {
@@ -63,7 +82,7 @@ export const heroku: Comparison = {
     },
   ],
   tableIntro: "Every row of Lucity's feature list, plus Heroku's own headline features, so the table isn't only about what Lucity happens to do. Each Heroku entry links to the page we checked.",
-  tableFoot: 'Heroku has two generations: Cedar, which most apps run on, and Fir, which runs only in Private Spaces. The table describes Cedar on the standard Common Runtime and mentions Fir where it differs.',
+  tableFoot: 'The table describes Cedar on the Common Runtime, and mentions Private Spaces and Fir where they differ.',
   other: {
     auto: { mark: 'yes', text: 'buildpacks detect nine languages', href: 'https://devcenter.heroku.com/articles/buildpacks' },
     dockerfile: {
@@ -152,7 +171,7 @@ export const heroku: Comparison = {
     explorer: { mark: 'partly', text: 'Dataclips for saved queries, no row browser', href: 'https://devcenter.heroku.com/articles/dataclips' },
     topq: { mark: 'yes', text: 'expensive queries, not on Essential', href: 'https://devcenter.heroku.com/articles/expensive-queries' },
     pgvector: { mark: 'yes', href: 'https://devcenter.heroku.com/articles/pgvector-heroku-postgres' },
-    kv: { mark: 'yes', text: 'Key-Value Store, with a standby on Premium', href: 'https://devcenter.heroku.com/articles/heroku-redis' },
+    kv: { mark: 'yes', text: 'Key-Value Store, replicated on Premium', href: 'https://devcenter.heroku.com/articles/heroku-redis' },
     otherdb: {
       mark: 'partly',
       text: 'Kafka from Heroku; MySQL, MongoDB and others as partner add-ons',
@@ -232,9 +251,10 @@ export const heroku: Comparison = {
     },
   },
   aheadOther: [
+    { title: 'Maturity.', text: 'Nearly twenty years of documentation, answers and buildpacks for almost every language.' },
     {
-      title: 'Pipelines and review apps.',
-      text: 'An app for every pull request, staging and production side by side, and promotion that moves the same build between them. Heroku CI runs your tests in the same place.',
+      title: 'Regions and compliance.',
+      text: 'Ten regions with Private Spaces, SOC 2 and ISO 27001, HIPAA and PCI with Shield, single sign-on for Teams.',
     },
     { title: 'The add-on marketplace.', text: 'Hundreds of add-ons, from logging and monitoring to MySQL and search, on one invoice.' },
     {
@@ -242,35 +262,31 @@ export const heroku: Comparison = {
       text: 'Heroku Connect syncs a Salesforce org with Postgres, and AppLink makes Heroku apps available to Flow, Apex and Agentforce. Lucity has nothing like it.',
     },
     {
-      title: 'Regions and compliance.',
-      text: 'Ten regions with Private Spaces, SOC 2 and ISO 27001, HIPAA and PCI with Shield, single sign-on for Teams.',
+      title: 'Pipelines and review apps.',
+      text: 'An app for every pull request, staging and production side by side, and promotion that moves the same build between them. Heroku CI runs your tests in the same place.',
     },
-    {
-      title: 'Running things once.',
-      text: 'heroku run starts a one-off dyno for a console or a task, and the release phase runs migrations before a release goes live.',
-    },
-    { title: 'Maturity.', text: 'Nearly twenty years of documentation, answers and buildpacks for almost every language.' },
   ],
   aheadLucity: [
     {
       title: 'Paying for use.',
-      text: 'CPU and memory are billed for what your app uses, not by dyno size, so a quiet app costs little. Two small always-on instances with a database start at $59 a month on Heroku and come to about €27 on Lucity.',
+      text: 'CPU and memory are billed for what your app uses, not by dyno size, so a quiet app costs little. Two small always-on instances with a database start at $59 a month on Heroku, and cost about half that on Lucity.',
     },
     {
       title: 'Storage that stays.',
       text: "Volumes and S3-compatible buckets are built in. Heroku's filesystem is wiped on every restart, and storage comes from add-ons.",
     },
     {
-      title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby and point-in-time recovery. On Heroku a standby starts with Premium plans at $200 a month, and rollback reaches back 4 to 7 days.',
+      title: 'Production-grade databases.',
+      text: 'Every Postgres database is replicated to a second machine, with point-in-time recovery to any second of the last 30 days, on every plan. On Heroku automatic failover starts with Premium plans at $200 a month, and rollback reaches back 4 to 7 days.',
     },
     {
       title: 'Networking without a Private Space.',
-      text: 'Private networking between services, separate environments and an address allowlist for the database, on every plan. On Heroku these need a Private Space, at about $1,000 a month.',
+      text: "Services reach each other privately by name, environments are separate networks, and the database takes an address allowlist, on every plan. On Heroku's Common Runtime a frontend calls its backend over the public internet; all three need a Private Space, at about $1,000 a month.",
     },
+    { title: 'Guard rails.', text: 'Leaked keys and known vulnerabilities are flagged on every deploy.' },
     {
-      title: 'Guard rails and a way out.',
-      text: 'Leaked keys and known vulnerabilities are flagged on every deploy. Lucity is open source and self-hostable, and any project downloads as a standard Helm chart.',
+      title: 'Europe and a way out.',
+      text: 'A Swiss company hosting in the EU, open source under AGPL-3.0, self-hostable, and any project downloads as a standard Helm chart. Heroku is part of Salesforce, a US company, runs on AWS, and its platform is closed.',
     },
     {
       title: 'Smaller things.',
@@ -280,7 +296,7 @@ export const heroku: Comparison = {
   differ: [
     {
       title: 'Where configuration lives.',
-      text: 'Heroku reads a Procfile and app.json from your repository. Lucity never reads config from your repository or writes to it; the start command and settings live in the dashboard, the CLI and the API.',
+      text: 'Heroku reads a Procfile and app.json from your repository. Lucity never reads config from your repository or writes to it; the start command and settings live in the dashboard, the CLI and the API, and export with the rest of the project when you eject.',
     },
     {
       title: 'Environments.',
@@ -288,11 +304,11 @@ export const heroku: Comparison = {
     },
     {
       title: 'Where Heroku is heading.',
-      text: 'Since February 2026 Heroku works in a sustaining engineering model, focused on stability, security and support rather than new features. Its newer generation, Fir, runs only in Private Spaces.',
+      text: 'Since February 2026 Heroku works in a sustaining engineering model, focused on stability, security and support rather than new features.',
     },
     { title: 'Size.', text: 'Heroku is part of Salesforce. Lucity is a small team, and the person answering your email probably wrote the code.' },
   ],
-  priceIntro: "Heroku sells fixed sizes: each dyno and database plan has a monthly price, prorated by the second. Lucity bills what the app actually uses. That makes Lucity cheaper for apps that sit idle much of the time, and the gap is widest for databases with a standby. Heroku's price list has no charge for traffic.",
+  priceIntro: "Heroku sells fixed sizes: each dyno and database plan has a monthly price, prorated by the second. Lucity bills what the app actually uses. That makes Lucity cheaper for apps that sit idle much of the time, and the gap is widest for replicated databases. Heroku's price list has no charge for traffic.",
   prices: [
     {
       setup: 'Side project',
@@ -306,20 +322,20 @@ export const heroku: Comparison = {
       setup: 'Small production app',
       detail: 'Two instances using 0.1 vCPU and 400 MB each, Postgres using 0.05 vCPU and 0.5 GB with 10 GB of disk, 50 GB of traffic.',
       other: '$59.00',
-      otherNote: 'Two Standard-1X dynos and Essential-1 Postgres, with no rollback or standby; with a standby (Premium-0), $250',
+      otherNote: 'Two Standard-1X dynos and Essential-1 Postgres, with no rollback or replication; replicated (Premium-0), $250',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and point-in-time recovery',
+      lucityNote: 'Postgres replicated, with point-in-time recovery',
     },
     {
       setup: 'Growing team',
       detail: 'Four instances using 0.25 vCPU and 800 MB each, Postgres using 0.25 vCPU and 4 GB with 100 GB of disk, 500 GB of traffic, five people.',
       other: '$400.00',
-      otherNote: 'Four Standard-2X dynos and Standard-2 Postgres with 4 days of rollback; with a standby (Premium-2), $550',
+      otherNote: 'Four Standard-2X dynos and Standard-2 Postgres with 4 days of rollback; replicated (Premium-2), $550',
       lucity: '€172.00',
-      lucityNote: 'Pro, Postgres with a standby',
+      lucityNote: 'Pro, Postgres replicated',
     },
   ],
-  priceMethod: "Heroku: the list price of the smallest dyno and Postgres plan that fits each setup, from Heroku's pricing page on 12 November 2026. Where a setup runs more than one instance we use Standard dynos, because Basic runs one per process. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because of its standby. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
+  priceMethod: "Heroku: the list price of the smallest dyno and Postgres plan that fits each setup, from Heroku's pricing page on 12 November 2026. Where a setup runs more than one instance we use Standard dynos, because Basic runs one per process. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because it is replicated. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
   moveIntro: 'Heroku apps follow the twelve-factor rules, which is what Lucity expects too, so most apps move without code changes. The differences are in the Procfile, which becomes service settings, and in whatever an add-on provided.',
   map: [
     ['App', 'Service, in a project that holds several'],
@@ -328,7 +344,7 @@ export const heroku: Comparison = {
     ['Procfile web process', 'Start command'],
     ['Procfile worker', 'A second service from the same repository, without a domain'],
     ['Config vars', 'Variables'],
-    ['Heroku Postgres', 'Postgres, with a standby'],
+    ['Heroku Postgres', 'Postgres, replicated'],
     ['Heroku Key-Value Store', 'Key-value store'],
     ['S3 or a storage add-on', 'Bucket'],
     ['Scheduler', 'No counterpart yet'],

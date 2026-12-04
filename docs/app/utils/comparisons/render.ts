@@ -10,7 +10,7 @@ export const render: Comparison = {
   intro: 'Render and Lucity both deploy from a repository and run services and databases next to each other. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Render is a careful, well-documented platform that a lot of teams are happy on.',
   sources: "Render's docs, pricing and changelog",
-  short: 'Render is a mature US platform with fixed instance sizes, managed Postgres that grows very large, cron jobs, pre-deploy commands, previews and a long list of compliance reports. It has no object storage. Lucity bills what your app uses, includes S3-compatible buckets, gives every database a standby and point-in-time recovery, checks every deploy for leaked keys and vulnerabilities, and is European and open source.',
+  short: 'Render is a mature US platform with fixed instance sizes, managed Postgres that grows very large, cron jobs, pre-deploy commands, previews and a long list of compliance reports. It has no object storage. Lucity bills what your app uses, includes S3-compatible buckets, replicates every database with point-in-time recovery, checks every deploy for leaked keys and vulnerabilities, and is European and open source.',
   fitOther: [
     'You need cron jobs, pre-deploy commands or Dockerfile builds today.',
     'Your database will grow large, with read replicas and connection pooling.',
@@ -122,7 +122,7 @@ export const render: Comparison = {
     pg: { mark: 'yes', text: 'free for 30 days, paid from $6 a month', href: 'https://render.com/pricing' },
     ha: {
       mark: 'partly',
-      text: 'opt-in on plans with 1+ CPU; the standby costs as much as the primary',
+      text: 'opt-in on plans with 1+ CPU; the second instance costs as much as the primary',
       href: 'https://render.com/docs/postgresql-high-availability',
     },
     pitr: { mark: 'partly', text: '3 days on Hobby, 7 on Pro and up; paid databases only', href: 'https://render.com/docs/postgresql-backups' },
@@ -178,7 +178,7 @@ export const render: Comparison = {
   aheadOther: [
     {
       title: 'Databases that grow.',
-      text: 'Postgres up to 128 CPU and 1 TB of memory, read replicas, built-in connection pooling and a standby in another zone.',
+      text: 'Postgres up to 128 CPU and 1 TB of memory, read replicas, built-in connection pooling and failover to another zone.',
     },
     {
       title: 'More ways to run code.',
@@ -200,7 +200,7 @@ export const render: Comparison = {
     { title: 'Buckets.', text: 'S3-compatible buckets, public ones on a CDN, with a file explorer. Render has no object storage.' },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby and point-in-time recovery from the start. On Render a standby is opt-in at double the price, and recovery reaches back 3 to 7 days.',
+      text: 'Every Postgres database is replicated, with point-in-time recovery, from the start. On Render high availability is opt-in at double the price, and recovery reaches back 3 to 7 days.',
     },
     { title: 'Guard rails.', text: 'Leaked keys and known vulnerabilities are flagged on every deploy.' },
     {
@@ -227,7 +227,7 @@ export const render: Comparison = {
       text: 'Render is a well-funded US company with a large team. Lucity is a small team, and the person answering your email probably wrote the code.',
     },
   ],
-  priceIntro: 'Render sells fixed sizes, billed per second while they run, and teams pay a $25 plan fee. Lucity bills what the app actually uses. For the three setups below Lucity comes out lower, and the gap is widest once a database has a standby.',
+  priceIntro: 'Render sells fixed sizes, billed per second while they run, and teams pay a $25 plan fee. Lucity bills what the app actually uses. For the three setups below Lucity comes out lower, and the gap is widest once a database is replicated.',
   prices: [
     {
       setup: 'Side project',
@@ -241,20 +241,20 @@ export const render: Comparison = {
       setup: 'Small production app',
       detail: 'Two instances using 0.1 vCPU and 400 MB each, Postgres using 0.05 vCPU and 0.5 GB with 10 GB of disk, 50 GB of traffic.',
       other: '$42.75',
-      otherNote: 'Hobby, Postgres without a standby; with a standby, $106.75',
+      otherNote: 'Hobby, Postgres without replication; replicated, $106.75',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and point-in-time recovery',
+      lucityNote: 'Postgres replicated, with point-in-time recovery',
     },
     {
       setup: 'Growing team',
       detail: 'Four instances using 0.25 vCPU and 800 MB each, Postgres using 0.25 vCPU and 4 GB with 100 GB of disk, 500 GB of traffic, five people.',
       other: '$281.25',
-      otherNote: 'Pro, four 1-CPU instances, Postgres without a standby; with one, $366.25',
+      otherNote: 'Pro, four 1-CPU instances, Postgres without replication; replicated, $366.25',
       lucity: '€172.00',
-      lucityNote: 'Pro, Postgres with a standby',
+      lucityNote: 'Pro, Postgres replicated',
     },
   ],
-  priceMethod: "Render: the list price of the smallest instance and Postgres plan that fits each setup, from Render's pricing page on 12 November 2026, plus $0.30 per GB of database storage and $0.15 per GB of traffic beyond the plan's allowance. A standby needs a Postgres plan with at least one CPU and costs the same again. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because of its standby. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
+  priceMethod: "Render: the list price of the smallest instance and Postgres plan that fits each setup, from Render's pricing page on 12 November 2026, plus $0.30 per GB of database storage and $0.15 per GB of traffic beyond the plan's allowance. High availability needs a Postgres plan with at least one CPU and costs the same again. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because it is replicated. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
   moveIntro: "Render and Lucity both build from a repository with environment variables and managed Postgres, so most apps move without code changes. Check two things first: services built from a Dockerfile, which Lucity doesn't build, and any cron jobs, which Lucity doesn't run yet.",
   map: [
     ['Workspace, project', 'Workspace, project'],
@@ -262,7 +262,7 @@ export const render: Comparison = {
     ['Web service', 'Service with a domain'],
     ['Private service, background worker', 'Service without a domain'],
     ['Cron job', 'No counterpart yet'],
-    ['Postgres', 'Postgres, with a standby'],
+    ['Postgres', 'Postgres, replicated'],
     ['Key Value', 'Key-value store'],
     ['Persistent disk', 'Volume'],
     ['Environment group', 'Shared variables'],

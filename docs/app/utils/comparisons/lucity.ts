@@ -202,7 +202,7 @@ export const lucityGroups: LucityGroup[] = [
       {
         key: 'ha',
         name: 'High availability',
-        lucity: { mark: 'yes', text: 'a standby on another machine, on every plan' },
+        lucity: { mark: 'yes', text: 'replicated to another machine, on every plan' },
       },
       {
         key: 'pitr',

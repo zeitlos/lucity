@@ -10,7 +10,7 @@ export const coolify: Comparison = {
   intro: 'Coolify and Lucity are both open source, and both turn a repository into a running app. Coolify runs it on servers you bring; Lucity runs it for you, or on a Kubernetes cluster of your own. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Coolify is a popular, fast-moving project with a big community, and the right tool for a lot of people.',
   sources: "Coolify's docs, pricing and releases",
-  short: 'Coolify puts a dashboard on top of Docker on servers you own: free to self-host, a flat fee per server on Coolify Cloud, hundreds of one-click services, Dockerfile and Compose builds, previews and scheduled tasks. You keep the servers patched, the backups running and the database alive. Lucity runs the platform for you, with a database standby and point-in-time recovery, replicas and autoscaling, searchable logs and scans on every deploy, and you can still self-host it on Kubernetes.',
+  short: 'Coolify puts a dashboard on top of Docker on servers you own: free to self-host, a flat fee per server on Coolify Cloud, hundreds of one-click services, Dockerfile and Compose builds, previews and scheduled tasks. You keep the servers patched, the backups running and the database alive. Lucity runs the platform for you, with replicated databases and point-in-time recovery, replicas and autoscaling, searchable logs and scans on every deploy, and you can still self-host it on Kubernetes.',
   fitOther: [
     'You already run servers, and want the lowest bill for the resources.',
     'You want Dockerfile or Compose builds, previews or scheduled tasks today.',
@@ -259,7 +259,7 @@ export const coolify: Comparison = {
     },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby on another machine and point-in-time recovery. Coolify runs a single database container and scheduled dumps.',
+      text: 'Every Postgres database is replicated to another machine, with point-in-time recovery. Coolify runs a single database container and scheduled dumps.',
     },
     {
       title: 'Scaling.',
@@ -290,7 +290,7 @@ export const coolify: Comparison = {
       text: 'Coolify is a small team with a big community. Lucity is a small team, and the person answering your email probably wrote the code.',
     },
   ],
-  priceIntro: 'Coolify is free software, and Coolify Cloud charges a flat fee per server; the servers come from a provider you pick. Counting only the bills, Coolify is the cheapest option here by a wide margin. What the bills leave out is the upkeep, the backup storage, and a database without a standby or failover.',
+  priceIntro: 'Coolify is free software, and Coolify Cloud charges a flat fee per server; the servers come from a provider you pick. Counting only the bills, Coolify is the cheapest option here by a wide margin. What the bills leave out is the upkeep, the backup storage, and a database without replication or failover.',
   prices: [
     {
       setup: 'Side project',
@@ -304,9 +304,9 @@ export const coolify: Comparison = {
       setup: 'Small production app',
       detail: 'Two instances using 0.1 vCPU and 400 MB each, Postgres using 0.05 vCPU and 0.5 GB with 10 GB of disk, 50 GB of traffic.',
       other: '$5 + €16.99',
-      otherNote: 'One CPX22 for the app and Postgres, one instance, no standby; a real second instance with a load balancer, $5 + €34.47',
+      otherNote: 'One CPX22 for the app and Postgres, one instance, no replication; a real second instance with a load balancer, $5 + €34.47',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and point-in-time recovery',
+      lucityNote: 'Postgres replicated, with point-in-time recovery',
     },
     {
       setup: 'Growing team',
@@ -314,10 +314,10 @@ export const coolify: Comparison = {
       other: '$5 + €59.49',
       otherNote: 'One CPX42 for everything; four app servers with a load balancer, $11 + €77.94',
       lucity: '€172.00',
-      lucityNote: 'Pro, Postgres with a standby',
+      lucityNote: 'Pro, Postgres replicated',
     },
   ],
-  priceMethod: "Coolify: the Coolify Cloud fee ($5 a month for two servers, then $3 per server) plus Hetzner Cloud list prices in Germany on 12 November 2026, before VAT, with 20 TB of traffic included. Coolify runs one container of an app per server, so a second instance needs a second server and a load balancer (€7.49). Not included: storage for backups (for example €6.49 a month for 1 TB), Hetzner disk backups (20% of the server price), and your time keeping the servers up to date. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because of its standby. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
+  priceMethod: "Coolify: the Coolify Cloud fee ($5 a month for two servers, then $3 per server) plus Hetzner Cloud list prices in Germany on 12 November 2026, before VAT, with 20 TB of traffic included. Coolify runs one container of an app per server, so a second instance needs a second server and a load balancer (€7.49). Not included: storage for backups (for example €6.49 a month for 1 TB), Hetzner disk backups (20% of the server price), and your time keeping the servers up to date. Lucity: what the app uses, at €20 per vCPU, €10 per GB of memory, €0.10 per GB of disk a month and €0.02 per GB of traffic. The plan fee counts as usage credit, and Postgres counts twice because it is replicated. These are the same three setups as on our other comparison pages. We don't convert currencies, because the rate moves.",
   moveIntro: "Both build from a repository and run Postgres, so most apps move without code changes. Check two things first: apps built from a Dockerfile or Compose file, which Lucity doesn't build, and databases other than Postgres and Redis, which Lucity doesn't manage.",
   map: [
     ['Team', 'Workspace'],
@@ -325,7 +325,7 @@ export const coolify: Comparison = {
     ['Application', 'Service'],
     ['Docker Compose stack', 'Several services'],
     ['One-click service', 'A service from a prebuilt image'],
-    ['PostgreSQL', 'Postgres, with a standby'],
+    ['PostgreSQL', 'Postgres, replicated'],
     ['Redis, Valkey, KeyDB, Dragonfly', 'Key-value store'],
     ['MySQL, MariaDB, MongoDB', 'No managed counterpart'],
     ['Persistent storage', 'Volume'],

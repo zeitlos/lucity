@@ -150,7 +150,7 @@ export const matrixGroups: MatrixGroup[] = [
         },
       },
       {
-        name: 'Database standby',
+        name: 'Database replication',
         cells: {
           lucity: { mark: 'yes', text: 'Always on, every plan' },
           railway: { mark: 'partly', text: 'Opt-in, each node billed' },
@@ -366,7 +366,7 @@ export const fits: Fit[] = [
   {
     need: 'A European provider with safe defaults and a way out',
     platforms: ['lucity'],
-    why: 'Databases with a standby and point-in-time recovery, leaked keys and vulnerabilities flagged on every deploy, billing on use, and a standard Helm export when you want to leave.',
+    why: 'Replicated databases with point-in-time recovery, leaked keys and vulnerabilities flagged on every deploy, billing on use, and a standard Helm export when you want to leave.',
   },
 ];
 

@@ -59,6 +59,7 @@ export interface Comparison {
   short: string;
   fitOther: string[];
   fitLucity: string[];
+  background?: { title: string; intro: string; points: Point[] };
   shotsIntro: string;
   shots: Shot[];
   tableIntro: string;
