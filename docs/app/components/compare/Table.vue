@@ -34,15 +34,7 @@ function label(cell: Cell) {
         <span class="inline-flex items-center gap-1.5"><CompareMark mark="partly" /><span class="font-semibold">Partly</span></span>
         <span class="inline-flex items-center gap-1.5"><CompareMark mark="no" /><span class="font-semibold">No</span></span>
       </span>
-      <button
-        type="button"
-        :aria-pressed="onlyDifferences"
-        class="ml-auto inline-flex min-h-11 items-center rounded-lg border px-4 font-semibold transition-colors"
-        :class="onlyDifferences ? 'border-neutral-800 bg-neutral-800 text-neutral-50 dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900' : 'border-stone-300 bg-white/50 text-neutral-800 hover:bg-white dark:border-stone-700 dark:bg-white/5 dark:text-neutral-100'"
-        @click="onlyDifferences = !onlyDifferences"
-      >
-        Only differences
-      </button>
+      <USwitch v-model="onlyDifferences" label="Only differences" color="neutral" class="ml-auto" />
     </div>
 
     <div class="md:hidden">

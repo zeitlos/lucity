@@ -80,7 +80,7 @@ function caption(capture?: Capture) {
             preload="none"
             class="block aspect-[16/10] h-auto w-full rounded-xl border border-default bg-stone-200 shadow-[0_12px_32px_-18px_rgb(48_28_14/0.45)] dark:bg-stone-800"
           />
-          <img
+          <ProseImg
             v-else-if="side.capture"
             :key="side.capture.file"
             :src="side.capture.file"
@@ -88,8 +88,9 @@ function caption(capture?: Capture) {
             width="1280"
             height="800"
             loading="lazy"
-            class="block aspect-[16/10] h-auto w-full rounded-xl border border-default bg-stone-200 object-cover object-top shadow-[0_12px_32px_-18px_rgb(48_28_14/0.45)] dark:bg-stone-800"
-          >
+            provider="none"
+            :ui="{ base: 'block aspect-[16/10] h-auto w-full rounded-xl border border-default bg-stone-200 object-cover object-top shadow-[0_12px_32px_-18px_rgb(48_28_14/0.45)] dark:bg-stone-800', zoomedImage: 'aspect-[16/10] w-[min(95vw,152vh)] max-w-none h-auto max-h-none rounded-xl' }"
+          />
           <div
             v-else
             class="flex aspect-[16/10] w-full flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-stone-400 p-6 text-center dark:border-stone-600"
