@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import manifest from '~~/public/img/compare/manifest.json';
 import { comparisonGroups, formatComparisonDate } from '~/utils/comparisons';
 import type { Comparison } from '~/utils/comparisons/types';
 
@@ -12,9 +13,10 @@ const groups = computed(() => comparisonGroups(props.comparison));
 const checked = computed(() => formatComparisonDate(props.comparison.checked));
 const editUrl = computed(() => `${repository}/edit/main/docs/app/utils/comparisons/${props.comparison.key}.ts`);
 const issueUrl = `${repository}/issues/new`;
+const captured = computed(() => props.comparison.key in manifest);
 
 useSeo({
-  title: `Lucity and ${props.comparison.name}`,
+  title: `${props.comparison.name} alternative: Lucity and ${props.comparison.name} compared`,
   description: props.comparison.description,
   type: 'article',
 });
@@ -50,7 +52,7 @@ useSeo({
         We correct facts within a week, including ones the {{ comparison.name }} team sends us.
       </p>
 
-      <dl class="mt-11 grid grid-cols-1 border-y border-default sm:grid-cols-2 lg:grid-cols-4">
+      <dl class="mt-11 grid grid-cols-1 border-y border-default sm:grid-cols-2" :class="captured ? 'lg:grid-cols-4' : 'lg:grid-cols-3'">
         <div class="py-4 pr-5">
           <dt class="text-sm text-neutral-600 dark:text-neutral-400">Last checked</dt>
           <dd class="mt-1 font-semibold text-neutral-900 dark:text-neutral-100">{{ checked }}</dd>
@@ -59,7 +61,7 @@ useSeo({
           <dt class="text-sm text-neutral-600 dark:text-neutral-400">Checked against</dt>
           <dd class="mt-1 font-semibold text-neutral-900 dark:text-neutral-100">{{ comparison.sources }}</dd>
         </div>
-        <div class="py-4 pr-5">
+        <div v-if="captured" class="py-4 pr-5">
           <dt class="text-sm text-neutral-600 dark:text-neutral-400">Screenshots</dt>
           <dd class="mt-1 font-semibold text-neutral-900 dark:text-neutral-100">Our own accounts on both</dd>
         </div>
@@ -103,7 +105,7 @@ useSeo({
       </div>
     </section>
 
-    <section class="mx-auto mt-28 max-w-content px-6" aria-labelledby="screens">
+    <section v-if="captured" class="mx-auto mt-28 max-w-content px-6" aria-labelledby="screens">
       <h2 id="screens" class="font-display text-4xl leading-tight text-neutral-800 lg:text-5xl lg:leading-tight dark:text-neutral-100">
         See them side by side
       </h2>

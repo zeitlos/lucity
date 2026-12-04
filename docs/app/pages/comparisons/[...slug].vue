@@ -13,14 +13,12 @@ const slug = computed(() => {
   return Array.isArray(parts) ? parts.join('/') : parts ?? '';
 });
 const comparison = computed(() => findComparison(slug.value));
+
+if (!comparison.value) {
+  throw createError({ statusCode: 404, statusMessage: 'Page not found', fatal: true });
+}
 </script>
 
 <template>
   <ComparePage v-if="comparison" :key="comparison.slug" :comparison="comparison" />
-  <SolutionArticle
-    v-else
-    section="Comparisons"
-    section-to="/comparisons"
-    has-index
-  />
 </template>
