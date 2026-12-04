@@ -25,7 +25,7 @@ const groups = [
       { to: '/use-cases/agencies', label: 'Agencies' },
       { to: '/use-cases/platform-teams', label: 'Platform teams' },
       { to: '/agents', label: 'Agent hosting', soon: true },
-      { to: '/comparisons', label: 'Switching from another platform' },
+      { to: '/comparisons', label: 'Comparisons' },
     ],
   },
   {

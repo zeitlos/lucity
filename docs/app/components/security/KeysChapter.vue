@@ -17,7 +17,7 @@ const findings = [
 ];
 
 const features = [
-  { name: 'The whole history, then what is new', text: 'The first deploy reads every commit. After that, only the commits since the last scan.' },
+  { name: 'Every commit, scanned once', text: 'The first deploy reads every commit. After that, only the commits since the last scan.' },
   { name: 'Exactly where', text: 'File, line, commit and author for every finding, with the value masked.' },
   { name: 'Keys that work, first', text: "A read-only question to the key's own provider separates live keys from old test fixtures." },
   { name: 'Never in the way', text: 'The release ships either way. You decide what to fix, and when.' },

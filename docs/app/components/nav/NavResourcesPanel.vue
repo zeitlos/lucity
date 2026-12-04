@@ -5,7 +5,7 @@ import releases from '~/assets/landing/releases.json';
 const emit = defineEmits<{ search: [] }>();
 
 const read = [
-  { to: '/docs/quickstart', icon: 'i-lucide-book-open', title: 'Docs', text: 'A quickstart, then every part of the platform in plain words.' },
+  { to: '/docs/quickstart', icon: 'i-lucide-book-open', title: 'Docs', text: 'How every part of the platform works.' },
   { to: '/blog', icon: 'i-lucide-pen-line', title: 'Blog', text: 'Essays and news from building Lucity.' },
   { to: 'https://github.com/zeitlos/lucity/releases', icon: 'i-lucide-scroll-text', title: 'Changelog', text: 'What shipped, release by release.' },
 ];
@@ -83,9 +83,9 @@ const postDate = computed(() =>
         <span
           v-for="item in shipped"
           :key="item.name"
-          class="grid grid-cols-[46px_minmax(0,1fr)] gap-x-2.5 py-[7px] text-[14.5px]/[1.35]"
+          class="grid grid-cols-[56px_minmax(0,1fr)] gap-x-2.5 py-[7px] text-[14.5px]/[1.35]"
         >
-          <span class="font-semibold">{{ item.date }}</span>
+          <span class="font-semibold whitespace-nowrap">{{ item.date }}</span>
           <span>{{ item.name }}</span>
         </span>
       </NavStage>
