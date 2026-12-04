@@ -1,18 +1,4 @@
 export default defineAppConfig({
-  docus: {
-    name: 'Lucity',
-    description: 'Open-source PaaS on Kubernetes with full ejectability',
-    url: 'https://lucity.cloud',
-    socials: {
-      github: 'zeitlos/lucity'
-    }
-  },
-  seo: {
-    titleTemplate: '%s | Lucity'
-  },
-  search: {
-    fts: true
-  },
   github: {
     url: 'https://github.com/zeitlos/lucity',
     branch: 'main'
@@ -28,6 +14,11 @@ export default defineAppConfig({
         highlightVariant: 'straight',
         class: { indicator: 'w-0.5' },
       }],
+    },
+    commandPalette: {
+      slots: {
+        itemLeadingIcon: 'size-4'
+      }
     },
     colors: {
       primary: 'brand',
@@ -80,14 +71,6 @@ export default defineAppConfig({
           base: 'text-xl'
         }
       }
-    }
-  },
-  header: {
-    title: 'Lucity',
-    logo: {
-      light: '/logo-light.svg?v=4',
-      dark: '/logo-dark.svg?v=4',
-      alt: 'Lucity'
     }
   }
 });

@@ -366,7 +366,7 @@ export const fits: Fit[] = [
   {
     need: 'A European provider with safe defaults and a way out',
     platforms: ['lucity'],
-    why: 'Databases with a standby and 30 days of recovery, leaked keys and vulnerabilities flagged on every deploy, billing on use, and a standard Helm export when you want to leave.',
+    why: 'Databases with a standby and point-in-time recovery, leaked keys and vulnerabilities flagged on every deploy, billing on use, and a standard Helm export when you want to leave.',
   },
 ];
 

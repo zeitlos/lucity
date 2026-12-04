@@ -19,7 +19,7 @@ export const deploio: Comparison = {
   ],
   fitLucity: [
     'Your app writes files that must survive a restart.',
-    'You want a database standby and 30 days of point-in-time recovery, restored from the dashboard.',
+    'You want production-grade databases, with restores from the dashboard.',
     'You want autoscaling, and a bill that follows what your app uses.',
     'You want leaked keys and vulnerabilities flagged, and the option to run the platform yourself.',
   ],
@@ -28,7 +28,7 @@ export const deploio: Comparison = {
     {
       name: 'deploy',
       title: 'From repository to running app',
-      note: 'Recorded in one take on each platform, from picking the repository to the first page served. The clock in the corner runs in real time, so the waiting is part of the picture.',
+      note: 'Recorded in one take on each platform, from picking the repository until the app is served. The clock in the corner runs in real time, so the waiting is part of the picture.',
     },
     {
       name: 'overview',
@@ -43,7 +43,7 @@ export const deploio: Comparison = {
     {
       name: 'runtime-logs',
       title: 'Runtime logs',
-      note: 'Deploio keeps 30 days of logs, filtered by time and type. Lucity keeps 14 days, with search across instances and a lane for each instance.',
+      note: 'Deploio keeps 30 days of logs, filtered by time and type. Lucity keeps a history too, with search across instances and a lane for each instance.',
     },
     {
       name: 'variables',
@@ -58,7 +58,7 @@ export const deploio: Comparison = {
     {
       name: 'database-backups',
       title: 'Database backups',
-      note: "Deploio's Business databases keep daily backups for 10 days, restored by hand. Lucity restores to any second of the last 30 days, from the dashboard.",
+      note: "Deploio's Business databases keep daily backups for 10 days, restored by hand. Lucity restores to a point in time you pick, down to the second, from the dashboard.",
     },
   ],
   tableIntro: "Every row of Lucity's feature list, plus Deploio's own headline features, so the table isn't only about what Lucity happens to do. Each Deploio entry links to the page we checked.",
@@ -228,7 +228,7 @@ export const deploio: Comparison = {
     },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby on another machine and restores to any second of the last 30 days, from the dashboard. Deploio has no failover in self-service and keeps daily backups that you restore by hand or through support.',
+      text: 'Every Postgres database has a standby on another machine and restores to a point in time you pick, down to the second, from the dashboard. Deploio has no failover in self-service and keeps daily backups that you restore by hand or through support.',
     },
     {
       title: 'Paying for use, and autoscaling.',
@@ -281,7 +281,7 @@ export const deploio: Comparison = {
       other: 'CHF 57.00',
       otherNote: 'Two Mini instances and shared Economy Postgres, without a standby; with dedicated Business XS, CHF 103.20',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and 30 days of recovery',
+      lucityNote: 'Postgres with a standby and point-in-time recovery',
     },
     {
       setup: 'Growing team',

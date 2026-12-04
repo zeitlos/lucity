@@ -2,7 +2,7 @@
 import type { ContentNavigationItem } from '@nuxt/content';
 
 const route = useRoute();
-const { sidebarNavigation } = useSubNavigation();
+const sidebarNavigation = inject<Ref<ContentNavigationItem[] | null>>('navigation', ref(null));
 
 const emit = defineEmits<{ navigate: [] }>();
 

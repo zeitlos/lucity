@@ -49,7 +49,6 @@ useSeo({
         <a :href="editUrl" target="_blank" rel="noopener" class="font-semibold text-neutral-900 underline decoration-1 underline-offset-4 dark:text-neutral-100">edit this page on GitHub</a>
         or
         <a :href="issueUrl" target="_blank" rel="noopener" class="font-semibold text-neutral-900 underline decoration-1 underline-offset-4 dark:text-neutral-100">open an issue</a>.
-        We correct facts within a week, including ones the {{ comparison.name }} team sends us.
       </p>
 
       <dl class="mt-11 grid grid-cols-1 border-y border-default sm:grid-cols-2" :class="captured ? 'lg:grid-cols-4' : 'lg:grid-cols-3'">

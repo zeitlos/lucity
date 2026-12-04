@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { kebabCase } from 'scule';
 import type { ContentNavigationItem, Collections, DocsCollectionItem } from '@nuxt/content';
-import { findPageHeadline } from '@nuxt/content/utils';
+import { findPageBreadcrumb, findPageHeadline } from '@nuxt/content/utils';
 
 definePageMeta({
   layout: 'docs',
 });
 
 const route = useRoute();
-const { t } = useDocusI18n();
 const appConfig = useAppConfig();
 const navigation = inject<Ref<ContentNavigationItem[]>>('navigation');
 const section = useContentSection();
@@ -42,7 +41,7 @@ const pageUi = computed(() => showToc.value
   : undefined);
 
 const headline = ref(findPageHeadline(navigation?.value, page.value?.path));
-const breadcrumbs = computed(() => findPageBreadcrumbs(navigation?.value, page.value?.path || ''));
+const breadcrumbs = computed(() => findPageBreadcrumb(navigation?.value, page.value?.path || '', { current: true }));
 
 // "Docs > Guides > Next.js". A section and its index page share a path, so the
 // trail can repeat itself; the last crumb is the current page and gets no link.
@@ -64,7 +63,7 @@ useSeo({
   title,
   description,
   type: 'article',
-  modifiedAt,
+  markdown: true,
   breadcrumbs,
 });
 watch(() => navigation?.value, () => {
@@ -138,7 +137,7 @@ if (requestEvent) {
           v-bind="link"
         />
 
-        <DocsPageHeaderLinks />
+        <DocsCopyPage />
       </template>
     </UPageHeader>
 
@@ -178,9 +177,9 @@ if (requestEvent) {
               icon="i-lucide-pen"
               :ui="{ leadingIcon: 'size-4' }"
             >
-              {{ t('docs.edit') }}
+              Edit this page
             </UButton>
-            <span>{{ t('common.or') }}</span>
+            <span>or</span>
             <UButton
               variant="link"
               color="neutral"
@@ -189,7 +188,7 @@ if (requestEvent) {
               icon="i-lucide-alert-circle"
               :ui="{ leadingIcon: 'size-4' }"
             >
-              {{ t('docs.report') }}
+              Report an issue
             </UButton>
           </span>
         </div>
@@ -204,13 +203,9 @@ if (requestEvent) {
       <UContentToc
         highlight
         highlight-variant="circuit"
-        :title="appConfig.toc?.title || t('docs.toc')"
+        title="On this page"
         :links="page.body?.toc?.links"
-      >
-        <template #bottom>
-          <DocsAsideRightBottom />
-        </template>
-      </UContentToc>
+      />
     </template>
   </UPage>
 </template>

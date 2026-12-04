@@ -3,8 +3,6 @@ import { findComparison } from '~/utils/comparisons';
 
 definePageMeta({
   layout: 'landing',
-  header: false,
-  footer: false,
 });
 
 const route = useRoute();

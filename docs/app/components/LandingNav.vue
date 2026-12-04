@@ -7,11 +7,17 @@ const signInUrl = `${appUrl}/login`;
 const signUpUrl = `${appUrl}/login`;
 const githubUrl = 'https://github.com/zeitlos/lucity';
 
+const { panelOpen } = useLogoGenerator();
+
 const logoMenu = [[{
   label: 'Download logos',
   icon: 'i-lucide-download',
   to: `${appUrl}/brand`,
   external: true,
+}, {
+  label: 'Open logo generator',
+  icon: 'i-lucide-pen-tool',
+  onSelect: () => { panelOpen.value = true; },
 }]];
 
 const menus: { key: MenuKey; label: string }[] = [
@@ -358,6 +364,8 @@ const lit = 'text-stone-900 dark:text-stone-100';
       </div>
     </Transition>
   </header>
+
+  <LogoGeneratorPanel />
 </template>
 
 <style scoped>

@@ -10,7 +10,7 @@ export const coolify: Comparison = {
   intro: 'Coolify and Lucity are both open source, and both turn a repository into a running app. Coolify runs it on servers you bring; Lucity runs it for you, or on a Kubernetes cluster of your own. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Coolify is a popular, fast-moving project with a big community, and the right tool for a lot of people.',
   sources: "Coolify's docs, pricing and releases",
-  short: 'Coolify puts a dashboard on top of Docker on servers you own: free to self-host, a flat fee per server on Coolify Cloud, hundreds of one-click services, Dockerfile and Compose builds, previews and scheduled tasks. You keep the servers patched, the backups running and the database alive. Lucity runs the platform for you, with a database standby and 30 days of recovery, replicas and autoscaling, searchable logs and scans on every deploy, and you can still self-host it on Kubernetes.',
+  short: 'Coolify puts a dashboard on top of Docker on servers you own: free to self-host, a flat fee per server on Coolify Cloud, hundreds of one-click services, Dockerfile and Compose builds, previews and scheduled tasks. You keep the servers patched, the backups running and the database alive. Lucity runs the platform for you, with a database standby and point-in-time recovery, replicas and autoscaling, searchable logs and scans on every deploy, and you can still self-host it on Kubernetes.',
   fitOther: [
     'You already run servers, and want the lowest bill for the resources.',
     'You want Dockerfile or Compose builds, previews or scheduled tasks today.',
@@ -19,7 +19,7 @@ export const coolify: Comparison = {
   ],
   fitLucity: [
     "You'd rather not patch servers, run backups or stand by for a dead disk.",
-    'You want a database standby and 30 days of point-in-time recovery without building it.',
+    'You want production-grade databases without building them yourself.',
     'You need several instances of an app with autoscaling, without a load balancer of your own.',
     'You want searchable log history, a table browser and scans on every deploy, built in.',
   ],
@@ -28,7 +28,7 @@ export const coolify: Comparison = {
     {
       name: 'deploy',
       title: 'From repository to running app',
-      note: 'Recorded in one take on each platform, from picking the repository to the first page served. The clock in the corner runs in real time, so the waiting is part of the picture.',
+      note: 'Recorded in one take on each platform, from picking the repository until the app is served. The clock in the corner runs in real time, so the waiting is part of the picture.',
     },
     {
       name: 'overview',
@@ -43,7 +43,7 @@ export const coolify: Comparison = {
     {
       name: 'runtime-logs',
       title: 'Runtime logs',
-      note: 'Coolify streams the logs of the containers running now, and keeps no history unless you send it elsewhere. Lucity keeps 14 days, searchable across instances.',
+      note: 'Coolify streams the logs of the containers running now, and keeps no history unless you send it elsewhere. Lucity keeps a history, searchable across instances.',
     },
     {
       name: 'variables',
@@ -58,7 +58,7 @@ export const coolify: Comparison = {
     {
       name: 'database-backups',
       title: 'Database backups',
-      note: 'Coolify schedules dumps to S3 or SFTP storage you provide, and restores by importing one. Lucity restores to any second of the last 30 days.',
+      note: 'Coolify schedules dumps to S3 or SFTP storage you provide, and restores by importing one. Lucity restores to a point in time you pick, down to the second.',
     },
   ],
   tableIntro: "Every row of Lucity's feature list, plus Coolify's own headline features, so the table isn't only about what Lucity happens to do. Each Coolify entry links to the page we checked.",
@@ -259,7 +259,7 @@ export const coolify: Comparison = {
     },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby on another machine and 30 days of point-in-time recovery. Coolify runs a single database container and scheduled dumps.',
+      text: 'Every Postgres database has a standby on another machine and point-in-time recovery. Coolify runs a single database container and scheduled dumps.',
     },
     {
       title: 'Scaling.',
@@ -267,7 +267,7 @@ export const coolify: Comparison = {
     },
     {
       title: 'Logs and data in the dashboard.',
-      text: 'Searchable log history for 14 days, a table browser and SQL editor, top queries and database metrics.',
+      text: 'Searchable log history, a table browser and SQL editor, top queries and database metrics.',
     },
     {
       title: 'Isolation.',
@@ -306,7 +306,7 @@ export const coolify: Comparison = {
       other: '$5 + €16.99',
       otherNote: 'One CPX22 for the app and Postgres, one instance, no standby; a real second instance with a load balancer, $5 + €34.47',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and 30 days of recovery',
+      lucityNote: 'Postgres with a standby and point-in-time recovery',
     },
     {
       setup: 'Growing team',

@@ -28,7 +28,7 @@ export const fly: Comparison = {
     {
       name: 'deploy',
       title: 'From repository to running app',
-      note: 'Recorded in one take on each platform, from picking the repository to the first page served. The clock in the corner runs in real time, so the waiting is part of the picture.',
+      note: 'Recorded in one take on each platform, from picking the repository until the app is served. The clock in the corner runs in real time, so the waiting is part of the picture.',
     },
     {
       name: 'overview',
@@ -43,7 +43,7 @@ export const fly: Comparison = {
     {
       name: 'runtime-logs',
       title: 'Runtime logs',
-      note: 'Fly tails logs live, filtered by region or machine, and searches 7 days in a hosted Grafana. Lucity keeps 14 days, searchable in the dashboard.',
+      note: 'Fly tails logs live, filtered by region or machine, and searches 7 days in a hosted Grafana. Lucity keeps a history, searchable in the dashboard.',
     },
     {
       name: 'variables',
@@ -58,7 +58,7 @@ export const fly: Comparison = {
     {
       name: 'database-backups',
       title: 'Database backups',
-      note: 'Fly restores a backup or a point in time into a new, separately billed cluster, from backups kept 10 days. Lucity restores to any second of the last 30 days.',
+      note: 'Fly restores a backup or a point in time into a new, separately billed cluster, from backups kept 10 days. Lucity restores to a point in time you pick, down to the second.',
     },
   ],
   tableIntro: "Every row of Lucity's feature list, plus Fly's own headline features, so the table isn't only about what Lucity happens to do. Each Fly entry links to the page we checked.",
@@ -268,7 +268,7 @@ export const fly: Comparison = {
       other: '$51.93',
       otherNote: 'Two shared-cpu-2x machines and Managed Postgres Basic, standby included',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and 30 days of recovery',
+      lucityNote: 'Postgres with a standby and point-in-time recovery',
     },
     {
       setup: 'Growing team',

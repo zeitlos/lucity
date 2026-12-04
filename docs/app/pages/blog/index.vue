@@ -4,8 +4,6 @@ import { releasesUrl } from '~/components/blog/releases';
 
 definePageMeta({
   layout: 'landing',
-  header: false,
-  footer: false,
 });
 
 useSeo({

@@ -20,7 +20,7 @@ export const vercel: Comparison = {
   fitLucity: [
     'You run long-lived servers, background workers or software that writes to disk.',
     'You want Postgres, Redis-compatible storage and buckets on one invoice, from one company.',
-    'You want a database standby and 30 days of point-in-time recovery on every plan.',
+    'You want production-grade databases on every plan.',
     'Your whole team deploys, and you would rather not pay per seat.',
   ],
   shotsIntro: 'The same small app on both: a web service, a Postgres database and a bucket, with Neon from the Vercel Marketplace and a Blob store. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
@@ -28,7 +28,7 @@ export const vercel: Comparison = {
     {
       name: 'deploy',
       title: 'From repository to running app',
-      note: 'Recorded in one take on each platform, from picking the repository to the first page served. The clock in the corner runs in real time, so the waiting is part of the picture.',
+      note: 'Recorded in one take on each platform, from picking the repository until the app is served. The clock in the corner runs in real time, so the waiting is part of the picture.',
     },
     {
       name: 'overview',
@@ -43,7 +43,7 @@ export const vercel: Comparison = {
     {
       name: 'runtime-logs',
       title: 'Runtime logs',
-      note: 'Vercel groups logs by request and keeps them a day on Pro, or 30 days with a paid add-on. Lucity keeps 14 days, with a lane for each instance.',
+      note: 'Vercel groups logs by request and keeps them a day on Pro, or 30 days with a paid add-on. Lucity keeps a history, with a lane for each instance.',
     },
     {
       name: 'variables',
@@ -58,7 +58,7 @@ export const vercel: Comparison = {
     {
       name: 'database-backups',
       title: 'Database backups',
-      note: "Vercel's dashboard has no backup view; restores happen in the partner's console, such as Neon's. Lucity restores to any second of the last 30 days.",
+      note: "Vercel's dashboard has no backup view; restores happen in the partner's console, such as Neon's. Lucity restores to a point in time you pick, down to the second.",
     },
   ],
   tableIntro: "Every row of Lucity's feature list, plus Vercel's own headline features, so the table isn't only about what Lucity happens to do. Each Vercel entry links to the page we checked. Where Vercel relies on a Marketplace partner, we checked Neon for Postgres.",
@@ -217,7 +217,7 @@ export const vercel: Comparison = {
     },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby and 30 days of point-in-time recovery. Neon, the usual pick on Vercel, has no standby.',
+      text: 'Every Postgres database has a standby and point-in-time recovery. Neon, the usual pick on Vercel, has no standby.',
     },
     { title: 'No seats.', text: 'Everyone on the team can deploy. Vercel charges $20 a month for each person who deploys.' },
     {
@@ -260,7 +260,7 @@ export const vercel: Comparison = {
       other: 'about $79',
       otherNote: 'Vercel $55.68 plus Neon $23.04, without a standby',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and 30 days of recovery',
+      lucityNote: 'Postgres with a standby and point-in-time recovery',
     },
     {
       setup: 'Growing team',

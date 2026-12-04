@@ -6,8 +6,6 @@ import { authorOf, formatDate, readingMinutes, splitPost, summarize } from '~/co
 
 definePageMeta({
   layout: 'landing',
-  header: false,
-  footer: false,
 });
 
 const route = useRoute();
@@ -42,6 +40,7 @@ useSeo({
   title: page.value.title,
   description: page.value.description,
   type: 'article',
+  markdown: true,
   publishedAt: page.value.date,
 });
 </script>

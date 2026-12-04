@@ -10,25 +10,26 @@ export const heroku: Comparison = {
   intro: 'Heroku made “push your code and it runs” normal, and Lucity borrows plenty of its ideas. This page explains where the two differ today, to help you pick the one that fits your project.',
   respect: 'Heroku invented much of what platforms like Lucity do, from buildpacks to the twelve-factor app.',
   sources: "Heroku's Dev Center, pricing and changelog",
-  short: 'Heroku is the original: mature, documented in depth, with pipelines, review apps, a large add-on marketplace and a tight fit with Salesforce. Since February 2026 it works in a sustaining engineering model, focused on stability rather than new features. It sells fixed dyno and database sizes and keeps its standard runtime simple: no volumes, no buckets, no private network. Lucity bills what your app uses, includes volumes, buckets and private networking, gives every database a standby and 30 days of recovery, and is open source and European.',
+  short: "Heroku is the original: mature, documented in depth, with pipelines, review apps (an app for every pull request), a large add-on marketplace and a tight fit with Salesforce. It sells fixed dyno and database sizes and keeps its standard runtime simple: no volumes, no buckets, no private network. And since February 2026 Heroku is in a sustaining engineering model: it keeps running and gets fixes, but no new features. For a new project that matters, because what Heroku can't do today, it likely never will. Lucity, on the other hand, is under active development, bills what your app uses, includes volumes, buckets and private networking, gives every database a standby and point-in-time recovery, and is open source and European.",
   fitOther: [
-    'You rely on review apps, pipelines with promotion, or Heroku CI.',
+    'You rely on review apps for every pull request, pipelines with promotion, or Heroku CI.',
     'You work with Salesforce: Heroku Connect, AppLink or Agentforce.',
     'You need many regions, HIPAA or PCI, and can pay for Private Spaces or Shield.',
     'Your team knows Heroku well, and its add-ons cover what you need.',
   ],
   fitLucity: [
+    'You want an open source, European platform built on open standards: your data stays in Europe, and you can run it yourself.',
+    "You're starting a new project and want a platform that still gets new features.",
     "You'd rather pay for what your app uses than for fixed dyno sizes.",
-    'You need files that survive a restart: volumes and buckets are built in.',
-    'You want a database standby and 30 days of point-in-time recovery on every plan.',
-    'You want your provider and your data in Europe, and a way to run it yourself.',
+    'You want volumes and buckets built in.',
+    'You want production-grade databases on every plan, not only on the expensive ones.',
   ],
-  shotsIntro: 'The same small app on both: a web service and a Postgres database, since Heroku has no buckets of its own. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
+  shotsIntro: 'The same small app on both: a web service and a Postgres database. On our other comparison pages the app also has a bucket, but Heroku has no buckets of its own, so we left it out here. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
   shots: [
     {
       name: 'deploy',
       title: 'From repository to running app',
-      note: 'Recorded in one take on each platform, from picking the repository to the first page served. The clock in the corner runs in real time, so the waiting is part of the picture.',
+      note: 'Recorded in one take on each platform, from picking the repository until the app is served. The clock in the corner runs in real time, so the waiting is part of the picture.',
     },
     {
       name: 'overview',
@@ -38,12 +39,12 @@ export const heroku: Comparison = {
     {
       name: 'build-logs',
       title: 'Build logs',
-      note: 'Both stream the build while it runs. Heroku shows the buildpack output in the Activity tab and keeps build logs for a year; Lucity numbers the lines, filters them as you type and keeps them for a week.',
+      note: 'Both stream the build while it runs. Heroku shows the buildpack output in the Activity tab and keeps build logs for a year; Lucity numbers the lines and filters them as you type.',
     },
     {
       name: 'runtime-logs',
       title: 'Runtime logs',
-      note: "Heroku's dashboard tails the last 1,500 lines, and searching older logs takes an add-on. Lucity keeps 14 days, searchable across instances.",
+      note: "Heroku's dashboard tails the last 1,500 lines, and searching older logs takes an add-on. Lucity keeps a history, searchable across instances.",
     },
     {
       name: 'variables',
@@ -58,7 +59,7 @@ export const heroku: Comparison = {
     {
       name: 'database-backups',
       title: 'Database backups',
-      note: 'Heroku rolls Standard databases back up to 4 days and Premium ones up to 7, into a new database. Lucity restores to any second of the last 30 days on every plan.',
+      note: 'Heroku rolls Standard databases back up to 4 days and Premium ones up to 7, into a new database. Lucity restores to a point in time you pick, down to the second, on every plan.',
     },
   ],
   tableIntro: "Every row of Lucity's feature list, plus Heroku's own headline features, so the table isn't only about what Lucity happens to do. Each Heroku entry links to the page we checked.",
@@ -261,7 +262,7 @@ export const heroku: Comparison = {
     },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby and 30 days of point-in-time recovery. On Heroku a standby starts with Premium plans at $200 a month, and rollback reaches back 4 to 7 days.',
+      text: 'Every Postgres database has a standby and point-in-time recovery. On Heroku a standby starts with Premium plans at $200 a month, and rollback reaches back 4 to 7 days.',
     },
     {
       title: 'Networking without a Private Space.',
@@ -273,7 +274,7 @@ export const heroku: Comparison = {
     },
     {
       title: 'Smaller things.',
-      text: 'HTTPS-only and domain redirects without app code, health checks, logs kept for 14 days and searchable, a global edge included.',
+      text: 'HTTPS-only and domain redirects without app code, health checks, searchable log history, a global edge included.',
     },
   ],
   differ: [
@@ -307,7 +308,7 @@ export const heroku: Comparison = {
       other: '$59.00',
       otherNote: 'Two Standard-1X dynos and Essential-1 Postgres, with no rollback or standby; with a standby (Premium-0), $250',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and 30 days of recovery',
+      lucityNote: 'Postgres with a standby and point-in-time recovery',
     },
     {
       setup: 'Growing team',

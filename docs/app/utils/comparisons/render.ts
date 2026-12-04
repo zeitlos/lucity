@@ -10,7 +10,7 @@ export const render: Comparison = {
   intro: 'Render and Lucity both deploy from a repository and run services and databases next to each other. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Render is a careful, well-documented platform that a lot of teams are happy on.',
   sources: "Render's docs, pricing and changelog",
-  short: 'Render is a mature US platform with fixed instance sizes, managed Postgres that grows very large, cron jobs, pre-deploy commands, previews and a long list of compliance reports. It has no object storage. Lucity bills what your app uses, includes S3-compatible buckets, gives every database a standby and 30 days of recovery, checks every deploy for leaked keys and vulnerabilities, and is European and open source.',
+  short: 'Render is a mature US platform with fixed instance sizes, managed Postgres that grows very large, cron jobs, pre-deploy commands, previews and a long list of compliance reports. It has no object storage. Lucity bills what your app uses, includes S3-compatible buckets, gives every database a standby and point-in-time recovery, checks every deploy for leaked keys and vulnerabilities, and is European and open source.',
   fitOther: [
     'You need cron jobs, pre-deploy commands or Dockerfile builds today.',
     'Your database will grow large, with read replicas and connection pooling.',
@@ -20,15 +20,15 @@ export const render: Comparison = {
   fitLucity: [
     'You want to pay for what your app uses rather than for the size you pick.',
     'You need S3-compatible buckets next to your app.',
-    'You want a database standby and 30 days of point-in-time recovery on every plan.',
+    'You want production-grade databases on every plan.',
     'You want your provider and your data in Europe, and the option to run the platform yourself.',
   ],
-  shotsIntro: 'The same small app on both: a web service and a Postgres database, since Render has no buckets of its own. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
+  shotsIntro: 'The same small app on both: a web service and a Postgres database. On our other comparison pages the app also has a bucket, but Render has no buckets of its own, so we left it out here. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
   shots: [
     {
       name: 'deploy',
       title: 'From repository to running app',
-      note: 'Recorded in one take on each platform, from picking the repository to the first page served. The clock in the corner runs in real time, so the waiting is part of the picture.',
+      note: 'Recorded in one take on each platform, from picking the repository until the app is served. The clock in the corner runs in real time, so the waiting is part of the picture.',
     },
     {
       name: 'overview',
@@ -43,7 +43,7 @@ export const render: Comparison = {
     {
       name: 'runtime-logs',
       title: 'Runtime logs',
-      note: "Render's log explorer searches with text or regex, filters by level and instance, and keeps 7 to 30 days by plan. Lucity keeps 14 days, with a lane for each instance.",
+      note: "Render's log explorer searches with text or regex, filters by level and instance, and keeps 7 to 30 days by plan. Lucity keeps a history too, with a lane for each instance.",
     },
     {
       name: 'variables',
@@ -58,7 +58,7 @@ export const render: Comparison = {
     {
       name: 'database-backups',
       title: 'Database backups',
-      note: 'Render restores to a point in time into a new database, 3 days back on Hobby and 7 on Pro. Lucity restores to any second of the last 30 days on every plan.',
+      note: 'Render restores to a point in time into a new database, 3 days back on Hobby and 7 on Pro. Lucity restores to a point in time you pick, down to the second, on every plan.',
     },
   ],
   tableIntro: "Every row of Lucity's feature list, plus Render's own headline features, so the table isn't only about what Lucity happens to do. Each Render entry links to the page we checked.",
@@ -200,7 +200,7 @@ export const render: Comparison = {
     { title: 'Buckets.', text: 'S3-compatible buckets, public ones on a CDN, with a file explorer. Render has no object storage.' },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby and 30 days of point-in-time recovery from the start. On Render a standby is opt-in at double the price, and recovery reaches back 3 to 7 days.',
+      text: 'Every Postgres database has a standby and point-in-time recovery from the start. On Render a standby is opt-in at double the price, and recovery reaches back 3 to 7 days.',
     },
     { title: 'Guard rails.', text: 'Leaked keys and known vulnerabilities are flagged on every deploy.' },
     {
@@ -243,7 +243,7 @@ export const render: Comparison = {
       other: '$42.75',
       otherNote: 'Hobby, Postgres without a standby; with a standby, $106.75',
       lucity: '€27.00',
-      lucityNote: 'Postgres with a standby and 30 days of recovery',
+      lucityNote: 'Postgres with a standby and point-in-time recovery',
     },
     {
       setup: 'Growing team',

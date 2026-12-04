@@ -1,11 +1,36 @@
+import { fileURLToPath } from 'node:url';
+
+const repository = fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, '');
+
 export default defineNuxtConfig({
-  css: ['~/assets/css/fonts.css'],
+  modules: ['@nuxt/ui', '@nuxt/content', '@nuxt/image', '@nuxtjs/sitemap', 'nuxt-og-image', 'nuxt-llms'],
+  compatibilityDate: '2025-07-22',
+  $development: {
+    runtimeConfig: {
+      public: {
+        reviewFolder: repository
+      }
+    },
+    vite: {
+      server: {
+        fs: {
+          allow: [repository]
+        }
+      }
+    }
+  },
+  css: ['~/app.css', '~/assets/css/fonts.css'],
   site: {
     url: 'https://lucity.cloud',
     name: 'Lucity'
   },
   sitemap: {
     xsl: false
+  },
+  image: {
+    providers: {
+      none: { provider: 'none' }
+    }
   },
   fonts: {
     families: [
@@ -20,27 +45,47 @@ export default defineNuxtConfig({
       { name: 'Redaction 100', provider: 'none' }
     ]
   },
-  hooks: {
-    'pages:extend'(pages) {
-      // Remove the [[lang]]/[...slug] route from the Docus layer.
-      // i18n is not enabled, so the optional :lang? prefix just creates
-      // duplicate URLs (e.g. /en/getting-started/concepts) that confuse
-      // search engines ("Alternate page with proper canonical tag").
-      const idx = pages.findIndex(p => p.path === '/:lang?/:slug(.*)*');
-      if (idx !== -1) pages.splice(idx, 1);
+  icon: {
+    provider: 'iconify',
+    clientBundle: {
+      scan: true
     }
+  },
+  ogImage: {
+    zeroRuntime: true
   },
   llms: {
     domain: 'https://lucity.cloud',
     title: 'Lucity',
-    description: 'Open-source PaaS on Kubernetes with full ejectability. Git push to deploy, environments out of the box, and a real exit door.'
+    description: 'Open-source PaaS on Kubernetes with full ejectability. Git push to deploy, environments out of the box, and a real exit door.',
+    full: {
+      title: 'Lucity',
+      description: 'The complete Lucity documentation, use cases, comparisons, blog and legal pages in one file.'
+    },
+    sections: [
+      { title: 'Docs', contentCollection: 'docs', contentFilters: [{ field: 'extension', operator: '=', value: 'md' }] },
+      { title: 'Solutions', contentCollection: 'solutions', contentFilters: [{ field: 'extension', operator: '=', value: 'md' }] },
+      { title: 'Blog', contentCollection: 'blog', contentFilters: [{ field: 'extension', operator: '=', value: 'md' }] },
+      { title: 'Legal', contentCollection: 'legal', contentFilters: [{ field: 'extension', operator: '=', value: 'md' }] }
+    ]
   },
   nitro: {
     prerender: {
-      routes: ['/llms.txt', '/llms-full.txt']
+      crawlLinks: true,
+      autoSubfolderIndex: false,
+      routes: ['/', '/llms.txt', '/llms-full.txt'],
+      ignore: ['/app']
+    }
+  },
+  mdc: {
+    highlight: {
+      shikiEngine: 'javascript'
     }
   },
   content: {
+    experimental: {
+      sqliteConnector: 'native'
+    },
     build: {
       markdown: {
         // Code blocks stay dark in both colour modes, so one theme everywhere.
@@ -50,7 +95,6 @@ export default defineNuxtConfig({
             light: 'gruvbox-dark-medium',
             dark: 'gruvbox-dark-medium',
           },
-          // Docus ships a short list; these are the languages the docs use.
           langs: [
             'bash',
             'css',
@@ -76,6 +120,13 @@ export default defineNuxtConfig({
             'yaml',
           ],
         },
+        remarkPlugins: {
+          'remark-mdc': {
+            options: {
+              autoUnwrap: true,
+            },
+          },
+        },
         rehypePlugins: {
           'rehype-external-links': false,
         },
@@ -84,6 +135,10 @@ export default defineNuxtConfig({
   },
   app: {
     head: {
+      titleTemplate: '%s | Lucity',
+      htmlAttrs: {
+        lang: 'en'
+      },
       script: [
         {
           type: 'application/ld+json',
@@ -153,6 +208,7 @@ export default defineNuxtConfig({
         { name: 'twitter:card', content: 'summary_large_image' },
         { name: 'twitter:image', content: 'https://lucity.cloud/img/og.jpg?v=4' },
         { name: 'twitter:image:alt', content: 'Lucity: Deploy anything. Own your stack.' },
+        { name: 'robots', content: 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' },
         { name: 'theme-color', content: '#301c0e' }
       ]
     }

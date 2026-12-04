@@ -199,7 +199,7 @@
       ]
     },
     {
-      "description": "13.x runs node-gyp despite its bundled prebuilds (WiseLibs/better-sqlite3#1516) and the docs image has no compiler; docus reads content through node:sqlite, so the driver only satisfies a peer",
+      "description": "13.x runs node-gyp despite its bundled prebuilds (WiseLibs/better-sqlite3#1516) and the docs image has no compiler; Nuxt Content reads through node:sqlite (sqliteConnector native), so the driver only satisfies a peer",
       "matchFileNames": ["docs/package.json"],
       "matchPackageNames": ["better-sqlite3"],
       "allowedVersions": "<13"
@@ -220,7 +220,7 @@
       "groupName": "docs npm non-major"
     },
     {
-      "description": "A fresh docs lockfile fails on an esbuild peer conflict and pulls a docus release that breaks prerendering",
+      "description": "A fresh docs lockfile fails on an esbuild peer conflict",
       "matchFileNames": ["docs/package.json"],
       "matchUpdateTypes": ["lockFileMaintenance"],
       "enabled": false

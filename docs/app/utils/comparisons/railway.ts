@@ -19,7 +19,7 @@ export const railway: Comparison = {
   ],
   fitLucity: [
     'You want your provider and your data in Europe.',
-    'You want every database with a standby and 30 days of point-in-time recovery, without setting anything up.',
+    'You want production-grade databases from the start, without setting anything up.',
     'You want leaked keys and vulnerable dependencies flagged on every deploy.',
     'You want a way out: run the platform yourself, or take a project to any Kubernetes cluster.',
   ],
@@ -28,7 +28,7 @@ export const railway: Comparison = {
     {
       name: 'deploy',
       title: 'From repository to running app',
-      note: 'Recorded in one take on each platform, from picking the repository to the first page served. The clock in the corner runs in real time, so the waiting is part of the picture.',
+      note: 'Recorded in one take on each platform, from picking the repository until the app is served. The clock in the corner runs in real time, so the waiting is part of the picture.',
     },
     {
       name: 'overview',
@@ -222,7 +222,7 @@ export const railway: Comparison = {
     },
     {
       title: 'Databases with a safety net.',
-      text: 'Every Postgres database has a standby on another machine and 30 days of point-in-time recovery from the start. Railway has both, as options you switch on, with each node billed.',
+      text: 'Every Postgres database has a standby on another machine and point-in-time recovery from the start. Railway has both, as options you switch on, with each node billed.',
     },
     {
       title: 'Guard rails.',

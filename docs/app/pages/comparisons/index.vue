@@ -3,8 +3,6 @@ import { comparisonFits, comparisonMatrix, comparisonPlatforms, comparisonSummar
 
 definePageMeta({
   layout: 'landing',
-  header: false,
-  footer: false,
 });
 
 useSeo({
@@ -21,7 +19,7 @@ const rules = [
   { title: 'Their strengths first', text: 'Each page says where the other platform is ahead before it says where Lucity is.' },
   { title: 'Our own screenshots', text: 'The same small app on both platforms, captured from our own accounts at the same window size, and not edited.' },
   { title: 'The same three setups', text: 'Every page prices the same side project, small production app and growing team, with the working shown.' },
-  { title: 'Corrections within a week', text: 'Edit any page on GitHub or open an issue. We fix factual errors within a week, including ones the other teams send us.' },
+  { title: 'Open to corrections', text: 'Edit any page on GitHub or open an issue. That goes for the other teams too.' },
 ];
 
 const others = comparisonPlatforms.filter(platform => platform.key !== 'lucity');
