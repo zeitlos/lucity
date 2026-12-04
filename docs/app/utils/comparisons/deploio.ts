@@ -13,15 +13,16 @@ export const deploio: Comparison = {
   short: 'Both are run by Swiss companies, and both feel familiar if you know Heroku. Deploio keeps everything in Zürich, on infrastructure Nine has run for decades, with buildpacks, fixed sizes, and deploy, worker and scheduled jobs. Lucity hosts in Germany and France, bills on use, and adds what Deploio leaves out today: volumes, replicated databases with point-in-time recovery, autoscaling, checks for leaked keys and vulnerabilities, and an open-source platform you can run yourself.',
   fitOther: [
     'Your data has to stay in Switzerland, by contract or by regulation.',
-    'Your auditors ask for ISO 27001 or FINMA-relevant reports from the data centre.',
-    'You need Dockerfile builds, MySQL, scheduled jobs or a static outbound IP today.',
-    'You want managed Kubernetes or servers from the same Swiss provider once you outgrow a platform.',
+    "You're regulated, and your auditors ask for ISO 27001 or FINMA-relevant reports.",
+    'Your app needs a Dockerfile, scheduled jobs, MySQL or a fixed outbound IP.',
+    'You expect to outgrow a platform, and want Kubernetes or servers from the same provider then.',
+    'You run staging apps you only use now and then.',
   ],
   fitLucity: [
-    'Your app writes files that must survive a restart.',
-    'You want production-grade databases, with restores from the dashboard.',
-    'You want autoscaling, and a bill that follows what your app uses.',
-    'You want leaked keys and vulnerabilities flagged, and the option to run the platform yourself.',
+    'Your app keeps uploads or other files that must survive a restart.',
+    "Restoring a database shouldn't need a support ticket.",
+    'Your traffic goes up and down, and the bill should follow it.',
+    "You'd like leaked keys and vulnerabilities caught for you, and the option to run the platform yourself.",
   ],
   shotsIntro: 'The same small app on both: a web service, a Postgres database and a bucket. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
   shots: [
@@ -227,7 +228,7 @@ export const deploio: Comparison = {
       text: 'Volumes keep files across deploys and restarts. Deploio has no persistent disk for apps, only scratch space that resets.',
     },
     {
-      title: 'Databases with a safety net.',
+      title: 'Production-grade databases.',
       text: 'Every Postgres database is replicated to another machine and restores to a point in time you pick, down to the second, from the dashboard. Deploio has no failover in self-service and keeps daily backups that you restore by hand or through support.',
     },
     {

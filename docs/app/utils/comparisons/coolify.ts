@@ -12,16 +12,18 @@ export const coolify: Comparison = {
   sources: "Coolify's docs, pricing and releases",
   short: 'Coolify puts a dashboard on top of Docker on servers you own: free to self-host, a flat fee per server on Coolify Cloud, hundreds of one-click services, Dockerfile and Compose builds, previews and scheduled tasks. You keep the servers patched, the backups running and the database alive. Lucity runs the platform for you, with replicated databases and point-in-time recovery, replicas and autoscaling, searchable logs and scans on every deploy, and you can still self-host it on Kubernetes.',
   fitOther: [
-    'You already run servers, and want the lowest bill for the resources.',
-    'You want Dockerfile or Compose builds, previews or scheduled tasks today.',
-    'You want to self-host on a single machine, without Kubernetes.',
+    'You already run servers, and the lowest bill matters most.',
     'You need one of 360+ one-click services, or MySQL, MongoDB or ClickHouse.',
+    'Your app needs Docker Compose, a preview per pull request or scheduled tasks.',
+    'You want it on one machine you control, in your office or in Switzerland, without Kubernetes.',
+    'You enjoy running your own infrastructure, and have the time for it.',
   ],
   fitLucity: [
-    "You'd rather not patch servers, run backups or stand by for a dead disk.",
-    'You want production-grade databases without building them yourself.',
-    'You need several instances of an app with autoscaling, without a load balancer of your own.',
-    'You want searchable log history, a table browser and scans on every deploy, built in.',
+    'Nobody on your team wants to be on call for servers.',
+    "Losing the database would hurt, and you don't want to build replication yourself.",
+    'Your traffic needs more than one instance.',
+    'You want logs, data and scans in the dashboard, without wiring up tools.',
+    'Several teams or clients share the platform, and each must stay separate.',
   ],
   shotsIntro: 'The same small app on both: a web service, a Postgres database and a bucket, on Coolify Cloud with a server at Hetzner. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
   shots: [
@@ -258,7 +260,7 @@ export const coolify: Comparison = {
       text: 'Lucity looks after the servers, the patching and the backups. On Coolify the operating system, the firewall, the backups and database upgrades are yours, on Cloud as well.',
     },
     {
-      title: 'Databases with a safety net.',
+      title: 'Production-grade databases.',
       text: 'Every Postgres database is replicated to another machine, with point-in-time recovery. Coolify runs a single database container and scheduled dumps.',
     },
     {

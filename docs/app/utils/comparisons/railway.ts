@@ -12,16 +12,17 @@ export const railway: Comparison = {
   sources: "Railway's docs, pricing and changelog",
   short: 'The two are close relatives: a canvas of services, CPU and memory billed on what you use, the same builder. Railway is older and much bigger, with more of everything: four regions, cron jobs, preview environments, templates, more database engines, alerts. Lucity is a small European platform that sets up the safe defaults for you (replicated databases, point-in-time recovery, scans for leaked keys and vulnerable dependencies) and is open source, so you can run it yourself or take your projects elsewhere.',
   fitOther: [
-    'Your users are in the US or Asia, or you want replicas in several regions.',
-    'You need cron jobs, preview environments for pull requests or Dockerfile builds today.',
-    'You want to start from a template, or run managed MySQL or MongoDB.',
-    'Your customers ask for a SOC 2 report, HIPAA or single sign-on.',
+    'Your users are in the US or Asia, or spread across several continents.',
+    'Your workflow depends on pull request previews, cron jobs or your own Dockerfile.',
+    'You want to hear from the platform when something breaks, without adding a monitoring tool.',
+    'Your customers send security questionnaires that ask for SOC 2, HIPAA or single sign-on.',
+    "You'd like to start from a template, or need MySQL or MongoDB.",
   ],
   fitLucity: [
-    'You want your provider and your data in Europe.',
-    'You want production-grade databases from the start, without setting anything up.',
-    'You want leaked keys and vulnerable dependencies flagged on every deploy.',
-    'You want a way out: run the platform yourself, or take a project to any Kubernetes cluster.',
+    'Your customers or contracts want a European provider, not only a European region.',
+    "You don't want to set up database failover and backups, and nobody on the team has time to.",
+    'Nobody on your team has time to watch for leaked keys and vulnerable dependencies.',
+    'You want to keep the option to leave, or to run the platform yourself one day.',
   ],
   shotsIntro: 'The same small app on both: a web service and a Postgres database. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
   shots: [
@@ -221,7 +222,7 @@ export const railway: Comparison = {
       text: 'Lucity is a Swiss company hosting in the EU: apps and databases in Germany, files and backups in France. Railway has a region in Amsterdam, but it is a US company and does most of its own processing in the US.',
     },
     {
-      title: 'Databases with a safety net.',
+      title: 'Production-grade databases.',
       text: 'Every Postgres database is replicated to another machine, with point-in-time recovery from the start. Railway has both, as options you switch on, with each node billed.',
     },
     {
