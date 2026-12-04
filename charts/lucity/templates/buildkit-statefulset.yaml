@@ -1,0 +1,116 @@
+{{- if .Values.conductor.buildkit.enabled }}
+{{- $ns := .Values.conductor.buildNamespace | default "lucity-builds" }}
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ include "lucity.fullname" . }}-buildkit
+  namespace: {{ $ns }}
+  labels:
+    {{- include "lucity.labels" . | nindent 4 }}
+    app.kubernetes.io/component: buildkit
+spec:
+  serviceName: {{ include "lucity.fullname" . }}-buildkit-pool
+  replicas: {{ .Values.conductor.buildkit.replicas }}
+  podManagementPolicy: Parallel
+  selector:
+    matchLabels:
+      {{- include "lucity.selectorLabels" (dict "name" "buildkit" "release" .Release.Name) | nindent 6 }}
+  template:
+    metadata:
+      annotations:
+        checksum/config: {{ (include (print $.Template.BasePath "/buildkit-configmap.yaml") . | fromYaml).data | toYaml | sha256sum }}
+      labels:
+        app.kubernetes.io/managed-by: {{ .Release.Service }}
+        app.kubernetes.io/part-of: lucity
+        {{- include "lucity.selectorLabels" (dict "name" "buildkit" "release" .Release.Name) | nindent 8 }}
+    spec:
+      terminationGracePeriodSeconds: 1800
+      {{- if .Values.conductor.buildkit.userNamespaces }}
+      hostUsers: false
+      {{- end }}
+      {{- with .Values.conductor.buildkit.nodeSelector }}
+      nodeSelector:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.conductor.buildkit.affinity }}
+      affinity:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.conductor.buildkit.tolerations }}
+      tolerations:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.conductor.buildkit.topologySpreadConstraints }}
+      topologySpreadConstraints:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: buildkitd
+          image: {{ .Values.conductor.buildkitImage | quote }}
+          args:
+            - "--addr"
+            - "tcp://0.0.0.0:1234"
+            - "--root"
+            - "/var/lib/buildkit"
+            {{- if .Values.conductor.buildkit.tls.enabled }}
+            - "--tlscacert"
+            - "/etc/buildkit-certs/ca.crt"
+            - "--tlscert"
+            - "/etc/buildkit-certs/tls.crt"
+            - "--tlskey"
+            - "/etc/buildkit-certs/tls.key"
+            {{- end }}
+          ports:
+            - name: grpc
+              containerPort: 1234
+              protocol: TCP
+          securityContext:
+            privileged: true
+          readinessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 2
+            periodSeconds: 5
+          livenessProbe:
+            tcpSocket:
+              port: grpc
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          volumeMounts:
+            - name: buildkit-data
+              mountPath: /var/lib/buildkit
+            - name: buildkit-config
+              mountPath: /etc/buildkit
+              readOnly: true
+            {{- if .Values.conductor.buildkit.tls.enabled }}
+            - name: buildkit-certs
+              mountPath: /etc/buildkit-certs
+              readOnly: true
+            {{- end }}
+          resources:
+            {{- toYaml .Values.conductor.buildkit.resources | nindent 12 }}
+      volumes:
+        - name: buildkit-config
+          configMap:
+            name: {{ include "lucity.fullname" . }}-buildkit
+        {{- if .Values.conductor.buildkit.tls.enabled }}
+        - name: buildkit-certs
+          secret:
+            secretName: {{ include "lucity.fullname" . }}-buildkit-tls-server
+        {{- end }}
+  volumeClaimTemplates:
+    - metadata:
+        name: buildkit-data
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: {{ .Values.conductor.buildkit.storageSize }}
+{{- end }}

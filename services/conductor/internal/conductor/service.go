@@ -3,22 +3,26 @@ package conductor
 import (
 	"context"
 	"crypto/rand"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/url"
 	"regexp"
 	"slices"
 	"strings"
+	"time"
 
 	containername "github.com/google/go-containerregistry/pkg/name"
-	gh "github.com/google/go-github/v92/github"
+	gh "github.com/google/go-github/v93/github"
 	"k8s.io/apimachinery/pkg/api/resource"
 
 	"github.com/zeitlos/lucity/pkg/auth"
 	"github.com/zeitlos/lucity/pkg/deployer"
+	ghpkg "github.com/zeitlos/lucity/pkg/github"
 	"github.com/zeitlos/lucity/pkg/imageref"
 	"github.com/zeitlos/lucity/pkg/platform"
 	"github.com/zeitlos/lucity/pkg/resources"
+	"github.com/zeitlos/lucity/pkg/tenant"
 	"github.com/zeitlos/lucity/pkg/usererror"
 	"github.com/zeitlos/lucity/services/conductor/internal/buildjob"
 	"github.com/zeitlos/lucity/services/conductor/internal/metrics"
@@ -109,7 +113,27 @@ func (c *Client) settleFirstBuildStatus(ctx context.Context, service *Service) {
 	}
 }
 
+const (
+	detectionTimeout  = 45 * time.Second
+	maxDetectionBytes = 500 << 20
+)
+
 func (c *Client) DetectServices(ctx context.Context, repositoryURL, contextPath string) ([]Plan, error) {
+	workspace, err := tenant.FromContext(ctx)
+
+	if err != nil {
+		return nil, usererror.New("workspace not specified")
+	}
+
+	if _, running := c.detections.LoadOrStore(workspace, struct{}{}); running {
+		return nil, usererror.New("already inspecting a repository for this workspace; try again in a moment")
+	}
+
+	defer c.detections.Delete(workspace)
+
+	ctx, cancel := context.WithTimeout(ctx, detectionTimeout)
+	defer cancel()
+
 	repository, err := repositoryFromURL(repositoryURL)
 
 	if err != nil {
@@ -134,13 +158,33 @@ func (c *Client) DetectServices(ctx context.Context, repositoryURL, contextPath 
 		return nil, err
 	}
 
+	size, err := c.source.TreeSize(ctx, sourceURL, commit.SHA)
+
+	if errors.Is(err, ghpkg.ErrTreeTruncated) {
+		return nil, usererror.New("this repository has too many files to inspect")
+	}
+
+	if err != nil {
+		return nil, err
+	}
+
+	if size > maxDetectionBytes {
+		return nil, usererror.New("this repository is larger than 500 MiB, too large to inspect; add its services one by one instead")
+	}
+
 	token, err := c.source.Token(ctx, sourceURL)
 
 	if err != nil {
 		return nil, err
 	}
 
-	return c.planner.Plan(ctx, sourceURL, commit.SHA, token, contextPath)
+	services, err := c.planner.Plan(ctx, sourceURL, commit.SHA, token, contextPath)
+
+	if err != nil && errors.Is(ctx.Err(), context.DeadlineExceeded) {
+		return nil, usererror.New("inspecting this repository took too long; add its services one by one instead")
+	}
+
+	return services, err
 }
 
 func (c *Client) RepositoryBranches(ctx context.Context, repositoryURL string) ([]string, error) {
@@ -287,6 +331,7 @@ func (c *Client) AddService(ctx context.Context, environmentID platform.Environm
 		ID:          serviceID,
 		Name:        name,
 		Status:      platform.ServiceDeploying,
+		Port:        spec.Port,
 		SourceURL:   spec.SourceURL,
 		ContextPath: spec.ContextPath,
 		Resources:   platform.Resources{CPU: resources.CPU, Memory: resources.Memory},
@@ -566,7 +611,15 @@ func (c *Client) AddCustomDomain(ctx context.Context, serviceID platform.Service
 		return nil, err
 	}
 
-	if !slices.ContainsFunc(current.Endpoints, func(endpoint platform.Endpoint) bool { return endpoint.Host == hostname }) {
+	updated := slices.Clone(current.Endpoints)
+
+	if i := slices.IndexFunc(updated, func(endpoint platform.Endpoint) bool { return endpoint.Host == hostname }); i >= 0 {
+		updated[i].RedirectTo = redirectTo
+	} else {
+		updated = append(updated, platform.Endpoint{Host: hostname, RedirectTo: redirectTo})
+	}
+
+	if c.countedDomains(updated) > c.countedDomains(current.Endpoints) {
 		capabilities, err := c.freshCapabilities(ctx, serviceID.Workspace)
 
 		if err != nil {

@@ -16,9 +16,19 @@ import (
 	"github.com/zeitlos/lucity/services/conductor/internal/scanjob"
 )
 
+// Who started a session or wrote a message to the agent.
+type AgentActor interface {
+	IsAgentActor()
+}
+
 // Something that happened in a session. Events with the same `callId` or `approval` describe the same call or approval, and the later one replaces the earlier one.
 type AgentSessionEvent interface {
 	IsAgentSessionEvent()
+}
+
+// What `agentSessionEvents` sends: an event of the session, or a draft of the message the agent is writing.
+type AgentSessionUpdate interface {
+	IsAgentSessionUpdate()
 }
 
 // Something a workspace may use, and what unlocks it when it can't yet.
@@ -57,8 +67,10 @@ type Agent struct {
 	Instructions string           `json:"instructions"`
 	Status       AgentStatus      `json:"status"`
 	Connectors   []AgentConnector `json:"connectors"`
-	// The chats and channels the agent talks in.
-	Channels []AgentChannel `json:"channels"`
+	// The chat the agent talks in. Null when it has none.
+	Chat *AgentChat `json:"chat,omitempty"`
+	// The triggers that start sessions of the agent on their own, by name.
+	Triggers []AgentTrigger `json:"triggers"`
 	// Hosts on the internet the agent may reach directly, without credentials. `*.example.com` covers the subdomains of `example.com`.
 	AllowedHosts []string `json:"allowedHosts"`
 	// Whether the agent may reach the other services of its environment.
@@ -83,6 +95,8 @@ type AgentApproval struct {
 
 func (AgentApproval) IsAgentSessionEvent() {}
 
+func (AgentApproval) IsAgentSessionUpdate() {}
+
 // One call an agent made to a model provider or a connector.
 type AgentAuditEntry struct {
 	Time time.Time      `json:"time"`
@@ -98,16 +112,18 @@ type AgentAuditEntry struct {
 	Result       AgentAuditResult `json:"result"`
 }
 
-// A chat or channel an agent talks in. Linked members of the workspace talk to the agent there, and answer its approvals.
-type AgentChannel struct {
+// The chat or channel an agent talks in. Linked members of the workspace talk to the agent there and answer its approvals, and the sessions its triggers start are mirrored there.
+type AgentChat struct {
 	ChatApp *ChatApp     `json:"chatApp"`
 	Channel *ChatChannel `json:"channel"`
 }
 
-type AgentChannelInput struct {
-	ChatApp platform.ChatAppID `json:"chatApp"`
-	// The chat app's own ID of the chat or channel.
-	Channel string `json:"channel"`
+// The chat a session is mirrored to, or a message came through.
+type AgentChatLink struct {
+	ChatApp *ChatApp     `json:"chatApp"`
+	Channel *ChatChannel `json:"channel"`
+	// Opens the thread in the chat app. Null where the chat app has no links to it.
+	URL *string `json:"url,omitempty"`
 }
 
 // A connector granted to an agent.
@@ -134,6 +150,15 @@ type AgentMessage struct {
 
 func (AgentMessage) IsAgentSessionEvent() {}
 
+func (AgentMessage) IsAgentSessionUpdate() {}
+
+// The message the agent is still writing, as far as it got. It is never stored, so it has no `id`: each draft replaces the one before, and the `AgentMessage` with the final text replaces the last one.
+type AgentMessageDraft struct {
+	Text string `json:"text"`
+}
+
+func (AgentMessageDraft) IsAgentSessionUpdate() {}
+
 // A model an agent can use, from one of the workspace's model providers.
 type AgentModel struct {
 	Provider *ModelProvider `json:"provider"`
@@ -156,27 +181,21 @@ type AgentNotice struct {
 
 func (AgentNotice) IsAgentSessionEvent() {}
 
-// The chat a session started in, or a message came through.
-type AgentOrigin struct {
-	ChatApp *ChatApp     `json:"chatApp"`
-	Channel *ChatChannel `json:"channel"`
-	// Opens the thread in the chat app. Null where the chat app has no links to it.
-	URL *string `json:"url,omitempty"`
-}
+func (AgentNotice) IsAgentSessionUpdate() {}
 
 // One conversation with an agent. Every member of the workspace can see it and take part.
 type AgentSession struct {
 	ID    platform.AgentSessionID `json:"id"`
 	Title string                  `json:"title"`
-	// Who started the session. Null once that person has left the workspace.
-	StartedBy *WorkspaceMember `json:"startedBy,omitempty"`
-	StartedAt time.Time        `json:"startedAt"`
+	// Who started the session: a member, or one of the agent's triggers. Null once that member left or the trigger was deleted.
+	StartedBy AgentActor `json:"startedBy,omitempty"`
+	StartedAt time.Time  `json:"startedAt"`
 	// The model of the next turn.
 	Model  *AgentModel        `json:"model"`
 	Effort Effort             `json:"effort"`
 	Status AgentSessionStatus `json:"status"`
-	// The chat the session started in. Null for one started in Lucity.
-	Origin *AgentOrigin `json:"origin,omitempty"`
+	// The chat the session is mirrored to. Null for one that stays in Lucity.
+	Chat *AgentChatLink `json:"chat,omitempty"`
 	// Everything that happened in the session, oldest first.
 	Events []AgentSessionEvent `json:"events"`
 }
@@ -198,6 +217,64 @@ type AgentToolCall struct {
 
 func (AgentToolCall) IsAgentSessionEvent() {}
 
+func (AgentToolCall) IsAgentSessionUpdate() {}
+
+// Starts sessions of an agent on its own. Its instructions, followed by the event, are the first message. The sessions are mirrored to the agent's chat when it has one.
+type AgentTrigger struct {
+	ID     platform.AgentTriggerID `json:"id"`
+	Name   string                  `json:"name"`
+	Source AgentTriggerSource      `json:"source"`
+	// The cron schedule of a schedule trigger.
+	Schedule *string `json:"schedule,omitempty"`
+	// The time zone the schedule runs in, like `Europe/Zurich`.
+	TimeZone *string `json:"timeZone,omitempty"`
+	// A top-level field of a webhook's JSON body. Events with the same value continue one session.
+	Key *string `json:"key,omitempty"`
+	// The `owner/repo` a GitHub trigger listens to.
+	Repository *string `json:"repository,omitempty"`
+	// The events a GitHub trigger starts on, like `pull_request.opened` or `workflow_run.completed`. Events of one pull request or issue continue one session. Issues and comments start a session only when their author is an owner, member or collaborator of the repository, and a comment only when it mentions the agent as `@name`.
+	Events []string `json:"events,omitempty"`
+	// Branch patterns a GitHub trigger's pull request and CI run events are limited to, like `feature/*`. Empty means every branch.
+	Branches []string `json:"branches,omitempty"`
+	// Whether a GitHub trigger starts on failed CI runs only.
+	OnlyFailures *bool  `json:"onlyFailures,omitempty"`
+	Instructions string `json:"instructions"`
+	// A trigger that is off doesn't start sessions.
+	Enabled bool `json:"enabled"`
+	// Where a webhook trigger is called, with its token as a bearer token.
+	URL *string `json:"url,omitempty"`
+	// When the trigger last started a session. Asks the agent, so it fails while the agent can't be reached.
+	LastRunAt *time.Time `json:"lastRunAt,omitempty"`
+}
+
+func (AgentTrigger) IsAgentActor() {}
+
+type AgentTriggerInput struct {
+	Name   string             `json:"name"`
+	Source AgentTriggerSource `json:"source"`
+	// A cron expression, for a schedule trigger. For example `0 12 * * 1-5`.
+	Schedule *string `json:"schedule,omitempty"`
+	// An IANA time zone, for a schedule trigger. For example `Europe/Zurich`.
+	TimeZone *string `json:"timeZone,omitempty"`
+	// A top-level field of the JSON body, for a webhook trigger.
+	Key *string `json:"key,omitempty"`
+	// An `owner/repo` your GitHub account can read, for a GitHub trigger.
+	Repository *string `json:"repository,omitempty"`
+	// At least one of `pull_request.opened`, `pull_request.reopened`, `pull_request.synchronize`, `pull_request.closed`, `workflow_run.completed`, `issues.opened`, `issue_comment.created` and `release.published`, for a GitHub trigger.
+	Events []string `json:"events,omitempty"`
+	// Branch patterns for pull request and CI run events, for a GitHub trigger. Pull requests from forks never start a session.
+	Branches []string `json:"branches,omitempty"`
+	// Start on failed CI runs only, for a GitHub trigger with `workflow_run.completed`.
+	OnlyFailures *bool  `json:"onlyFailures,omitempty"`
+	Instructions string `json:"instructions"`
+}
+
+// A trigger and, for a webhook trigger, its token. The token is shown only here.
+type AgentTriggerWithToken struct {
+	Trigger *AgentTrigger `json:"trigger"`
+	Token   *string       `json:"token,omitempty"`
+}
+
 // The agent ended its turn and waits for the next message.
 type AgentTurnEnd struct {
 	ID     string             `json:"id"`
@@ -208,19 +285,23 @@ type AgentTurnEnd struct {
 
 func (AgentTurnEnd) IsAgentSessionEvent() {}
 
-// A message someone in the workspace sent to the agent.
+func (AgentTurnEnd) IsAgentSessionUpdate() {}
+
+// A message someone in the workspace, or one of the agent's triggers, sent to the agent.
 type AgentUserMessage struct {
 	// The event's position in the session. Pass it as `after` to continue from here.
 	ID   string    `json:"id"`
 	Time time.Time `json:"time"`
-	// Null once that person has left the workspace.
-	Author *WorkspaceMember `json:"author,omitempty"`
-	Text   string           `json:"text"`
-	// The chat the message came through. Null for one sent in Lucity.
-	Via *AgentOrigin `json:"via,omitempty"`
+	// Null once that member left or the trigger was deleted.
+	Author AgentActor `json:"author,omitempty"`
+	Text   string     `json:"text"`
+	// The chat the message came through. Null for one sent in Lucity or by a trigger.
+	Via *AgentChatLink `json:"via,omitempty"`
 }
 
 func (AgentUserMessage) IsAgentSessionEvent() {}
+
+func (AgentUserMessage) IsAgentSessionUpdate() {}
 
 type APIToken struct {
 	ID        string        `json:"id"`
@@ -252,6 +333,13 @@ func (this BasicCapability) GetAvailability() Availability { return this.Availab
 
 // The cheapest plan that unlocks it, when `availability` is `PLAN_REQUIRED`.
 func (this BasicCapability) GetPlan() *Plan { return this.Plan }
+
+// A billing period. `end` is exclusive.
+type BillingPeriod struct {
+	Start   time.Time `json:"start"`
+	End     time.Time `json:"end"`
+	Current bool      `json:"current"`
+}
 
 type BillingPortalURL struct {
 	URL string `json:"url"`
@@ -725,6 +813,16 @@ type Environment struct {
 	Buckets        []Bucket        `json:"buckets"`
 }
 
+// What one environment cost in a billing period. `deletedAt` is the last time it used anything, set only once it no longer exists.
+type EnvironmentUsage struct {
+	EnvironmentID platform.EnvironmentID `json:"environmentId"`
+	Name          string                 `json:"name"`
+	DeletedAt     *time.Time             `json:"deletedAt,omitempty"`
+	AmountCents   float64                `json:"amountCents"`
+	Daily         []float64              `json:"daily"`
+	Resources     []ResourceUsage        `json:"resources"`
+}
+
 type GitHubInstallation struct {
 	AccountLogin     string            `json:"accountLogin"`
 	AccountAvatarURL string            `json:"accountAvatarUrl"`
@@ -781,6 +879,32 @@ type ImageSearchResult struct {
 type InviteMemberInput struct {
 	Email string        `json:"email"`
 	Role  WorkspaceRole `json:"role"`
+}
+
+// The invoice that closes a billing period. A preview has no number and no `pdfUrl` yet, and its `issuedAt` is when it will be issued.
+type Invoice struct {
+	Number        *string       `json:"number,omitempty"`
+	Status        InvoiceStatus `json:"status"`
+	IssuedAt      time.Time     `json:"issuedAt"`
+	PaidAt        *time.Time    `json:"paidAt,omitempty"`
+	PDFURL        *string       `json:"pdfUrl,omitempty"`
+	Lines         []InvoiceLine `json:"lines"`
+	SubtotalCents int           `json:"subtotalCents"`
+	CreditCents   int           `json:"creditCents"`
+	TotalCents    int           `json:"totalCents"`
+}
+
+// One line of an invoice. A plan line has `plan` and the period it pays for, and `proration` marks the unused or remaining time of a plan change. `quantity` is in `unit`, such as `vCPU-hours`, `GB-hours`, `GB-months`, `GB` or `month`.
+type InvoiceLine struct {
+	Kind            InvoiceLineKind `json:"kind"`
+	Plan            *Plan           `json:"plan,omitempty"`
+	Proration       bool            `json:"proration"`
+	PeriodStart     *time.Time      `json:"periodStart,omitempty"`
+	PeriodEnd       *time.Time      `json:"periodEnd,omitempty"`
+	Quantity        float64         `json:"quantity"`
+	Unit            string          `json:"unit"`
+	UnitAmountCents float64         `json:"unitAmountCents"`
+	AmountCents     int             `json:"amountCents"`
 }
 
 type KeyValueStore struct {
@@ -885,6 +1009,16 @@ type Project struct {
 	Environments []Environment `json:"environments"`
 }
 
+// What one project cost in a billing period, split by environment.
+type ProjectUsage struct {
+	ProjectID    platform.ProjectID `json:"projectId"`
+	Name         string             `json:"name"`
+	DeletedAt    *time.Time         `json:"deletedAt,omitempty"`
+	AmountCents  float64            `json:"amountCents"`
+	Daily        []float64          `json:"daily"`
+	Environments []EnvironmentUsage `json:"environments"`
+}
+
 // The smallest and largest value the workspace may set, as quantities such as `250m` or `16Gi`, with the plans that allow more.
 type QuantityLimit struct {
 	Min string `json:"min"`
@@ -930,6 +1064,15 @@ type ReplicaCount struct {
 	Ready   int `json:"ready"`
 }
 
+// What one resource of an environment cost in a billing period. `resourceId` is the resource's full ID, unique together with `kind`. `daily` holds one amount per day of the period, in cents.
+type ResourceUsage struct {
+	ResourceID  string            `json:"resourceId"`
+	Name        string            `json:"name"`
+	Kind        UsageResourceKind `json:"kind"`
+	AmountCents float64           `json:"amountCents"`
+	Daily       []float64         `json:"daily"`
+}
+
 type Resources struct {
 	CPU    string `json:"cpu"`
 	Memory string `json:"memory"`
@@ -960,11 +1103,13 @@ type RestoreDatabaseResult struct {
 }
 
 type Rollout struct {
-	Status    RolloutStatus  `json:"status"`
-	Reason    *RolloutReason `json:"reason,omitempty"`
-	Message   *string        `json:"message,omitempty"`
-	Restarts  int            `json:"restarts"`
-	StartedAt time.Time      `json:"startedAt"`
+	Status RolloutStatus `json:"status"`
+	// Why the rollout is not ready. Also set while it is still progressing, as an early sign of what keeps it from becoming ready.
+	Reason *RolloutReason `json:"reason,omitempty"`
+	// What the platform observed, in words, such as the port nothing listens on.
+	Message   *string   `json:"message,omitempty"`
+	Restarts  int       `json:"restarts"`
+	StartedAt time.Time `json:"startedAt"`
 }
 
 type Scan struct {
@@ -1125,6 +1270,14 @@ type UpdateWorkspaceInput struct {
 	Name string `json:"name"`
 }
 
+// What the workspace used in a billing period, split by project, environment and resource, up to `measuredUntil`, with the invoice that closes the period.
+type Usage struct {
+	Period        *BillingPeriod `json:"period"`
+	MeasuredUntil time.Time      `json:"measuredUntil"`
+	Projects      []ProjectUsage `json:"projects"`
+	Invoice       *Invoice       `json:"invoice,omitempty"`
+}
+
 type UsageSummary struct {
 	ResourceCostCents   int `json:"resourceCostCents"`
 	CreditsCents        int `json:"creditsCents"`
@@ -1211,6 +1364,8 @@ type WorkspaceMember struct {
 	Name  *string       `json:"name,omitempty"`
 	Role  WorkspaceRole `json:"role"`
 }
+
+func (WorkspaceMember) IsAgentActor() {}
 
 type WorkspaceMembership struct {
 	Workspace string        `json:"workspace"`
@@ -1684,6 +1839,67 @@ func (e AgentToolCallStatus) MarshalJSON() ([]byte, error) {
 	return buf.Bytes(), nil
 }
 
+// What starts a trigger.
+type AgentTriggerSource string
+
+const (
+	// A cron schedule, in a time zone.
+	AgentTriggerSourceSchedule AgentTriggerSource = "SCHEDULE"
+	// A call to the trigger's address with its token.
+	AgentTriggerSourceWebhook AgentTriggerSource = "WEBHOOK"
+	// An event in a GitHub repository the Lucity GitHub App can read.
+	AgentTriggerSourceGithub AgentTriggerSource = "GITHUB"
+)
+
+var AllAgentTriggerSource = []AgentTriggerSource{
+	AgentTriggerSourceSchedule,
+	AgentTriggerSourceWebhook,
+	AgentTriggerSourceGithub,
+}
+
+func (e AgentTriggerSource) IsValid() bool {
+	switch e {
+	case AgentTriggerSourceSchedule, AgentTriggerSourceWebhook, AgentTriggerSourceGithub:
+		return true
+	}
+	return false
+}
+
+func (e AgentTriggerSource) String() string {
+	return string(e)
+}
+
+func (e *AgentTriggerSource) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = AgentTriggerSource(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid AgentTriggerSource", str)
+	}
+	return nil
+}
+
+func (e AgentTriggerSource) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *AgentTriggerSource) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e AgentTriggerSource) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
 type AgentTurnEndReason string
 
 const (
@@ -2039,11 +2255,12 @@ func (e BucketStatus) MarshalJSON() ([]byte, error) {
 type BuildStatus string
 
 const (
-	BuildStatusQueued    BuildStatus = "QUEUED"
-	BuildStatusRunning   BuildStatus = "RUNNING"
-	BuildStatusSucceeded BuildStatus = "SUCCEEDED"
-	BuildStatusFailed    BuildStatus = "FAILED"
-	BuildStatusCancelled BuildStatus = "CANCELLED"
+	BuildStatusQueued     BuildStatus = "QUEUED"
+	BuildStatusRunning    BuildStatus = "RUNNING"
+	BuildStatusSucceeded  BuildStatus = "SUCCEEDED"
+	BuildStatusFailed     BuildStatus = "FAILED"
+	BuildStatusCancelled  BuildStatus = "CANCELLED"
+	BuildStatusSuperseded BuildStatus = "SUPERSEDED"
 )
 
 var AllBuildStatus = []BuildStatus{
@@ -2052,11 +2269,12 @@ var AllBuildStatus = []BuildStatus{
 	BuildStatusSucceeded,
 	BuildStatusFailed,
 	BuildStatusCancelled,
+	BuildStatusSuperseded,
 }
 
 func (e BuildStatus) IsValid() bool {
 	switch e {
-	case BuildStatusQueued, BuildStatusRunning, BuildStatusSucceeded, BuildStatusFailed, BuildStatusCancelled:
+	case BuildStatusQueued, BuildStatusRunning, BuildStatusSucceeded, BuildStatusFailed, BuildStatusCancelled, BuildStatusSuperseded:
 		return true
 	}
 	return false
@@ -2881,6 +3099,126 @@ func (e *Harness) UnmarshalJSON(b []byte) error {
 }
 
 func (e Harness) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type InvoiceLineKind string
+
+const (
+	InvoiceLineKindPlan          InvoiceLineKind = "PLAN"
+	InvoiceLineKindCPU           InvoiceLineKind = "CPU"
+	InvoiceLineKindMemory        InvoiceLineKind = "MEMORY"
+	InvoiceLineKindVolumes       InvoiceLineKind = "VOLUMES"
+	InvoiceLineKindObjectStorage InvoiceLineKind = "OBJECT_STORAGE"
+	InvoiceLineKindEgress        InvoiceLineKind = "EGRESS"
+)
+
+var AllInvoiceLineKind = []InvoiceLineKind{
+	InvoiceLineKindPlan,
+	InvoiceLineKindCPU,
+	InvoiceLineKindMemory,
+	InvoiceLineKindVolumes,
+	InvoiceLineKindObjectStorage,
+	InvoiceLineKindEgress,
+}
+
+func (e InvoiceLineKind) IsValid() bool {
+	switch e {
+	case InvoiceLineKindPlan, InvoiceLineKindCPU, InvoiceLineKindMemory, InvoiceLineKindVolumes, InvoiceLineKindObjectStorage, InvoiceLineKindEgress:
+		return true
+	}
+	return false
+}
+
+func (e InvoiceLineKind) String() string {
+	return string(e)
+}
+
+func (e *InvoiceLineKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = InvoiceLineKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid InvoiceLineKind", str)
+	}
+	return nil
+}
+
+func (e InvoiceLineKind) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *InvoiceLineKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e InvoiceLineKind) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type InvoiceStatus string
+
+const (
+	InvoiceStatusPreview InvoiceStatus = "PREVIEW"
+	InvoiceStatusOpen    InvoiceStatus = "OPEN"
+	InvoiceStatusPaid    InvoiceStatus = "PAID"
+)
+
+var AllInvoiceStatus = []InvoiceStatus{
+	InvoiceStatusPreview,
+	InvoiceStatusOpen,
+	InvoiceStatusPaid,
+}
+
+func (e InvoiceStatus) IsValid() bool {
+	switch e {
+	case InvoiceStatusPreview, InvoiceStatusOpen, InvoiceStatusPaid:
+		return true
+	}
+	return false
+}
+
+func (e InvoiceStatus) String() string {
+	return string(e)
+}
+
+func (e *InvoiceStatus) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = InvoiceStatus(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid InvoiceStatus", str)
+	}
+	return nil
+}
+
+func (e InvoiceStatus) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *InvoiceStatus) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e InvoiceStatus) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil
@@ -3781,6 +4119,7 @@ const (
 	ScanStatusClean    ScanStatus = "CLEAN"
 	ScanStatusFindings ScanStatus = "FINDINGS"
 	ScanStatusFailed   ScanStatus = "FAILED"
+	ScanStatusSkipped  ScanStatus = "SKIPPED"
 )
 
 var AllScanStatus = []ScanStatus{
@@ -3789,11 +4128,12 @@ var AllScanStatus = []ScanStatus{
 	ScanStatusClean,
 	ScanStatusFindings,
 	ScanStatusFailed,
+	ScanStatusSkipped,
 }
 
 func (e ScanStatus) IsValid() bool {
 	switch e {
-	case ScanStatusQueued, ScanStatusRunning, ScanStatusClean, ScanStatusFindings, ScanStatusFailed:
+	case ScanStatusQueued, ScanStatusRunning, ScanStatusClean, ScanStatusFindings, ScanStatusFailed, ScanStatusSkipped:
 		return true
 	}
 	return false
@@ -4198,6 +4538,69 @@ func (e *TLSStatus) UnmarshalJSON(b []byte) error {
 }
 
 func (e TLSStatus) MarshalJSON() ([]byte, error) {
+	var buf bytes.Buffer
+	e.MarshalGQL(&buf)
+	return buf.Bytes(), nil
+}
+
+type UsageResourceKind string
+
+const (
+	UsageResourceKindService       UsageResourceKind = "SERVICE"
+	UsageResourceKindDatabase      UsageResourceKind = "DATABASE"
+	UsageResourceKindKeyValueStore UsageResourceKind = "KEY_VALUE_STORE"
+	UsageResourceKindVolume        UsageResourceKind = "VOLUME"
+	UsageResourceKindBucket        UsageResourceKind = "BUCKET"
+	UsageResourceKindAgent         UsageResourceKind = "AGENT"
+)
+
+var AllUsageResourceKind = []UsageResourceKind{
+	UsageResourceKindService,
+	UsageResourceKindDatabase,
+	UsageResourceKindKeyValueStore,
+	UsageResourceKindVolume,
+	UsageResourceKindBucket,
+	UsageResourceKindAgent,
+}
+
+func (e UsageResourceKind) IsValid() bool {
+	switch e {
+	case UsageResourceKindService, UsageResourceKindDatabase, UsageResourceKindKeyValueStore, UsageResourceKindVolume, UsageResourceKindBucket, UsageResourceKindAgent:
+		return true
+	}
+	return false
+}
+
+func (e UsageResourceKind) String() string {
+	return string(e)
+}
+
+func (e *UsageResourceKind) UnmarshalGQL(v any) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("enums must be strings")
+	}
+
+	*e = UsageResourceKind(str)
+	if !e.IsValid() {
+		return fmt.Errorf("%s is not a valid UsageResourceKind", str)
+	}
+	return nil
+}
+
+func (e UsageResourceKind) MarshalGQL(w io.Writer) {
+	_, _ = fmt.Fprint(w, strconv.Quote(e.String()))
+}
+
+func (e *UsageResourceKind) UnmarshalJSON(b []byte) error {
+	s, err := strconv.Unquote(string(b))
+	if err != nil {
+		return err
+	}
+	return e.UnmarshalGQL(s)
+}
+
+func (e UsageResourceKind) MarshalJSON() ([]byte, error) {
 	var buf bytes.Buffer
 	e.MarshalGQL(&buf)
 	return buf.Bytes(), nil

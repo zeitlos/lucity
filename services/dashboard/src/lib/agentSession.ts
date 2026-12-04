@@ -12,12 +12,16 @@ export interface SessionMember {
   email: string;
 }
 
+export type SessionActor =
+  | ({ __typename: 'WorkspaceMember' } & SessionMember)
+  | { __typename: 'AgentTrigger'; triggerId: string; triggerName: string };
+
 export interface UserMessageEvent {
   __typename: 'AgentUserMessage';
   id: string;
   time: string;
   text: string;
-  author?: SessionMember | null;
+  author?: SessionActor | null;
   via?: SessionOrigin | null;
 }
 
@@ -92,6 +96,12 @@ export function memberName(member?: SessionMember | null): string {
   return member?.name || member?.email || 'A former member';
 }
 
+export function actorName(actor?: SessionActor | null): string {
+  if (!actor) return 'A former member or deleted trigger';
+  if (actor.__typename === 'AgentTrigger') return actor.triggerName;
+  return memberName(actor);
+}
+
 function eventKey(event: SessionEvent): string {
   switch (event.__typename) {
     case 'AgentToolCall':
@@ -127,7 +137,7 @@ export function sessionActivity(events: SessionEvent[]): AgentSessionStatus {
   return AgentSessionStatus.Working;
 }
 
-export function buildTranscript(events: SessionEvent[]): TranscriptBlock[] {
+export function buildTranscript(events: SessionEvent[], draft: string | null = null): TranscriptBlock[] {
   const collapsed = collapseEvents(events);
   const calls = new Map<string, ToolCallEvent>();
   const awaiting = new Set<string>();
@@ -175,6 +185,11 @@ export function buildTranscript(events: SessionEvent[]): TranscriptBlock[] {
         if (event.reason !== AgentTurnEndReason.Completed) agentItems(event).push({ kind: 'end', key, event });
         break;
     }
+  }
+
+  if (draft) {
+    const event: MessageEvent = { __typename: 'AgentMessage', id: 'draft', time: new Date().toISOString(), text: draft };
+    agentItems(event).push({ kind: 'message', key: 'draft', event });
   }
 
   return blocks;

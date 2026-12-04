@@ -1,6 +1,4 @@
-ARG GO_VERSION=1.27
-
-FROM --platform=$BUILDPLATFORM golang:${GO_VERSION}-alpine AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
 
 WORKDIR /workspace
 ENV GOWORK=off
@@ -37,7 +35,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     cp "$(find /tmp -type f -name mise -perm -u+x | head -n1)" "/railpack/mise/mise-${miseVersion}"; \
     chmod 0755 "/railpack/mise/mise-${miseVersion}"
 
-FROM debian:bookworm-slim
+FROM debian:bookworm-slim@sha256:e67eeead736ff7bbe258ef088bff683635c561b1fcfefad0806c1df4ab49ce0e
 
 RUN set -eux; \
     apt-get update; \

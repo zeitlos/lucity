@@ -2,7 +2,7 @@
 set -euo pipefail
 
 railpack_version=@RAILPACK_VERSION@
-buildkit_image=moby/buildkit:v0.28.0
+buildkit_image=moby/buildkit:v0.35.1
 buildkit_container=lucity-buildkit
 platform=${BUILD_PLATFORM:-linux/amd64}
 root=$(cd "$(dirname "$0")" && pwd)

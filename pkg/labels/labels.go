@@ -12,6 +12,10 @@ const (
 	Ephemeral           = Prefix + "ephemeral"
 	Service             = Prefix + "service"
 	Release             = Prefix + "release"
+	Builder             = Prefix + "builder"
+	BuilderChoice       = Prefix + "builder-choice"
+	SourceRepo          = Prefix + "source-repo"
+	SourceContext       = Prefix + "source-context"
 	BuiltBy             = Prefix + "built-by"
 	ManagedBy           = "app.kubernetes.io/managed-by"
 	ResourceType        = Prefix + "resource-type"
@@ -21,7 +25,8 @@ const (
 	Agent               = Prefix + "agent"
 	AgentKey            = Prefix + "agent-key"
 	ChatApp             = Prefix + "chat-app"
-	AgentChannels       = Prefix + "agent-channels"
+	AgentChat           = Prefix + "agent-chat"
+	AgentTrigger        = Prefix + "agent-trigger"
 )
 
 // Annotation keys for readable names. A resource without one is named by its id.
@@ -29,6 +34,14 @@ const (
 	Name            = Prefix + "name"
 	ProjectName     = Prefix + "project-name"
 	EnvironmentName = Prefix + "environment-name"
+)
+
+// Annotation keys on release Jobs that ended without running: a newer run of
+// the same service was queued (the value names its release), or the run was
+// cancelled while it waited.
+const (
+	SupersededBy = Prefix + "superseded-by"
+	CancelledAt  = Prefix + "cancelled-at"
 )
 
 // OCI image label constants.

@@ -153,7 +153,7 @@ input AddServiceInput {
 
 input SetServiceScalingInput {
   service: ServiceID!
-  replicas: Int! @constraint(constraint: "min=1,max=20")
+  replicas: Int! @constraint(constraint: "min=0,max=20")
   autoscaling: AutoscalingInput
 }
 
@@ -183,12 +183,14 @@ extend type Query {
   """One service, with its configuration, endpoints and releases."""
   service(id: ServiceID!): Service! @hasRole(role: WORKSPACE_DEPLOYER)
   """Inspects the default branch of a repository, given as a URL such as `https://github.com/acme/api`, and suggests services with the detected language, framework and start command. When the root has nothing to run, as in a monorepo, it suggests every folder up to two levels down that can be built, each with its folder as `contextPath`. `contextPath` inspects a folder of the repository, such as `apps/web`, instead of its root. The Lucity GitHub App needs access to the repository."""
-  detectServices(repositoryUrl: String! @constraint(constraint: "min=3,max=300"), contextPath: String @constraint(constraint: "max=255")): [DetectedService!]! @hasRole(role: WORKSPACE_MEMBER)
+  detectServices(repositoryUrl: String! @constraint(constraint: "min=3,max=300"), contextPath: String @constraint(constraint: "max=255")): [DetectedService!]! @hasRole(role: WORKSPACE_MEMBER) @deprecated(reason: "Use the detectServices mutation.")
   """The branches of a repository, given as a URL such as `https://github.com/acme/api`. The Lucity GitHub App needs access to the repository."""
   repositoryBranches(repositoryUrl: String! @constraint(constraint: "min=3,max=300")): [String!]! @hasRole(role: WORKSPACE_MEMBER)
 }
 
 extend type Mutation {
+  """Inspects the default branch of a repository, given as a URL such as `https://github.com/acme/api`, and suggests services with the detected language, framework and start command. When the root has nothing to run, as in a monorepo, it suggests every folder up to two levels down that can be built, each with its folder as `contextPath`. `contextPath` inspects a folder of the repository, such as `apps/web`, instead of its root. The Lucity GitHub App needs access to the repository."""
+  detectServices(repositoryUrl: String! @constraint(constraint: "min=3,max=300"), contextPath: String @constraint(constraint: "max=255")): [DetectedService!]! @hasRole(role: WORKSPACE_MEMBER)
   """Adds a service to an environment, either built from a GitHub `repository` such as `acme/api` or run from a container `image`. A repository build starts right away, and an image runs without one."""
   addService(environment: EnvironmentID!, input: AddServiceInput!): Service! @hasRole(role: WORKSPACE_MEMBER)
   """Removes a service from its environment."""
@@ -211,7 +213,7 @@ extend type Mutation {
   setServicePort(service: ServiceID!, port: Int @constraint(constraint: "min=1,max=65535")): Service! @hasRole(role: WORKSPACE_MEMBER)
   """Sets an HTTP health check on a path. Leave it out to go back to checking that the port accepts connections."""
   setServiceHealthCheck(service: ServiceID!, healthCheck: HealthCheckInput): Service! @hasRole(role: WORKSPACE_MEMBER)
-  """Runs a fixed number of `replicas`, or with `autoscaling` enabled, scales between a minimum and a maximum to hold CPU at the target percentage. A service with a mounted volume runs a single instance."""
+  """Runs a fixed number of `replicas`, or with `autoscaling` enabled, scales between a minimum and a maximum to hold CPU at the target percentage. Zero `replicas` stops the service until it is scaled up again; its volumes, variables and domains stay. A service with a mounted volume runs a single instance."""
   setServiceScaling(input: SetServiceScalingInput!): Service! @hasRole(role: WORKSPACE_MEMBER)
   """Sets the CPU and memory of a service, within the limits in `Workspace.capabilities`. The service rolls out again on the image it is already running."""
   setServiceResources(service: ServiceID!, resources: ResourcesInput!): Service! @hasRole(role: WORKSPACE_MEMBER)

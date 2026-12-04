@@ -50,19 +50,34 @@ const (
 	allowSuspendedDirective = "allowSuspended"
 )
 
-const maxSubscriptionsPerConnection = 20
+const (
+	maxSubscriptionsPerConnection = 20
+	maxGraphQLTokens              = 2000
+	maxGraphQLBodyBytes           = 1 << 20
+	detectServicesComplexity      = 300
+)
 
 type openSubscriptionsKey struct{}
 
-func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvider *oidc.Provider, store *sessionStore, codec *session.Codec, verifier *auth.Verifier, logtoClient *logto.Client, callbackURL, dashboardURL, githubAppSlug, githubActionsAudience, oidcIssuer, oidcAudience, oidcCLIClientID string) *GraphQLServer {
+func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvider *oidc.Provider, tokens *sessionTokens, codec *session.Codec, verifier *auth.Verifier, logtoClient *logto.Client, callbackURL, dashboardURL, githubAppSlug, githubActionsAudience, oidcIssuer, oidcAudience, oidcCLIClientID string) *GraphQLServer {
 	resolver := gatewaygraphql.Resolver{
 		Conductor: conductorClient,
 	}
 
 	constraintDir := directive.New()
 
+	var complexity gatewaygraphql.ComplexityRoot
+
+	detectServicesCost := func(int, string, *string) int {
+		return detectServicesComplexity
+	}
+
+	complexity.Query.DetectServices = detectServicesCost
+	complexity.Mutation.DetectServices = detectServicesCost
+
 	srv := gqlhandler.New(gatewaygraphql.NewExecutableSchema(gatewaygraphql.Config{
-		Resolvers: &resolver,
+		Resolvers:  &resolver,
+		Complexity: complexity,
 		Directives: gatewaygraphql.DirectiveRoot{
 			Constraint: constraintDir.Validate,
 			AllowSuspended: func(ctx context.Context, obj interface{}, next gqlgen.Resolver) (interface{}, error) {
@@ -175,6 +190,10 @@ func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvid
 			// cookie already resolved to claims on the HTTP upgrade request.
 			var expiresAt time.Time
 
+			if claims, err := auth.FromContext(ctx); err == nil {
+				expiresAt = claims.ExpiresAt
+			}
+
 			token, _ := initPayload["Authorization"].(string)
 			if token != "" {
 				token = strings.TrimPrefix(token, "Bearer ")
@@ -192,8 +211,8 @@ func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvid
 
 				// Cookie clients have no per-workspace token yet; mint it
 				// from the session and fold the role into the claims.
-				if sid, ok := sessionIDFromContext(ctx); ok {
-					if orgToken, err := store.orgToken(ctx, sid, ws); err == nil {
+				if data, ok := sessionFromContext(ctx); ok {
+					if orgToken, err := tokens.workspaceToken(ctx, data, ws); err == nil {
 						if tokenClaims, err := verifier.ValidateToken(ctx, orgToken); err == nil {
 							if claims, err := auth.FromContext(ctx); err == nil {
 								claims.Workspaces = tokenClaims.Workspaces
@@ -205,18 +224,22 @@ func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvid
 				}
 			}
 
+			if expiresAt.IsZero() {
+				return ctx, nil, usererror.New("unauthenticated")
+			}
+
 			ctx = context.WithValue(ctx, openSubscriptionsKey{}, &atomic.Int32{})
 
-			if !expiresAt.IsZero() {
-				var cancel context.CancelFunc
-				ctx, cancel = context.WithDeadline(ctx, expiresAt)
-				context.AfterFunc(ctx, cancel)
-			}
+			var cancel context.CancelFunc
+			ctx, cancel = context.WithDeadline(ctx, expiresAt)
+			context.AfterFunc(ctx, cancel)
 
 			return ctx, &initPayload, nil
 		},
+		InitTimeout: 10 * time.Second,
 	})
 	srv.SetQueryCache(lru.New[*ast.QueryDocument](1000))
+	srv.SetParserTokenLimit(maxGraphQLTokens)
 	srv.Use(extension.Introspection{})
 	srv.Use(extension.FixedComplexityLimit(300))
 
@@ -380,13 +403,13 @@ func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvid
 	if githubActionsAudience != "" {
 		ciVerifier = newGitHubActionsVerifier(githubActionsAudience)
 	}
-	registerAuthRoutes(mux, oidcProvider, store, codec, conductorClient, logtoClient, callbackURL, dashboardURL, githubAppSlug, oidcIssuer, oidcAudience, oidcCLIClientID, ciVerifier)
+	registerAuthRoutes(mux, oidcProvider, tokens, codec, conductorClient, logtoClient, callbackURL, dashboardURL, githubAppSlug, oidcIssuer, oidcAudience, oidcCLIClientID, ciVerifier)
 
 	// GraphQL endpoints
 	mux.Handle("/playground", playground.Handler("GraphQL playground", "/graphql"))
-	mux.Handle("/graphql", srv)
+	mux.Handle("/graphql", requireAuthentication(http.MaxBytesHandler(srv, maxGraphQLBodyBytes)))
 
-	authMiddleware := sessionAuth(store, codec, verifier)
+	authMiddleware := sessionAuth(tokens, codec, verifier)
 
 	// TODO: Validate if CORS is even needed. Dashboard and conductor run under the same hostname.
 	corsHandler := cors.New(cors.Options{
@@ -472,6 +495,24 @@ func (s *GraphQLServer) Label() string {
 	return "GraphQL"
 }
 
+func requireAuthentication(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		websocketUpgrade := r.Method == http.MethodGet && strings.EqualFold(r.Header.Get("Upgrade"), "websocket")
+
+		if r.Method == http.MethodOptions || websocketUpgrade {
+			next.ServeHTTP(w, r)
+			return
+		}
+
+		if _, err := auth.FromContext(r.Context()); err != nil {
+			writeGraphQLError(w, http.StatusUnauthorized, "unauthenticated")
+			return
+		}
+
+		next.ServeHTTP(w, r)
+	})
+}
+
 // securityHeadersMiddleware adds standard security headers to all responses.
 func securityHeadersMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -485,13 +526,10 @@ func securityHeadersMiddleware(next http.Handler) http.Handler {
 }
 
 // clientAddressMiddleware records the address a request reached the platform
-// from: X-Real-IP when an edge in front of the gateway set it, otherwise the
-// rightmost X-Forwarded-For entry, which the gateway appends. Only the caller
-// is fooled by forging these, so the address must not be used for access
-// decisions.
+// from: the rightmost X-Forwarded-For entry, which the gateway appends.
 func clientAddressMiddleware(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if address, ok := requestClientAddress(r); ok {
+		if address, ok := gatewayClientAddress(r); ok {
 			r = r.WithContext(conductor.WithClientAddress(r.Context(), address))
 		}
 
@@ -499,11 +537,7 @@ func clientAddressMiddleware(next http.Handler) http.Handler {
 	})
 }
 
-func requestClientAddress(r *http.Request) (netip.Addr, bool) {
-	if address, err := netip.ParseAddr(strings.TrimSpace(r.Header.Get("X-Real-IP"))); err == nil {
-		return address, true
-	}
-
+func gatewayClientAddress(r *http.Request) (netip.Addr, bool) {
 	if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" {
 		entries := strings.Split(forwarded, ",")
 
@@ -558,9 +592,8 @@ func rateLimitMiddleware(next http.Handler) http.Handler {
 		}
 
 		ip := r.RemoteAddr
-		if fwd := r.Header.Get("X-Forwarded-For"); fwd != "" {
-			ip = strings.Split(fwd, ",")[0]
-			ip = strings.TrimSpace(ip)
+		if address, ok := gatewayClientAddress(r); ok {
+			ip = address.String()
 		}
 
 		mu.Lock()

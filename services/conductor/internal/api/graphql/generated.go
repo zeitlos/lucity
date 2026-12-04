@@ -37,6 +37,7 @@ type Config = graphql.Config[ResolverRoot, DirectiveRoot, ComplexityRoot]
 type ResolverRoot interface {
 	Agent() AgentResolver
 	AgentSession() AgentSessionResolver
+	AgentTrigger() AgentTriggerResolver
 	ChatApp() ChatAppResolver
 	Connector() ConnectorResolver
 	Database() DatabaseResolver
@@ -60,7 +61,7 @@ type DirectiveRoot struct {
 type ComplexityRoot struct {
 	Agent struct {
 		AllowedHosts   func(childComplexity int) int
-		Channels       func(childComplexity int) int
+		Chat           func(childComplexity int) int
 		Connectors     func(childComplexity int) int
 		Harness        func(childComplexity int) int
 		ID             func(childComplexity int) int
@@ -69,6 +70,7 @@ type ComplexityRoot struct {
 		PrivateNetwork func(childComplexity int) int
 		Sessions       func(childComplexity int) int
 		Status         func(childComplexity int) int
+		Triggers       func(childComplexity int) int
 	}
 
 	AgentApproval struct {
@@ -92,9 +94,15 @@ type ComplexityRoot struct {
 		Time          func(childComplexity int) int
 	}
 
-	AgentChannel struct {
+	AgentChat struct {
 		Channel func(childComplexity int) int
 		ChatApp func(childComplexity int) int
+	}
+
+	AgentChatLink struct {
+		Channel func(childComplexity int) int
+		ChatApp func(childComplexity int) int
+		URL     func(childComplexity int) int
 	}
 
 	AgentConnector struct {
@@ -107,6 +115,10 @@ type ComplexityRoot struct {
 		ID   func(childComplexity int) int
 		Text func(childComplexity int) int
 		Time func(childComplexity int) int
+	}
+
+	AgentMessageDraft struct {
+		Text func(childComplexity int) int
 	}
 
 	AgentModel struct {
@@ -122,18 +134,12 @@ type ComplexityRoot struct {
 		Title       func(childComplexity int) int
 	}
 
-	AgentOrigin struct {
-		Channel func(childComplexity int) int
-		ChatApp func(childComplexity int) int
-		URL     func(childComplexity int) int
-	}
-
 	AgentSession struct {
+		Chat      func(childComplexity int) int
 		Effort    func(childComplexity int) int
 		Events    func(childComplexity int) int
 		ID        func(childComplexity int) int
 		Model     func(childComplexity int) int
-		Origin    func(childComplexity int) int
 		StartedAt func(childComplexity int) int
 		StartedBy func(childComplexity int) int
 		Status    func(childComplexity int) int
@@ -150,6 +156,28 @@ type ComplexityRoot struct {
 		Time      func(childComplexity int) int
 		Title     func(childComplexity int) int
 		Tool      func(childComplexity int) int
+	}
+
+	AgentTrigger struct {
+		Branches     func(childComplexity int) int
+		Enabled      func(childComplexity int) int
+		Events       func(childComplexity int) int
+		ID           func(childComplexity int) int
+		Instructions func(childComplexity int) int
+		Key          func(childComplexity int) int
+		LastRunAt    func(childComplexity int) int
+		Name         func(childComplexity int) int
+		OnlyFailures func(childComplexity int) int
+		Repository   func(childComplexity int) int
+		Schedule     func(childComplexity int) int
+		Source       func(childComplexity int) int
+		TimeZone     func(childComplexity int) int
+		URL          func(childComplexity int) int
+	}
+
+	AgentTriggerWithToken struct {
+		Token   func(childComplexity int) int
+		Trigger func(childComplexity int) int
 	}
 
 	AgentTurnEnd struct {
@@ -183,6 +211,12 @@ type ComplexityRoot struct {
 	BasicCapability struct {
 		Availability func(childComplexity int) int
 		Plan         func(childComplexity int) int
+	}
+
+	BillingPeriod struct {
+		Current func(childComplexity int) int
+		End     func(childComplexity int) int
+		Start   func(childComplexity int) int
 	}
 
 	BillingPortalUrl struct {
@@ -521,6 +555,15 @@ type ComplexityRoot struct {
 		Volumes        func(childComplexity int) int
 	}
 
+	EnvironmentUsage struct {
+		AmountCents   func(childComplexity int) int
+		Daily         func(childComplexity int) int
+		DeletedAt     func(childComplexity int) int
+		EnvironmentID func(childComplexity int) int
+		Name          func(childComplexity int) int
+		Resources     func(childComplexity int) int
+	}
+
 	GitHubInstallation struct {
 		AccountAvatarURL func(childComplexity int) int
 		AccountLogin     func(childComplexity int) int
@@ -561,6 +604,30 @@ type ComplexityRoot struct {
 		Official    func(childComplexity int) int
 		PullCount   func(childComplexity int) int
 		StarCount   func(childComplexity int) int
+	}
+
+	Invoice struct {
+		CreditCents   func(childComplexity int) int
+		IssuedAt      func(childComplexity int) int
+		Lines         func(childComplexity int) int
+		Number        func(childComplexity int) int
+		PDFURL        func(childComplexity int) int
+		PaidAt        func(childComplexity int) int
+		Status        func(childComplexity int) int
+		SubtotalCents func(childComplexity int) int
+		TotalCents    func(childComplexity int) int
+	}
+
+	InvoiceLine struct {
+		AmountCents     func(childComplexity int) int
+		Kind            func(childComplexity int) int
+		PeriodEnd       func(childComplexity int) int
+		PeriodStart     func(childComplexity int) int
+		Plan            func(childComplexity int) int
+		Proration       func(childComplexity int) int
+		Quantity        func(childComplexity int) int
+		Unit            func(childComplexity int) int
+		UnitAmountCents func(childComplexity int) int
 	}
 
 	KeyValueStore struct {
@@ -628,6 +695,7 @@ type ComplexityRoot struct {
 		CompleteWorkspaceCheckout     func(childComplexity int, sessionID string) int
 		CreateAPIToken                func(childComplexity int, input model.CreateAPITokenInput) int
 		CreateAgent                   func(childComplexity int, environment platform.EnvironmentID, name string, harness model.Harness, instructions string, connectors []model.AgentConnectorInput) int
+		CreateAgentTrigger            func(childComplexity int, agent platform.AgentID, input model.AgentTriggerInput) int
 		CreateBucket                  func(childComplexity int, input model.CreateBucketInput) int
 		CreateChatApp                 func(childComplexity int, name string, kind model.ChatAppKind, url *string, token string) int
 		CreateConnector               func(childComplexity int, name string, url string, credential *string) int
@@ -640,6 +708,7 @@ type ComplexityRoot struct {
 		CreateVolume                  func(childComplexity int, environment platform.EnvironmentID, name string, id *string, size string) int
 		CreateWorkspaceCheckout       func(childComplexity int, input model.CreateWorkspaceCheckoutInput) int
 		DeleteAgent                   func(childComplexity int, agent platform.AgentID) int
+		DeleteAgentTrigger            func(childComplexity int, trigger platform.AgentTriggerID) int
 		DeleteBucket                  func(childComplexity int, bucket platform.BucketID) int
 		DeleteBucketObject            func(childComplexity int, bucket platform.BucketID, key string) int
 		DeleteChatApp                 func(childComplexity int, chatApp platform.ChatAppID) int
@@ -652,6 +721,7 @@ type ComplexityRoot struct {
 		DeleteVolume                  func(childComplexity int, volume platform.VolumeID) int
 		DeleteWorkspace               func(childComplexity int) int
 		Deploy                        func(childComplexity int, service platform.ServiceID, gitRef *string, noCache *bool) int
+		DetectServices                func(childComplexity int, repositoryURL string, contextPath *string) int
 		ExecuteQuery                  func(childComplexity int, database platform.DatabaseID, query string) int
 		ExpandVolume                  func(childComplexity int, volume platform.VolumeID, size string) int
 		ExposeDatabase                func(childComplexity int, database platform.DatabaseID) int
@@ -662,6 +732,7 @@ type ComplexityRoot struct {
 		RefreshChatApp                func(childComplexity int, chatApp platform.ChatAppID) int
 		RefreshConnector              func(childComplexity int, connector platform.ConnectorID) int
 		RefreshModelProvider          func(childComplexity int, provider platform.ModelProviderID) int
+		RemoveAgentChat               func(childComplexity int, agent platform.AgentID) int
 		RemoveChatAccount             func(childComplexity int, kind model.ChatAppKind, server *string) int
 		RemoveDatabaseAllowRule       func(childComplexity int, database platform.DatabaseID, rangeArg string) int
 		RemoveDomain                  func(childComplexity int, service platform.ServiceID, hostname string) int
@@ -674,6 +745,7 @@ type ComplexityRoot struct {
 		RenameProject                 func(childComplexity int, project platform.ProjectID, name string) int
 		RenameService                 func(childComplexity int, service platform.ServiceID, name string) int
 		RenameVolume                  func(childComplexity int, volume platform.VolumeID, name string) int
+		ReplaceAgentTriggerToken      func(childComplexity int, trigger platform.AgentTriggerID) int
 		ReplaceChatAppToken           func(childComplexity int, chatApp platform.ChatAppID, token string) int
 		ReplaceConnectorCredential    func(childComplexity int, connector platform.ConnectorID, credential string) int
 		ReplaceModelProviderKey       func(childComplexity int, provider platform.ModelProviderID, apiKey string) int
@@ -683,10 +755,11 @@ type ComplexityRoot struct {
 		Rollback                      func(childComplexity int, deployment platform.DeploymentID) int
 		SelectPlan                    func(childComplexity int, plan model.Plan) int
 		SendAgentMessage              func(childComplexity int, session platform.AgentSessionID, message string) int
-		SetAgentChannels              func(childComplexity int, agent platform.AgentID, channels []model.AgentChannelInput) int
+		SetAgentChat                  func(childComplexity int, agent platform.AgentID, chatApp platform.ChatAppID, channel string) int
 		SetAgentConnectors            func(childComplexity int, agent platform.AgentID, connectors []model.AgentConnectorInput) int
 		SetAgentNetwork               func(childComplexity int, agent platform.AgentID, allowedHosts []string, privateNetwork bool) int
 		SetAgentSessionModel          func(childComplexity int, session platform.AgentSessionID, model model.AgentModelInput, effort model.Effort) int
+		SetAgentTriggerEnabled        func(childComplexity int, trigger platform.AgentTriggerID, enabled bool) int
 		SetAutoDeploy                 func(childComplexity int, service platform.ServiceID, enabled bool) int
 		SetBucketPublic               func(childComplexity int, bucket platform.BucketID, public bool) int
 		SetCIDeploy                   func(childComplexity int, service platform.ServiceID, enabled bool) int
@@ -707,6 +780,7 @@ type ComplexityRoot struct {
 		UnexposeDatabase              func(childComplexity int, database platform.DatabaseID) int
 		UnmountVolume                 func(childComplexity int, volume platform.VolumeID) int
 		UpdateAgent                   func(childComplexity int, agent platform.AgentID, harness model.Harness, instructions string) int
+		UpdateAgentTrigger            func(childComplexity int, trigger platform.AgentTriggerID, input model.AgentTriggerInput) int
 		UpdateMemberRole              func(childComplexity int, input model.UpdateMemberRoleInput) int
 		UpdateServiceVariables        func(childComplexity int, service platform.ServiceID, set []model.ServiceVariableInput, unset []string) int
 		UpdateSharedVariables         func(childComplexity int, environment platform.EnvironmentID, set []model.VariableInput, unset []string) int
@@ -743,6 +817,15 @@ type ComplexityRoot struct {
 		Name         func(childComplexity int) int
 	}
 
+	ProjectUsage struct {
+		AmountCents  func(childComplexity int) int
+		Daily        func(childComplexity int) int
+		DeletedAt    func(childComplexity int) int
+		Environments func(childComplexity int) int
+		Name         func(childComplexity int) int
+		ProjectID    func(childComplexity int) int
+	}
+
 	QuantityLimit struct {
 		Max      func(childComplexity int) int
 		Min      func(childComplexity int) int
@@ -761,6 +844,7 @@ type ComplexityRoot struct {
 		AgentModels              func(childComplexity int, agent platform.AgentID) int
 		AgentSession             func(childComplexity int, id platform.AgentSessionID) int
 		AvailableVariables       func(childComplexity int, environment platform.EnvironmentID) int
+		BillingPeriods           func(childComplexity int) int
 		Bucket                   func(childComplexity int, id platform.BucketID) int
 		BucketCredentials        func(childComplexity int, bucket platform.BucketID) int
 		BucketObjectDownloadURL  func(childComplexity int, bucket platform.BucketID, key string) int
@@ -801,6 +885,7 @@ type ComplexityRoot struct {
 		ServiceVariables         func(childComplexity int, service platform.ServiceID) int
 		SharedVariables          func(childComplexity int, environment platform.EnvironmentID) int
 		Subscription             func(childComplexity int) int
+		Usage                    func(childComplexity int, periodStart time.Time) int
 		UsageSummary             func(childComplexity int) int
 		Volume                   func(childComplexity int, id platform.VolumeID) int
 		Workspace                func(childComplexity int) int
@@ -833,6 +918,14 @@ type ComplexityRoot struct {
 	ReplicaCount struct {
 		Desired func(childComplexity int) int
 		Ready   func(childComplexity int) int
+	}
+
+	ResourceUsage struct {
+		AmountCents func(childComplexity int) int
+		Daily       func(childComplexity int) int
+		Kind        func(childComplexity int) int
+		Name        func(childComplexity int) int
+		ResourceID  func(childComplexity int) int
 	}
 
 	Resources struct {
@@ -961,6 +1054,13 @@ type ComplexityRoot struct {
 		ServiceLogs        func(childComplexity int, service platform.ServiceID, tailLines *int, filter *model.ServiceLogFilter) int
 	}
 
+	Usage struct {
+		Invoice       func(childComplexity int) int
+		MeasuredUntil func(childComplexity int) int
+		Period        func(childComplexity int) int
+		Projects      func(childComplexity int) int
+	}
+
 	UsageSummary struct {
 		CreditsCents        func(childComplexity int) int
 		EstimatedTotalCents func(childComplexity int) int
@@ -1056,6 +1156,10 @@ type AgentResolver interface {
 type AgentSessionResolver interface {
 	Events(ctx context.Context, obj *model.AgentSession) ([]model.AgentSessionEvent, error)
 }
+type AgentTriggerResolver interface {
+	URL(ctx context.Context, obj *model.AgentTrigger) (*string, error)
+	LastRunAt(ctx context.Context, obj *model.AgentTrigger) (*time.Time, error)
+}
 type ChatAppResolver interface {
 	Channels(ctx context.Context, obj *model.ChatApp) ([]model.ChatChannel, error)
 	Agents(ctx context.Context, obj *model.ChatApp) ([]model.Agent, error)
@@ -1085,7 +1189,8 @@ type MutationResolver interface {
 	CreateAgent(ctx context.Context, environment platform.EnvironmentID, name string, harness model.Harness, instructions string, connectors []model.AgentConnectorInput) (*model.Agent, error)
 	UpdateAgent(ctx context.Context, agent platform.AgentID, harness model.Harness, instructions string) (*model.Agent, error)
 	SetAgentConnectors(ctx context.Context, agent platform.AgentID, connectors []model.AgentConnectorInput) (*model.Agent, error)
-	SetAgentChannels(ctx context.Context, agent platform.AgentID, channels []model.AgentChannelInput) (*model.Agent, error)
+	SetAgentChat(ctx context.Context, agent platform.AgentID, chatApp platform.ChatAppID, channel string) (*model.Agent, error)
+	RemoveAgentChat(ctx context.Context, agent platform.AgentID) (*model.Agent, error)
 	SetAgentNetwork(ctx context.Context, agent platform.AgentID, allowedHosts []string, privateNetwork bool) (*model.Agent, error)
 	DeleteAgent(ctx context.Context, agent platform.AgentID) (bool, error)
 	StartAgentSession(ctx context.Context, agent platform.AgentID, message string, model *model.AgentModelInput, effort *model.Effort) (*model.AgentSession, error)
@@ -1093,6 +1198,11 @@ type MutationResolver interface {
 	SendAgentMessage(ctx context.Context, session platform.AgentSessionID, message string) (*model.AgentSession, error)
 	AnswerAgentApproval(ctx context.Context, session platform.AgentSessionID, approval string, decision model.AgentApprovalDecision) (*model.AgentSession, error)
 	StopAgentSession(ctx context.Context, session platform.AgentSessionID) (*model.AgentSession, error)
+	CreateAgentTrigger(ctx context.Context, agent platform.AgentID, input model.AgentTriggerInput) (*model.AgentTriggerWithToken, error)
+	UpdateAgentTrigger(ctx context.Context, trigger platform.AgentTriggerID, input model.AgentTriggerInput) (*model.AgentTrigger, error)
+	SetAgentTriggerEnabled(ctx context.Context, trigger platform.AgentTriggerID, enabled bool) (*model.AgentTrigger, error)
+	ReplaceAgentTriggerToken(ctx context.Context, trigger platform.AgentTriggerID) (*model.AgentTriggerWithToken, error)
+	DeleteAgentTrigger(ctx context.Context, trigger platform.AgentTriggerID) (*model.Agent, error)
 	CreateAPIToken(ctx context.Context, input model.CreateAPITokenInput) (*model.CreatedAPIToken, error)
 	RevokeAPIToken(ctx context.Context, id string) (bool, error)
 	CreateDatabaseBackup(ctx context.Context, database platform.DatabaseID) (*model.DatabaseBackup, error)
@@ -1143,6 +1253,7 @@ type MutationResolver interface {
 	DeleteProject(ctx context.Context, id platform.ProjectID) (bool, error)
 	Deploy(ctx context.Context, service platform.ServiceID, gitRef *string, noCache *bool) (*model.Release, error)
 	CancelBuild(ctx context.Context, build buildjob.BuildID) (*model.Build, error)
+	DetectServices(ctx context.Context, repositoryURL string, contextPath *string) ([]model.DetectedService, error)
 	AddService(ctx context.Context, environment platform.EnvironmentID, input model.AddServiceInput) (*model.Service, error)
 	RemoveService(ctx context.Context, service platform.ServiceID) (bool, error)
 	RenameService(ctx context.Context, service platform.ServiceID, name string) (*model.Service, error)
@@ -1189,6 +1300,8 @@ type QueryResolver interface {
 	Subscription(ctx context.Context) (*model.BillingSubscription, error)
 	UsageSummary(ctx context.Context) (*model.UsageSummary, error)
 	Plans(ctx context.Context) ([]model.PlanOffer, error)
+	BillingPeriods(ctx context.Context) ([]model.BillingPeriod, error)
+	Usage(ctx context.Context, periodStart time.Time) (*model.Usage, error)
 	ChatApps(ctx context.Context) ([]model.ChatApp, error)
 	ChatApp(ctx context.Context, id platform.ChatAppID) (*model.ChatApp, error)
 	ChatChannel(ctx context.Context, chatApp platform.ChatAppID, channel string) (*model.ChatChannel, error)
@@ -1246,7 +1359,7 @@ type ServiceResolver interface {
 	VulnerabilityReport(ctx context.Context, obj *model.Service) (*model.VulnerabilityReport, error)
 }
 type SubscriptionResolver interface {
-	AgentSessionEvents(ctx context.Context, session platform.AgentSessionID, after *string) (<-chan model.AgentSessionEvent, error)
+	AgentSessionEvents(ctx context.Context, session platform.AgentSessionID, after *string) (<-chan model.AgentSessionUpdate, error)
 	Environment(ctx context.Context, environment platform.EnvironmentID) (<-chan *model.Environment, error)
 	ServiceLogs(ctx context.Context, service platform.ServiceID, tailLines *int, filter *model.ServiceLogFilter) (<-chan *model.ServiceLogEntry, error)
 	BuildLogs(ctx context.Context, id buildjob.BuildID) (<-chan string, error)
@@ -1287,12 +1400,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Agent.AllowedHosts(childComplexity), true
-	case "Agent.channels":
-		if e.ComplexityRoot.Agent.Channels == nil {
+	case "Agent.chat":
+		if e.ComplexityRoot.Agent.Chat == nil {
 			break
 		}
 
-		return e.ComplexityRoot.Agent.Channels(childComplexity), true
+		return e.ComplexityRoot.Agent.Chat(childComplexity), true
 	case "Agent.connectors":
 		if e.ComplexityRoot.Agent.Connectors == nil {
 			break
@@ -1341,6 +1454,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Agent.Status(childComplexity), true
+	case "Agent.triggers":
+		if e.ComplexityRoot.Agent.Triggers == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Agent.Triggers(childComplexity), true
 
 	case "AgentApproval.approval":
 		if e.ComplexityRoot.AgentApproval.Approval == nil {
@@ -1434,18 +1553,37 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.AgentAuditEntry.Time(childComplexity), true
 
-	case "AgentChannel.channel":
-		if e.ComplexityRoot.AgentChannel.Channel == nil {
+	case "AgentChat.channel":
+		if e.ComplexityRoot.AgentChat.Channel == nil {
 			break
 		}
 
-		return e.ComplexityRoot.AgentChannel.Channel(childComplexity), true
-	case "AgentChannel.chatApp":
-		if e.ComplexityRoot.AgentChannel.ChatApp == nil {
+		return e.ComplexityRoot.AgentChat.Channel(childComplexity), true
+	case "AgentChat.chatApp":
+		if e.ComplexityRoot.AgentChat.ChatApp == nil {
 			break
 		}
 
-		return e.ComplexityRoot.AgentChannel.ChatApp(childComplexity), true
+		return e.ComplexityRoot.AgentChat.ChatApp(childComplexity), true
+
+	case "AgentChatLink.channel":
+		if e.ComplexityRoot.AgentChatLink.Channel == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentChatLink.Channel(childComplexity), true
+	case "AgentChatLink.chatApp":
+		if e.ComplexityRoot.AgentChatLink.ChatApp == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentChatLink.ChatApp(childComplexity), true
+	case "AgentChatLink.url":
+		if e.ComplexityRoot.AgentChatLink.URL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentChatLink.URL(childComplexity), true
 
 	case "AgentConnector.approval":
 		if e.ComplexityRoot.AgentConnector.Approval == nil {
@@ -1484,6 +1622,13 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AgentMessage.Time(childComplexity), true
+
+	case "AgentMessageDraft.text":
+		if e.ComplexityRoot.AgentMessageDraft.Text == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentMessageDraft.Text(childComplexity), true
 
 	case "AgentModel.name":
 		if e.ComplexityRoot.AgentModel.Name == nil {
@@ -1529,25 +1674,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.AgentNotice.Title(childComplexity), true
 
-	case "AgentOrigin.channel":
-		if e.ComplexityRoot.AgentOrigin.Channel == nil {
+	case "AgentSession.chat":
+		if e.ComplexityRoot.AgentSession.Chat == nil {
 			break
 		}
 
-		return e.ComplexityRoot.AgentOrigin.Channel(childComplexity), true
-	case "AgentOrigin.chatApp":
-		if e.ComplexityRoot.AgentOrigin.ChatApp == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AgentOrigin.ChatApp(childComplexity), true
-	case "AgentOrigin.url":
-		if e.ComplexityRoot.AgentOrigin.URL == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AgentOrigin.URL(childComplexity), true
-
+		return e.ComplexityRoot.AgentSession.Chat(childComplexity), true
 	case "AgentSession.effort":
 		if e.ComplexityRoot.AgentSession.Effort == nil {
 			break
@@ -1572,12 +1704,6 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AgentSession.Model(childComplexity), true
-	case "AgentSession.origin":
-		if e.ComplexityRoot.AgentSession.Origin == nil {
-			break
-		}
-
-		return e.ComplexityRoot.AgentSession.Origin(childComplexity), true
 	case "AgentSession.startedAt":
 		if e.ComplexityRoot.AgentSession.StartedAt == nil {
 			break
@@ -1657,6 +1783,104 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.AgentToolCall.Tool(childComplexity), true
+
+	case "AgentTrigger.branches":
+		if e.ComplexityRoot.AgentTrigger.Branches == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Branches(childComplexity), true
+	case "AgentTrigger.enabled":
+		if e.ComplexityRoot.AgentTrigger.Enabled == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Enabled(childComplexity), true
+	case "AgentTrigger.events":
+		if e.ComplexityRoot.AgentTrigger.Events == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Events(childComplexity), true
+	case "AgentTrigger.id":
+		if e.ComplexityRoot.AgentTrigger.ID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.ID(childComplexity), true
+	case "AgentTrigger.instructions":
+		if e.ComplexityRoot.AgentTrigger.Instructions == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Instructions(childComplexity), true
+	case "AgentTrigger.key":
+		if e.ComplexityRoot.AgentTrigger.Key == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Key(childComplexity), true
+	case "AgentTrigger.lastRunAt":
+		if e.ComplexityRoot.AgentTrigger.LastRunAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.LastRunAt(childComplexity), true
+	case "AgentTrigger.name":
+		if e.ComplexityRoot.AgentTrigger.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Name(childComplexity), true
+	case "AgentTrigger.onlyFailures":
+		if e.ComplexityRoot.AgentTrigger.OnlyFailures == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.OnlyFailures(childComplexity), true
+	case "AgentTrigger.repository":
+		if e.ComplexityRoot.AgentTrigger.Repository == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Repository(childComplexity), true
+	case "AgentTrigger.schedule":
+		if e.ComplexityRoot.AgentTrigger.Schedule == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Schedule(childComplexity), true
+	case "AgentTrigger.source":
+		if e.ComplexityRoot.AgentTrigger.Source == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.Source(childComplexity), true
+	case "AgentTrigger.timeZone":
+		if e.ComplexityRoot.AgentTrigger.TimeZone == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.TimeZone(childComplexity), true
+	case "AgentTrigger.url":
+		if e.ComplexityRoot.AgentTrigger.URL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTrigger.URL(childComplexity), true
+
+	case "AgentTriggerWithToken.token":
+		if e.ComplexityRoot.AgentTriggerWithToken.Token == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTriggerWithToken.Token(childComplexity), true
+	case "AgentTriggerWithToken.trigger":
+		if e.ComplexityRoot.AgentTriggerWithToken.Trigger == nil {
+			break
+		}
+
+		return e.ComplexityRoot.AgentTriggerWithToken.Trigger(childComplexity), true
 
 	case "AgentTurnEnd.error":
 		if e.ComplexityRoot.AgentTurnEnd.Error == nil {
@@ -1770,6 +1994,25 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.BasicCapability.Plan(childComplexity), true
+
+	case "BillingPeriod.current":
+		if e.ComplexityRoot.BillingPeriod.Current == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BillingPeriod.Current(childComplexity), true
+	case "BillingPeriod.end":
+		if e.ComplexityRoot.BillingPeriod.End == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BillingPeriod.End(childComplexity), true
+	case "BillingPeriod.start":
+		if e.ComplexityRoot.BillingPeriod.Start == nil {
+			break
+		}
+
+		return e.ComplexityRoot.BillingPeriod.Start(childComplexity), true
 
 	case "BillingPortalUrl.url":
 		if e.ComplexityRoot.BillingPortalUrl.URL == nil {
@@ -3061,6 +3304,43 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Environment.Volumes(childComplexity), true
 
+	case "EnvironmentUsage.amountCents":
+		if e.ComplexityRoot.EnvironmentUsage.AmountCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnvironmentUsage.AmountCents(childComplexity), true
+	case "EnvironmentUsage.daily":
+		if e.ComplexityRoot.EnvironmentUsage.Daily == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnvironmentUsage.Daily(childComplexity), true
+	case "EnvironmentUsage.deletedAt":
+		if e.ComplexityRoot.EnvironmentUsage.DeletedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnvironmentUsage.DeletedAt(childComplexity), true
+	case "EnvironmentUsage.environmentId":
+		if e.ComplexityRoot.EnvironmentUsage.EnvironmentID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnvironmentUsage.EnvironmentID(childComplexity), true
+	case "EnvironmentUsage.name":
+		if e.ComplexityRoot.EnvironmentUsage.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnvironmentUsage.Name(childComplexity), true
+	case "EnvironmentUsage.resources":
+		if e.ComplexityRoot.EnvironmentUsage.Resources == nil {
+			break
+		}
+
+		return e.ComplexityRoot.EnvironmentUsage.Resources(childComplexity), true
+
 	case "GitHubInstallation.accountAvatarUrl":
 		if e.ComplexityRoot.GitHubInstallation.AccountAvatarURL == nil {
 			break
@@ -3227,6 +3507,116 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ImageSearchResult.StarCount(childComplexity), true
+
+	case "Invoice.creditCents":
+		if e.ComplexityRoot.Invoice.CreditCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.CreditCents(childComplexity), true
+	case "Invoice.issuedAt":
+		if e.ComplexityRoot.Invoice.IssuedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.IssuedAt(childComplexity), true
+	case "Invoice.lines":
+		if e.ComplexityRoot.Invoice.Lines == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.Lines(childComplexity), true
+	case "Invoice.number":
+		if e.ComplexityRoot.Invoice.Number == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.Number(childComplexity), true
+	case "Invoice.pdfUrl":
+		if e.ComplexityRoot.Invoice.PDFURL == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.PDFURL(childComplexity), true
+	case "Invoice.paidAt":
+		if e.ComplexityRoot.Invoice.PaidAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.PaidAt(childComplexity), true
+	case "Invoice.status":
+		if e.ComplexityRoot.Invoice.Status == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.Status(childComplexity), true
+	case "Invoice.subtotalCents":
+		if e.ComplexityRoot.Invoice.SubtotalCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.SubtotalCents(childComplexity), true
+	case "Invoice.totalCents":
+		if e.ComplexityRoot.Invoice.TotalCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Invoice.TotalCents(childComplexity), true
+
+	case "InvoiceLine.amountCents":
+		if e.ComplexityRoot.InvoiceLine.AmountCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.AmountCents(childComplexity), true
+	case "InvoiceLine.kind":
+		if e.ComplexityRoot.InvoiceLine.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.Kind(childComplexity), true
+	case "InvoiceLine.periodEnd":
+		if e.ComplexityRoot.InvoiceLine.PeriodEnd == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.PeriodEnd(childComplexity), true
+	case "InvoiceLine.periodStart":
+		if e.ComplexityRoot.InvoiceLine.PeriodStart == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.PeriodStart(childComplexity), true
+	case "InvoiceLine.plan":
+		if e.ComplexityRoot.InvoiceLine.Plan == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.Plan(childComplexity), true
+	case "InvoiceLine.proration":
+		if e.ComplexityRoot.InvoiceLine.Proration == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.Proration(childComplexity), true
+	case "InvoiceLine.quantity":
+		if e.ComplexityRoot.InvoiceLine.Quantity == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.Quantity(childComplexity), true
+	case "InvoiceLine.unit":
+		if e.ComplexityRoot.InvoiceLine.Unit == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.Unit(childComplexity), true
+	case "InvoiceLine.unitAmountCents":
+		if e.ComplexityRoot.InvoiceLine.UnitAmountCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.InvoiceLine.UnitAmountCents(childComplexity), true
 
 	case "KeyValueStore.createdAt":
 		if e.ComplexityRoot.KeyValueStore.CreatedAt == nil {
@@ -3553,6 +3943,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.CreateAgent(childComplexity, args["environment"].(platform.EnvironmentID), args["name"].(string), args["harness"].(model.Harness), args["instructions"].(string), args["connectors"].([]model.AgentConnectorInput)), true
+	case "Mutation.createAgentTrigger":
+		if e.ComplexityRoot.Mutation.CreateAgentTrigger == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_createAgentTrigger_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.CreateAgentTrigger(childComplexity, args["agent"].(platform.AgentID), args["input"].(model.AgentTriggerInput)), true
 	case "Mutation.createBucket":
 		if e.ComplexityRoot.Mutation.CreateBucket == nil {
 			break
@@ -3685,6 +4086,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.DeleteAgent(childComplexity, args["agent"].(platform.AgentID)), true
+	case "Mutation.deleteAgentTrigger":
+		if e.ComplexityRoot.Mutation.DeleteAgentTrigger == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_deleteAgentTrigger_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DeleteAgentTrigger(childComplexity, args["trigger"].(platform.AgentTriggerID)), true
 	case "Mutation.deleteBucket":
 		if e.ComplexityRoot.Mutation.DeleteBucket == nil {
 			break
@@ -3812,6 +4224,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.Deploy(childComplexity, args["service"].(platform.ServiceID), args["gitRef"].(*string), args["noCache"].(*bool)), true
+	case "Mutation.detectServices":
+		if e.ComplexityRoot.Mutation.DetectServices == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_detectServices_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.DetectServices(childComplexity, args["repositoryUrl"].(string), args["contextPath"].(*string)), true
 	case "Mutation.executeQuery":
 		if e.ComplexityRoot.Mutation.ExecuteQuery == nil {
 			break
@@ -3922,6 +4345,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.RefreshModelProvider(childComplexity, args["provider"].(platform.ModelProviderID)), true
+	case "Mutation.removeAgentChat":
+		if e.ComplexityRoot.Mutation.RemoveAgentChat == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_removeAgentChat_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.RemoveAgentChat(childComplexity, args["agent"].(platform.AgentID)), true
 	case "Mutation.removeChatAccount":
 		if e.ComplexityRoot.Mutation.RemoveChatAccount == nil {
 			break
@@ -4054,6 +4488,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.RenameVolume(childComplexity, args["volume"].(platform.VolumeID), args["name"].(string)), true
+	case "Mutation.replaceAgentTriggerToken":
+		if e.ComplexityRoot.Mutation.ReplaceAgentTriggerToken == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_replaceAgentTriggerToken_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.ReplaceAgentTriggerToken(childComplexity, args["trigger"].(platform.AgentTriggerID)), true
 	case "Mutation.replaceChatAppToken":
 		if e.ComplexityRoot.Mutation.ReplaceChatAppToken == nil {
 			break
@@ -4153,17 +4598,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SendAgentMessage(childComplexity, args["session"].(platform.AgentSessionID), args["message"].(string)), true
-	case "Mutation.setAgentChannels":
-		if e.ComplexityRoot.Mutation.SetAgentChannels == nil {
+	case "Mutation.setAgentChat":
+		if e.ComplexityRoot.Mutation.SetAgentChat == nil {
 			break
 		}
 
-		args, err := ec.field_Mutation_setAgentChannels_args(ctx, rawArgs)
+		args, err := ec.field_Mutation_setAgentChat_args(ctx, rawArgs)
 		if err != nil {
 			return 0, false
 		}
 
-		return e.ComplexityRoot.Mutation.SetAgentChannels(childComplexity, args["agent"].(platform.AgentID), args["channels"].([]model.AgentChannelInput)), true
+		return e.ComplexityRoot.Mutation.SetAgentChat(childComplexity, args["agent"].(platform.AgentID), args["chatApp"].(platform.ChatAppID), args["channel"].(string)), true
 	case "Mutation.setAgentConnectors":
 		if e.ComplexityRoot.Mutation.SetAgentConnectors == nil {
 			break
@@ -4197,6 +4642,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.SetAgentSessionModel(childComplexity, args["session"].(platform.AgentSessionID), args["model"].(model.AgentModelInput), args["effort"].(model.Effort)), true
+	case "Mutation.setAgentTriggerEnabled":
+		if e.ComplexityRoot.Mutation.SetAgentTriggerEnabled == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_setAgentTriggerEnabled_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.SetAgentTriggerEnabled(childComplexity, args["trigger"].(platform.AgentTriggerID), args["enabled"].(bool)), true
 	case "Mutation.setAutoDeploy":
 		if e.ComplexityRoot.Mutation.SetAutoDeploy == nil {
 			break
@@ -4417,6 +4873,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Mutation.UpdateAgent(childComplexity, args["agent"].(platform.AgentID), args["harness"].(model.Harness), args["instructions"].(string)), true
+	case "Mutation.updateAgentTrigger":
+		if e.ComplexityRoot.Mutation.UpdateAgentTrigger == nil {
+			break
+		}
+
+		args, err := ec.field_Mutation_updateAgentTrigger_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Mutation.UpdateAgentTrigger(childComplexity, args["trigger"].(platform.AgentTriggerID), args["input"].(model.AgentTriggerInput)), true
 	case "Mutation.updateMemberRole":
 		if e.ComplexityRoot.Mutation.UpdateMemberRole == nil {
 			break
@@ -4574,6 +5041,43 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Project.Name(childComplexity), true
 
+	case "ProjectUsage.amountCents":
+		if e.ComplexityRoot.ProjectUsage.AmountCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProjectUsage.AmountCents(childComplexity), true
+	case "ProjectUsage.daily":
+		if e.ComplexityRoot.ProjectUsage.Daily == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProjectUsage.Daily(childComplexity), true
+	case "ProjectUsage.deletedAt":
+		if e.ComplexityRoot.ProjectUsage.DeletedAt == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProjectUsage.DeletedAt(childComplexity), true
+	case "ProjectUsage.environments":
+		if e.ComplexityRoot.ProjectUsage.Environments == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProjectUsage.Environments(childComplexity), true
+	case "ProjectUsage.name":
+		if e.ComplexityRoot.ProjectUsage.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProjectUsage.Name(childComplexity), true
+	case "ProjectUsage.projectId":
+		if e.ComplexityRoot.ProjectUsage.ProjectID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ProjectUsage.ProjectID(childComplexity), true
+
 	case "QuantityLimit.max":
 		if e.ComplexityRoot.QuantityLimit.Max == nil {
 			break
@@ -4667,6 +5171,12 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.AvailableVariables(childComplexity, args["environment"].(platform.EnvironmentID)), true
+	case "Query.billingPeriods":
+		if e.ComplexityRoot.Query.BillingPeriods == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Query.BillingPeriods(childComplexity), true
 	case "Query.bucket":
 		if e.ComplexityRoot.Query.Bucket == nil {
 			break
@@ -5058,6 +5568,17 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.Query.Subscription(childComplexity), true
+	case "Query.usage":
+		if e.ComplexityRoot.Query.Usage == nil {
+			break
+		}
+
+		args, err := ec.field_Query_usage_args(ctx, rawArgs)
+		if err != nil {
+			return 0, false
+		}
+
+		return e.ComplexityRoot.Query.Usage(childComplexity, args["periodStart"].(time.Time)), true
 	case "Query.usageSummary":
 		if e.ComplexityRoot.Query.UsageSummary == nil {
 			break
@@ -5187,6 +5708,37 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 		}
 
 		return e.ComplexityRoot.ReplicaCount.Ready(childComplexity), true
+
+	case "ResourceUsage.amountCents":
+		if e.ComplexityRoot.ResourceUsage.AmountCents == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ResourceUsage.AmountCents(childComplexity), true
+	case "ResourceUsage.daily":
+		if e.ComplexityRoot.ResourceUsage.Daily == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ResourceUsage.Daily(childComplexity), true
+	case "ResourceUsage.kind":
+		if e.ComplexityRoot.ResourceUsage.Kind == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ResourceUsage.Kind(childComplexity), true
+	case "ResourceUsage.name":
+		if e.ComplexityRoot.ResourceUsage.Name == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ResourceUsage.Name(childComplexity), true
+	case "ResourceUsage.resourceId":
+		if e.ComplexityRoot.ResourceUsage.ResourceID == nil {
+			break
+		}
+
+		return e.ComplexityRoot.ResourceUsage.ResourceID(childComplexity), true
 
 	case "Resources.cpu":
 		if e.ComplexityRoot.Resources.CPU == nil {
@@ -5724,6 +6276,31 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 
 		return e.ComplexityRoot.Subscription.ServiceLogs(childComplexity, args["service"].(platform.ServiceID), args["tailLines"].(*int), args["filter"].(*model.ServiceLogFilter)), true
 
+	case "Usage.invoice":
+		if e.ComplexityRoot.Usage.Invoice == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Usage.Invoice(childComplexity), true
+	case "Usage.measuredUntil":
+		if e.ComplexityRoot.Usage.MeasuredUntil == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Usage.MeasuredUntil(childComplexity), true
+	case "Usage.period":
+		if e.ComplexityRoot.Usage.Period == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Usage.Period(childComplexity), true
+	case "Usage.projects":
+		if e.ComplexityRoot.Usage.Projects == nil {
+			break
+		}
+
+		return e.ComplexityRoot.Usage.Projects(childComplexity), true
+
 	case "UsageSummary.creditsCents":
 		if e.ComplexityRoot.UsageSummary.CreditsCents == nil {
 			break
@@ -6041,32 +6618,34 @@ func (e *executableSchema) Complexity(ctx context.Context, typeName, field strin
 func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 	opCtx := graphql.GetOperationContext(ctx)
 	ec := newExecutionContext(opCtx, e, make(chan graphql.DeferredResult))
-	inputUnmarshalMap := graphql.BuildUnmarshalerMap(
-		ec.unmarshalInputAddServiceInput,
-		ec.unmarshalInputAgentChannelInput,
-		ec.unmarshalInputAgentConnectorInput,
-		ec.unmarshalInputAgentModelInput,
-		ec.unmarshalInputAutoscalingInput,
-		ec.unmarshalInputCreateApiTokenInput,
-		ec.unmarshalInputCreateBucketInput,
-		ec.unmarshalInputCreateDatabaseInput,
-		ec.unmarshalInputCreateEnvironmentInput,
-		ec.unmarshalInputCreateKeyValueStoreInput,
-		ec.unmarshalInputCreateProjectInput,
-		ec.unmarshalInputCreateWorkspaceCheckoutInput,
-		ec.unmarshalInputDatabaseAllowRuleInput,
-		ec.unmarshalInputHealthCheckInput,
-		ec.unmarshalInputInviteMemberInput,
-		ec.unmarshalInputMetricsRange,
-		ec.unmarshalInputResourcesInput,
-		ec.unmarshalInputRestoreDatabaseInput,
-		ec.unmarshalInputServiceLogFilter,
-		ec.unmarshalInputServiceVariableInput,
-		ec.unmarshalInputSetServiceScalingInput,
-		ec.unmarshalInputUpdateMemberRoleInput,
-		ec.unmarshalInputUpdateWorkspaceInput,
-		ec.unmarshalInputVariableInput,
-	)
+	inputUnmarshalers := func() *graphql.InputUnmarshalerIndex {
+		return graphql.NewInputUnmarshalerIndex(
+			graphql.NewInputUnmarshaler("AddServiceInput", ec.unmarshalInputAddServiceInput),
+			graphql.NewInputUnmarshaler("AgentConnectorInput", ec.unmarshalInputAgentConnectorInput),
+			graphql.NewInputUnmarshaler("AgentModelInput", ec.unmarshalInputAgentModelInput),
+			graphql.NewInputUnmarshaler("AgentTriggerInput", ec.unmarshalInputAgentTriggerInput),
+			graphql.NewInputUnmarshaler("AutoscalingInput", ec.unmarshalInputAutoscalingInput),
+			graphql.NewInputUnmarshaler("CreateApiTokenInput", ec.unmarshalInputCreateApiTokenInput),
+			graphql.NewInputUnmarshaler("CreateBucketInput", ec.unmarshalInputCreateBucketInput),
+			graphql.NewInputUnmarshaler("CreateDatabaseInput", ec.unmarshalInputCreateDatabaseInput),
+			graphql.NewInputUnmarshaler("CreateEnvironmentInput", ec.unmarshalInputCreateEnvironmentInput),
+			graphql.NewInputUnmarshaler("CreateKeyValueStoreInput", ec.unmarshalInputCreateKeyValueStoreInput),
+			graphql.NewInputUnmarshaler("CreateProjectInput", ec.unmarshalInputCreateProjectInput),
+			graphql.NewInputUnmarshaler("CreateWorkspaceCheckoutInput", ec.unmarshalInputCreateWorkspaceCheckoutInput),
+			graphql.NewInputUnmarshaler("DatabaseAllowRuleInput", ec.unmarshalInputDatabaseAllowRuleInput),
+			graphql.NewInputUnmarshaler("HealthCheckInput", ec.unmarshalInputHealthCheckInput),
+			graphql.NewInputUnmarshaler("InviteMemberInput", ec.unmarshalInputInviteMemberInput),
+			graphql.NewInputUnmarshaler("MetricsRange", ec.unmarshalInputMetricsRange),
+			graphql.NewInputUnmarshaler("ResourcesInput", ec.unmarshalInputResourcesInput),
+			graphql.NewInputUnmarshaler("RestoreDatabaseInput", ec.unmarshalInputRestoreDatabaseInput),
+			graphql.NewInputUnmarshaler("ServiceLogFilter", ec.unmarshalInputServiceLogFilter),
+			graphql.NewInputUnmarshaler("ServiceVariableInput", ec.unmarshalInputServiceVariableInput),
+			graphql.NewInputUnmarshaler("SetServiceScalingInput", ec.unmarshalInputSetServiceScalingInput),
+			graphql.NewInputUnmarshaler("UpdateMemberRoleInput", ec.unmarshalInputUpdateMemberRoleInput),
+			graphql.NewInputUnmarshaler("UpdateWorkspaceInput", ec.unmarshalInputUpdateWorkspaceInput),
+			graphql.NewInputUnmarshaler("VariableInput", ec.unmarshalInputVariableInput),
+		)
+	}
 	first := true
 
 	switch opCtx.Operation.Operation {
@@ -6076,7 +6655,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 			var data graphql.Marshaler
 			if first {
 				first = false
-				ctx = graphql.WithUnmarshalerMap(ctx, inputUnmarshalMap)
+				ctx = graphql.WithLazyInputUnmarshalerIndex(ctx, inputUnmarshalers)
 				data = ec._Query(ctx, opCtx.Operation.SelectionSet)
 			} else {
 				if atomic.LoadInt32(&ec.PendingDeferred) > 0 {
@@ -6106,7 +6685,7 @@ func (e *executableSchema) Exec(ctx context.Context) graphql.ResponseHandler {
 				return nil
 			}
 			first = false
-			ctx = graphql.WithUnmarshalerMap(ctx, inputUnmarshalMap)
+			ctx = graphql.WithLazyInputUnmarshalerIndex(ctx, inputUnmarshalers)
 			data := ec._Mutation(ctx, opCtx.Operation.SelectionSet)
 			var buf bytes.Buffer
 			data.MarshalGQL(&buf)
@@ -6157,7 +6736,7 @@ func newExecutionContext(
 	}
 }
 
-//go:embed "schema/agent.graphqls" "schema/agentaudit.graphqls" "schema/agentsession.graphqls" "schema/apitoken.graphqls" "schema/auth.graphqls" "schema/backup.graphqls" "schema/billing.graphqls" "schema/capabilities.graphqls" "schema/chatapp.graphqls" "schema/connector.graphqls" "schema/database.graphqls" "schema/databasemetrics.graphqls" "schema/eject.graphqls" "schema/environment.graphqls" "schema/github.graphqls" "schema/keyvaluestore.graphqls" "schema/logs.graphqls" "schema/metrics.graphqls" "schema/modelprovider.graphqls" "schema/objectstorage.graphqls" "schema/project.graphqls" "schema/registry.graphqls" "schema/release.graphqls" "schema/scan.graphqls" "schema/schema.graphqls" "schema/service.graphqls" "schema/variable.graphqls" "schema/volume.graphqls" "schema/vulnerability.graphqls" "schema/workspace.graphqls"
+//go:embed "schema/agent.graphqls" "schema/agentaudit.graphqls" "schema/agentsession.graphqls" "schema/agenttrigger.graphqls" "schema/apitoken.graphqls" "schema/auth.graphqls" "schema/backup.graphqls" "schema/billing.graphqls" "schema/capabilities.graphqls" "schema/chatapp.graphqls" "schema/connector.graphqls" "schema/database.graphqls" "schema/databasemetrics.graphqls" "schema/eject.graphqls" "schema/environment.graphqls" "schema/github.graphqls" "schema/keyvaluestore.graphqls" "schema/logs.graphqls" "schema/metrics.graphqls" "schema/modelprovider.graphqls" "schema/objectstorage.graphqls" "schema/project.graphqls" "schema/registry.graphqls" "schema/release.graphqls" "schema/scan.graphqls" "schema/schema.graphqls" "schema/service.graphqls" "schema/variable.graphqls" "schema/volume.graphqls" "schema/vulnerability.graphqls" "schema/workspace.graphqls"
 var sourcesFS embed.FS
 
 func sourceData(filename string) string {
@@ -6172,6 +6751,7 @@ var sources = []*ast.Source{
 	{Name: "schema/agent.graphqls", Input: sourceData("schema/agent.graphqls"), BuiltIn: false},
 	{Name: "schema/agentaudit.graphqls", Input: sourceData("schema/agentaudit.graphqls"), BuiltIn: false},
 	{Name: "schema/agentsession.graphqls", Input: sourceData("schema/agentsession.graphqls"), BuiltIn: false},
+	{Name: "schema/agenttrigger.graphqls", Input: sourceData("schema/agenttrigger.graphqls"), BuiltIn: false},
 	{Name: "schema/apitoken.graphqls", Input: sourceData("schema/apitoken.graphqls"), BuiltIn: false},
 	{Name: "schema/auth.graphqls", Input: sourceData("schema/auth.graphqls"), BuiltIn: false},
 	{Name: "schema/backup.graphqls", Input: sourceData("schema/backup.graphqls"), BuiltIn: false},
@@ -6220,8 +6800,10 @@ func (ec *executionContext) childFields_Agent(ctx context.Context, field graphql
 		return ec.fieldContext_Agent_status(ctx, field)
 	case "connectors":
 		return ec.fieldContext_Agent_connectors(ctx, field)
-	case "channels":
-		return ec.fieldContext_Agent_channels(ctx, field)
+	case "chat":
+		return ec.fieldContext_Agent_chat(ctx, field)
+	case "triggers":
+		return ec.fieldContext_Agent_triggers(ctx, field)
 	case "allowedHosts":
 		return ec.fieldContext_Agent_allowedHosts(ctx, field)
 	case "privateNetwork":
@@ -6254,14 +6836,26 @@ func (ec *executionContext) childFields_AgentAuditEntry(ctx context.Context, fie
 	return nil, fmt.Errorf("no field named %q was found under type AgentAuditEntry", field.Name)
 }
 
-func (ec *executionContext) childFields_AgentChannel(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+func (ec *executionContext) childFields_AgentChat(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "chatApp":
-		return ec.fieldContext_AgentChannel_chatApp(ctx, field)
+		return ec.fieldContext_AgentChat_chatApp(ctx, field)
 	case "channel":
-		return ec.fieldContext_AgentChannel_channel(ctx, field)
+		return ec.fieldContext_AgentChat_channel(ctx, field)
 	}
-	return nil, fmt.Errorf("no field named %q was found under type AgentChannel", field.Name)
+	return nil, fmt.Errorf("no field named %q was found under type AgentChat", field.Name)
+}
+
+func (ec *executionContext) childFields_AgentChatLink(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "chatApp":
+		return ec.fieldContext_AgentChatLink_chatApp(ctx, field)
+	case "channel":
+		return ec.fieldContext_AgentChatLink_channel(ctx, field)
+	case "url":
+		return ec.fieldContext_AgentChatLink_url(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AgentChatLink", field.Name)
 }
 
 func (ec *executionContext) childFields_AgentConnector(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -6286,18 +6880,6 @@ func (ec *executionContext) childFields_AgentModel(ctx context.Context, field gr
 	return nil, fmt.Errorf("no field named %q was found under type AgentModel", field.Name)
 }
 
-func (ec *executionContext) childFields_AgentOrigin(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-	switch field.Name {
-	case "chatApp":
-		return ec.fieldContext_AgentOrigin_chatApp(ctx, field)
-	case "channel":
-		return ec.fieldContext_AgentOrigin_channel(ctx, field)
-	case "url":
-		return ec.fieldContext_AgentOrigin_url(ctx, field)
-	}
-	return nil, fmt.Errorf("no field named %q was found under type AgentOrigin", field.Name)
-}
-
 func (ec *executionContext) childFields_AgentSession(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "id":
@@ -6314,12 +6896,56 @@ func (ec *executionContext) childFields_AgentSession(ctx context.Context, field 
 		return ec.fieldContext_AgentSession_effort(ctx, field)
 	case "status":
 		return ec.fieldContext_AgentSession_status(ctx, field)
-	case "origin":
-		return ec.fieldContext_AgentSession_origin(ctx, field)
+	case "chat":
+		return ec.fieldContext_AgentSession_chat(ctx, field)
 	case "events":
 		return ec.fieldContext_AgentSession_events(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type AgentSession", field.Name)
+}
+
+func (ec *executionContext) childFields_AgentTrigger(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "id":
+		return ec.fieldContext_AgentTrigger_id(ctx, field)
+	case "name":
+		return ec.fieldContext_AgentTrigger_name(ctx, field)
+	case "source":
+		return ec.fieldContext_AgentTrigger_source(ctx, field)
+	case "schedule":
+		return ec.fieldContext_AgentTrigger_schedule(ctx, field)
+	case "timeZone":
+		return ec.fieldContext_AgentTrigger_timeZone(ctx, field)
+	case "key":
+		return ec.fieldContext_AgentTrigger_key(ctx, field)
+	case "repository":
+		return ec.fieldContext_AgentTrigger_repository(ctx, field)
+	case "events":
+		return ec.fieldContext_AgentTrigger_events(ctx, field)
+	case "branches":
+		return ec.fieldContext_AgentTrigger_branches(ctx, field)
+	case "onlyFailures":
+		return ec.fieldContext_AgentTrigger_onlyFailures(ctx, field)
+	case "instructions":
+		return ec.fieldContext_AgentTrigger_instructions(ctx, field)
+	case "enabled":
+		return ec.fieldContext_AgentTrigger_enabled(ctx, field)
+	case "url":
+		return ec.fieldContext_AgentTrigger_url(ctx, field)
+	case "lastRunAt":
+		return ec.fieldContext_AgentTrigger_lastRunAt(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AgentTrigger", field.Name)
+}
+
+func (ec *executionContext) childFields_AgentTriggerWithToken(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "trigger":
+		return ec.fieldContext_AgentTriggerWithToken_trigger(ctx, field)
+	case "token":
+		return ec.fieldContext_AgentTriggerWithToken_token(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type AgentTriggerWithToken", field.Name)
 }
 
 func (ec *executionContext) childFields_ApiToken(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -6356,6 +6982,18 @@ func (ec *executionContext) childFields_BasicCapability(ctx context.Context, fie
 		return ec.fieldContext_BasicCapability_plan(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type BasicCapability", field.Name)
+}
+
+func (ec *executionContext) childFields_BillingPeriod(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "start":
+		return ec.fieldContext_BillingPeriod_start(ctx, field)
+	case "end":
+		return ec.fieldContext_BillingPeriod_end(ctx, field)
+	case "current":
+		return ec.fieldContext_BillingPeriod_current(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type BillingPeriod", field.Name)
 }
 
 func (ec *executionContext) childFields_BillingPortalUrl(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -7010,6 +7648,24 @@ func (ec *executionContext) childFields_Environment(ctx context.Context, field g
 	return nil, fmt.Errorf("no field named %q was found under type Environment", field.Name)
 }
 
+func (ec *executionContext) childFields_EnvironmentUsage(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "environmentId":
+		return ec.fieldContext_EnvironmentUsage_environmentId(ctx, field)
+	case "name":
+		return ec.fieldContext_EnvironmentUsage_name(ctx, field)
+	case "deletedAt":
+		return ec.fieldContext_EnvironmentUsage_deletedAt(ctx, field)
+	case "amountCents":
+		return ec.fieldContext_EnvironmentUsage_amountCents(ctx, field)
+	case "daily":
+		return ec.fieldContext_EnvironmentUsage_daily(ctx, field)
+	case "resources":
+		return ec.fieldContext_EnvironmentUsage_resources(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type EnvironmentUsage", field.Name)
+}
+
 func (ec *executionContext) childFields_GitHubInstallation(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "accountLogin":
@@ -7092,6 +7748,54 @@ func (ec *executionContext) childFields_ImageSearchResult(ctx context.Context, f
 		return ec.fieldContext_ImageSearchResult_official(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type ImageSearchResult", field.Name)
+}
+
+func (ec *executionContext) childFields_Invoice(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "number":
+		return ec.fieldContext_Invoice_number(ctx, field)
+	case "status":
+		return ec.fieldContext_Invoice_status(ctx, field)
+	case "issuedAt":
+		return ec.fieldContext_Invoice_issuedAt(ctx, field)
+	case "paidAt":
+		return ec.fieldContext_Invoice_paidAt(ctx, field)
+	case "pdfUrl":
+		return ec.fieldContext_Invoice_pdfUrl(ctx, field)
+	case "lines":
+		return ec.fieldContext_Invoice_lines(ctx, field)
+	case "subtotalCents":
+		return ec.fieldContext_Invoice_subtotalCents(ctx, field)
+	case "creditCents":
+		return ec.fieldContext_Invoice_creditCents(ctx, field)
+	case "totalCents":
+		return ec.fieldContext_Invoice_totalCents(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Invoice", field.Name)
+}
+
+func (ec *executionContext) childFields_InvoiceLine(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "kind":
+		return ec.fieldContext_InvoiceLine_kind(ctx, field)
+	case "plan":
+		return ec.fieldContext_InvoiceLine_plan(ctx, field)
+	case "proration":
+		return ec.fieldContext_InvoiceLine_proration(ctx, field)
+	case "periodStart":
+		return ec.fieldContext_InvoiceLine_periodStart(ctx, field)
+	case "periodEnd":
+		return ec.fieldContext_InvoiceLine_periodEnd(ctx, field)
+	case "quantity":
+		return ec.fieldContext_InvoiceLine_quantity(ctx, field)
+	case "unit":
+		return ec.fieldContext_InvoiceLine_unit(ctx, field)
+	case "unitAmountCents":
+		return ec.fieldContext_InvoiceLine_unitAmountCents(ctx, field)
+	case "amountCents":
+		return ec.fieldContext_InvoiceLine_amountCents(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type InvoiceLine", field.Name)
 }
 
 func (ec *executionContext) childFields_KeyValueStore(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -7246,6 +7950,24 @@ func (ec *executionContext) childFields_Project(ctx context.Context, field graph
 	return nil, fmt.Errorf("no field named %q was found under type Project", field.Name)
 }
 
+func (ec *executionContext) childFields_ProjectUsage(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "projectId":
+		return ec.fieldContext_ProjectUsage_projectId(ctx, field)
+	case "name":
+		return ec.fieldContext_ProjectUsage_name(ctx, field)
+	case "deletedAt":
+		return ec.fieldContext_ProjectUsage_deletedAt(ctx, field)
+	case "amountCents":
+		return ec.fieldContext_ProjectUsage_amountCents(ctx, field)
+	case "daily":
+		return ec.fieldContext_ProjectUsage_daily(ctx, field)
+	case "environments":
+		return ec.fieldContext_ProjectUsage_environments(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ProjectUsage", field.Name)
+}
+
 func (ec *executionContext) childFields_QuantityLimit(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 	switch field.Name {
 	case "min":
@@ -7322,6 +8044,22 @@ func (ec *executionContext) childFields_ReplicaCount(ctx context.Context, field 
 		return ec.fieldContext_ReplicaCount_ready(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type ReplicaCount", field.Name)
+}
+
+func (ec *executionContext) childFields_ResourceUsage(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "resourceId":
+		return ec.fieldContext_ResourceUsage_resourceId(ctx, field)
+	case "name":
+		return ec.fieldContext_ResourceUsage_name(ctx, field)
+	case "kind":
+		return ec.fieldContext_ResourceUsage_kind(ctx, field)
+	case "amountCents":
+		return ec.fieldContext_ResourceUsage_amountCents(ctx, field)
+	case "daily":
+		return ec.fieldContext_ResourceUsage_daily(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type ResourceUsage", field.Name)
 }
 
 func (ec *executionContext) childFields_Resources(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -7548,6 +8286,20 @@ func (ec *executionContext) childFields_StorageCapability(ctx context.Context, f
 		return ec.fieldContext_StorageCapability_size(ctx, field)
 	}
 	return nil, fmt.Errorf("no field named %q was found under type StorageCapability", field.Name)
+}
+
+func (ec *executionContext) childFields_Usage(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+	switch field.Name {
+	case "period":
+		return ec.fieldContext_Usage_period(ctx, field)
+	case "measuredUntil":
+		return ec.fieldContext_Usage_measuredUntil(ctx, field)
+	case "projects":
+		return ec.fieldContext_Usage_projects(ctx, field)
+	case "invoice":
+		return ec.fieldContext_Usage_invoice(ctx, field)
+	}
+	return nil, fmt.Errorf("no field named %q was found under type Usage", field.Name)
 }
 
 func (ec *executionContext) childFields_UsageSummary(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
@@ -8312,6 +9064,28 @@ func (ec *executionContext) field_Mutation_completeWorkspaceCheckout_args(ctx co
 		return nil, err
 	}
 	args["sessionId"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_createAgentTrigger_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "agent",
+		func(ctx context.Context, v any) (platform.AgentID, error) {
+			return ec.unmarshalNAgentID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["agent"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.AgentTriggerInput, error) {
+			return ec.unmarshalNAgentTriggerInput2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg1
 	return args, nil
 }
 
@@ -9164,6 +9938,20 @@ func (ec *executionContext) field_Mutation_createWorkspaceCheckout_args(ctx cont
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_deleteAgentTrigger_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "trigger",
+		func(ctx context.Context, v any) (platform.AgentTriggerID, error) {
+			return ec.unmarshalNAgentTriggerID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentTriggerID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["trigger"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_deleteAgent_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -9394,6 +10182,107 @@ func (ec *executionContext) field_Mutation_deploy_args(ctx context.Context, rawA
 	return args, nil
 }
 
+func (ec *executionContext) field_Mutation_detectServices_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+
+	arg0, err := ec.field_Mutation_detectServices_argsRepositoryURL(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["repositoryUrl"] = arg0
+
+	arg1, err := ec.field_Mutation_detectServices_argsContextPath(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["contextPath"] = arg1
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_detectServices_argsRepositoryURL(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (string, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("repositoryUrl"))
+	directive0 := func(ctx context.Context) (any, error) {
+		tmp, ok := rawArgs["repositoryUrl"]
+		if !ok {
+			var zeroVal string
+			return zeroVal, nil
+		}
+		return ec.unmarshalNString2string(ctx, tmp)
+	}
+
+	directive1 := func(ctx context.Context) (any, error) {
+		constraint, err := ec.unmarshalNString2string(ctx, "min=3,max=300")
+		if err != nil {
+			var zeroVal string
+			return zeroVal, err
+		}
+		if ec.Directives.Constraint == nil {
+			var zeroVal string
+			return zeroVal, errors.New("directive constraint is not implemented")
+		}
+		return ec.Directives.Constraint(ctx, rawArgs, directive0, constraint)
+	}
+
+	tmp, err := directive1(ctx)
+	if err != nil {
+		var zeroVal string
+		return zeroVal, graphql.ErrorOnPath(ctx, err)
+	}
+	if data, ok := tmp.(string); ok {
+		return data, nil
+	} else {
+		var zeroVal string
+		return zeroVal, graphql.ErrorOnPath(ctx, fmt.Errorf(`unexpected type %T from directive, should be string`, tmp))
+	}
+}
+
+func (ec *executionContext) field_Mutation_detectServices_argsContextPath(
+	ctx context.Context,
+	rawArgs map[string]any,
+) (*string, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("contextPath"))
+	directive0 := func(ctx context.Context) (any, error) {
+		tmp, ok := rawArgs["contextPath"]
+		if !ok {
+			var zeroVal *string
+			return zeroVal, nil
+		}
+		return ec.unmarshalOString2ᚖstring(ctx, tmp)
+	}
+
+	directive1 := func(ctx context.Context) (any, error) {
+		constraint, err := ec.unmarshalNString2string(ctx, "max=255")
+		if err != nil {
+			var zeroVal *string
+			return zeroVal, err
+		}
+		if ec.Directives.Constraint == nil {
+			var zeroVal *string
+			return zeroVal, errors.New("directive constraint is not implemented")
+		}
+		return ec.Directives.Constraint(ctx, rawArgs, directive0, constraint)
+	}
+
+	tmp, err := directive1(ctx)
+	if err != nil {
+		var zeroVal *string
+		return zeroVal, graphql.ErrorOnPath(ctx, err)
+	}
+	if data, ok := tmp.(*string); ok {
+		return data, nil
+	} else if tmp == nil {
+		var zeroVal *string
+		return zeroVal, nil
+	} else {
+		var zeroVal *string
+		return zeroVal, graphql.ErrorOnPath(ctx, fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp))
+	}
+}
+
 func (ec *executionContext) field_Mutation_executeQuery_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -9563,6 +10452,20 @@ func (ec *executionContext) field_Mutation_refreshModelProvider_args(ctx context
 		return nil, err
 	}
 	args["provider"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_removeAgentChat_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "agent",
+		func(ctx context.Context, v any) (platform.AgentID, error) {
+			return ec.unmarshalNAgentID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["agent"] = arg0
 	return args, nil
 }
 
@@ -10159,6 +11062,20 @@ func (ec *executionContext) field_Mutation_renameVolume_argsName(
 	}
 }
 
+func (ec *executionContext) field_Mutation_replaceAgentTriggerToken_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "trigger",
+		func(ctx context.Context, v any) (platform.AgentTriggerID, error) {
+			return ec.unmarshalNAgentTriggerID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentTriggerID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["trigger"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Mutation_replaceChatAppToken_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -10469,7 +11386,7 @@ func (ec *executionContext) field_Mutation_sendAgentMessage_argsMessage(
 	}
 }
 
-func (ec *executionContext) field_Mutation_setAgentChannels_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+func (ec *executionContext) field_Mutation_setAgentChat_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "agent",
@@ -10480,37 +11397,45 @@ func (ec *executionContext) field_Mutation_setAgentChannels_args(ctx context.Con
 		return nil, err
 	}
 	args["agent"] = arg0
-
-	arg1, err := ec.field_Mutation_setAgentChannels_argsChannels(ctx, rawArgs)
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "chatApp",
+		func(ctx context.Context, v any) (platform.ChatAppID, error) {
+			return ec.unmarshalNChatAppID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐChatAppID(ctx, v)
+		})
 	if err != nil {
 		return nil, err
 	}
-	args["channels"] = arg1
+	args["chatApp"] = arg1
+
+	arg2, err := ec.field_Mutation_setAgentChat_argsChannel(ctx, rawArgs)
+	if err != nil {
+		return nil, err
+	}
+	args["channel"] = arg2
 	return args, nil
 }
 
-func (ec *executionContext) field_Mutation_setAgentChannels_argsChannels(
+func (ec *executionContext) field_Mutation_setAgentChat_argsChannel(
 	ctx context.Context,
 	rawArgs map[string]any,
-) ([]model.AgentChannelInput, error) {
-	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("channels"))
+) (string, error) {
+	ctx = graphql.WithPathContext(ctx, graphql.NewPathWithField("channel"))
 	directive0 := func(ctx context.Context) (any, error) {
-		tmp, ok := rawArgs["channels"]
+		tmp, ok := rawArgs["channel"]
 		if !ok {
-			var zeroVal []model.AgentChannelInput
+			var zeroVal string
 			return zeroVal, nil
 		}
-		return ec.unmarshalNAgentChannelInput2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannelInputᚄ(ctx, tmp)
+		return ec.unmarshalNString2string(ctx, tmp)
 	}
 
 	directive1 := func(ctx context.Context) (any, error) {
-		constraint, err := ec.unmarshalNString2string(ctx, "max=64")
+		constraint, err := ec.unmarshalNString2string(ctx, "min=1,max=64")
 		if err != nil {
-			var zeroVal []model.AgentChannelInput
+			var zeroVal string
 			return zeroVal, err
 		}
 		if ec.Directives.Constraint == nil {
-			var zeroVal []model.AgentChannelInput
+			var zeroVal string
 			return zeroVal, errors.New("directive constraint is not implemented")
 		}
 		return ec.Directives.Constraint(ctx, rawArgs, directive0, constraint)
@@ -10518,17 +11443,14 @@ func (ec *executionContext) field_Mutation_setAgentChannels_argsChannels(
 
 	tmp, err := directive1(ctx)
 	if err != nil {
-		var zeroVal []model.AgentChannelInput
+		var zeroVal string
 		return zeroVal, graphql.ErrorOnPath(ctx, err)
 	}
-	if data, ok := tmp.([]model.AgentChannelInput); ok {
+	if data, ok := tmp.(string); ok {
 		return data, nil
-	} else if tmp == nil {
-		var zeroVal []model.AgentChannelInput
-		return zeroVal, nil
 	} else {
-		var zeroVal []model.AgentChannelInput
-		return zeroVal, graphql.ErrorOnPath(ctx, fmt.Errorf(`unexpected type %T from directive, should be []github.com/zeitlos/lucity/services/conductor/internal/api/graphql/model.AgentChannelInput`, tmp))
+		var zeroVal string
+		return zeroVal, graphql.ErrorOnPath(ctx, fmt.Errorf(`unexpected type %T from directive, should be string`, tmp))
 	}
 }
 
@@ -10693,6 +11615,28 @@ func (ec *executionContext) field_Mutation_setAgentSessionModel_args(ctx context
 		return nil, err
 	}
 	args["effort"] = arg2
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_setAgentTriggerEnabled_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "trigger",
+		func(ctx context.Context, v any) (platform.AgentTriggerID, error) {
+			return ec.unmarshalNAgentTriggerID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentTriggerID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["trigger"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "enabled",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalNBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["enabled"] = arg1
 	return args, nil
 }
 
@@ -11294,6 +12238,28 @@ func (ec *executionContext) field_Mutation_unmountVolume_args(ctx context.Contex
 		return nil, err
 	}
 	args["volume"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field_Mutation_updateAgentTrigger_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "trigger",
+		func(ctx context.Context, v any) (platform.AgentTriggerID, error) {
+			return ec.unmarshalNAgentTriggerID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentTriggerID(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["trigger"] = arg0
+	arg1, err := graphql.ProcessArgField(ctx, rawArgs, "input",
+		func(ctx context.Context, v any) (model.AgentTriggerInput, error) {
+			return ec.unmarshalNAgentTriggerInput2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerInput(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["input"] = arg1
 	return args, nil
 }
 
@@ -12572,6 +13538,20 @@ func (ec *executionContext) field_Query_sharedVariables_args(ctx context.Context
 	return args, nil
 }
 
+func (ec *executionContext) field_Query_usage_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "periodStart",
+		func(ctx context.Context, v any) (time.Time, error) {
+			return ec.unmarshalNTime2timeᚐTime(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["periodStart"] = arg0
+	return args, nil
+}
+
 func (ec *executionContext) field_Query_volume_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
@@ -12832,8 +13812,8 @@ func (ec *executionContext) field___Directive_args_args(ctx context.Context, raw
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
-		func(ctx context.Context, v any) (*bool, error) {
-			return ec.unmarshalOBoolean2ᚖbool(ctx, v)
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
 		})
 	if err != nil {
 		return nil, err
@@ -12846,8 +13826,8 @@ func (ec *executionContext) field___Field_args_args(ctx context.Context, rawArgs
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
-		func(ctx context.Context, v any) (*bool, error) {
-			return ec.unmarshalOBoolean2ᚖbool(ctx, v)
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
 		})
 	if err != nil {
 		return nil, err
@@ -12871,6 +13851,20 @@ func (ec *executionContext) field___Type_enumValues_args(ctx context.Context, ra
 }
 
 func (ec *executionContext) field___Type_fields_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
+	var err error
+	args := map[string]any{}
+	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
+		func(ctx context.Context, v any) (bool, error) {
+			return ec.unmarshalOBoolean2bool(ctx, v)
+		})
+	if err != nil {
+		return nil, err
+	}
+	args["includeDeprecated"] = arg0
+	return args, nil
+}
+
+func (ec *executionContext) field___Type_inputFields_args(ctx context.Context, rawArgs map[string]any) (map[string]any, error) {
 	var err error
 	args := map[string]any{}
 	arg0, err := graphql.ProcessArgField(ctx, rawArgs, "includeDeprecated",
@@ -12908,7 +13902,7 @@ func (ec *executionContext) _Agent_id(ctx context.Context, field graphql.Collect
 	)
 }
 func (ec *executionContext) fieldContext_Agent_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Agent", field, false, false, errors.New("field of type AgentID does not have child fields"))
+	return graphql.NewScalarFieldContext("Agent", field, false, false, "AgentID")
 }
 
 func (ec *executionContext) _Agent_name(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
@@ -12931,7 +13925,7 @@ func (ec *executionContext) _Agent_name(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Agent_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Agent", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Agent", field, false, false, "String")
 }
 
 func (ec *executionContext) _Agent_harness(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
@@ -12954,7 +13948,7 @@ func (ec *executionContext) _Agent_harness(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Agent_harness(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Agent", field, false, false, errors.New("field of type Harness does not have child fields"))
+	return graphql.NewScalarFieldContext("Agent", field, false, false, "Harness")
 }
 
 func (ec *executionContext) _Agent_instructions(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
@@ -12977,7 +13971,7 @@ func (ec *executionContext) _Agent_instructions(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Agent_instructions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Agent", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Agent", field, false, false, "String")
 }
 
 func (ec *executionContext) _Agent_status(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
@@ -13000,7 +13994,7 @@ func (ec *executionContext) _Agent_status(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Agent_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Agent", field, true, true, errors.New("field of type AgentStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Agent", field, true, true, "AgentStatus")
 }
 
 func (ec *executionContext) _Agent_connectors(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
@@ -13035,33 +14029,65 @@ func (ec *executionContext) fieldContext_Agent_connectors(_ context.Context, fie
 	return fc, nil
 }
 
-func (ec *executionContext) _Agent_channels(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
+func (ec *executionContext) _Agent_chat(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Agent_channels(ctx, field)
+			return ec.fieldContext_Agent_chat(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Channels, nil
+			return obj.Chat, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v []model.AgentChannel) graphql.Marshaler {
-			return ec.marshalNAgentChannel2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannelᚄ(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentChat) graphql.Marshaler {
+			return ec.marshalOAgentChat2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChat(ctx, selections, v)
 		},
 		true,
-		true,
+		false,
 	)
 }
-func (ec *executionContext) fieldContext_Agent_channels(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Agent_chat(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Agent",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_AgentChannel(ctx, field)
+			return ec.childFields_AgentChat(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Agent_triggers(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Agent_triggers(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Triggers, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.AgentTrigger) graphql.Marshaler {
+			return ec.marshalNAgentTrigger2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Agent_triggers(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Agent",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AgentTrigger(ctx, field)
 		},
 	}
 	return fc, nil
@@ -13087,7 +14113,7 @@ func (ec *executionContext) _Agent_allowedHosts(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Agent_allowedHosts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Agent", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Agent", field, false, false, "String")
 }
 
 func (ec *executionContext) _Agent_privateNetwork(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
@@ -13110,7 +14136,7 @@ func (ec *executionContext) _Agent_privateNetwork(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_Agent_privateNetwork(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Agent", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Agent", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Agent_sessions(ctx context.Context, field graphql.CollectedField, obj *model.Agent) (ret graphql.Marshaler) {
@@ -13165,7 +14191,7 @@ func (ec *executionContext) _AgentApproval_id(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_AgentApproval_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, "ID")
 }
 
 func (ec *executionContext) _AgentApproval_time(ctx context.Context, field graphql.CollectedField, obj *model.AgentApproval) (ret graphql.Marshaler) {
@@ -13188,7 +14214,7 @@ func (ec *executionContext) _AgentApproval_time(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_AgentApproval_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentApproval_approval(ctx context.Context, field graphql.CollectedField, obj *model.AgentApproval) (ret graphql.Marshaler) {
@@ -13211,7 +14237,7 @@ func (ec *executionContext) _AgentApproval_approval(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_AgentApproval_approval(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, "ID")
 }
 
 func (ec *executionContext) _AgentApproval_callId(ctx context.Context, field graphql.CollectedField, obj *model.AgentApproval) (ret graphql.Marshaler) {
@@ -13234,7 +14260,7 @@ func (ec *executionContext) _AgentApproval_callId(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentApproval_callId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentApproval_title(ctx context.Context, field graphql.CollectedField, obj *model.AgentApproval) (ret graphql.Marshaler) {
@@ -13257,7 +14283,7 @@ func (ec *executionContext) _AgentApproval_title(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentApproval_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentApproval_status(ctx context.Context, field graphql.CollectedField, obj *model.AgentApproval) (ret graphql.Marshaler) {
@@ -13280,7 +14306,7 @@ func (ec *executionContext) _AgentApproval_status(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentApproval_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, errors.New("field of type AgentApprovalStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentApproval", field, false, false, "AgentApprovalStatus")
 }
 
 func (ec *executionContext) _AgentApproval_decidedBy(ctx context.Context, field graphql.CollectedField, obj *model.AgentApproval) (ret graphql.Marshaler) {
@@ -13335,7 +14361,7 @@ func (ec *executionContext) _AgentAuditEntry_time(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentAuditEntry_kind(ctx context.Context, field graphql.CollectedField, obj *model.AgentAuditEntry) (ret graphql.Marshaler) {
@@ -13358,7 +14384,7 @@ func (ec *executionContext) _AgentAuditEntry_kind(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type AgentAuditKind does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "AgentAuditKind")
 }
 
 func (ec *executionContext) _AgentAuditEntry_modelProvider(ctx context.Context, field graphql.CollectedField, obj *model.AgentAuditEntry) (ret graphql.Marshaler) {
@@ -13381,7 +14407,7 @@ func (ec *executionContext) _AgentAuditEntry_modelProvider(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_modelProvider(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentAuditEntry_connector(ctx context.Context, field graphql.CollectedField, obj *model.AgentAuditEntry) (ret graphql.Marshaler) {
@@ -13404,7 +14430,7 @@ func (ec *executionContext) _AgentAuditEntry_connector(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_connector(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentAuditEntry_target(ctx context.Context, field graphql.CollectedField, obj *model.AgentAuditEntry) (ret graphql.Marshaler) {
@@ -13427,7 +14453,7 @@ func (ec *executionContext) _AgentAuditEntry_target(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_target(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentAuditEntry_inputTokens(ctx context.Context, field graphql.CollectedField, obj *model.AgentAuditEntry) (ret graphql.Marshaler) {
@@ -13450,7 +14476,7 @@ func (ec *executionContext) _AgentAuditEntry_inputTokens(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_inputTokens(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "Int")
 }
 
 func (ec *executionContext) _AgentAuditEntry_outputTokens(ctx context.Context, field graphql.CollectedField, obj *model.AgentAuditEntry) (ret graphql.Marshaler) {
@@ -13473,7 +14499,7 @@ func (ec *executionContext) _AgentAuditEntry_outputTokens(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_outputTokens(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "Int")
 }
 
 func (ec *executionContext) _AgentAuditEntry_result(ctx context.Context, field graphql.CollectedField, obj *model.AgentAuditEntry) (ret graphql.Marshaler) {
@@ -13496,16 +14522,16 @@ func (ec *executionContext) _AgentAuditEntry_result(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_AgentAuditEntry_result(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, errors.New("field of type AgentAuditResult does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentAuditEntry", field, false, false, "AgentAuditResult")
 }
 
-func (ec *executionContext) _AgentChannel_chatApp(ctx context.Context, field graphql.CollectedField, obj *model.AgentChannel) (ret graphql.Marshaler) {
+func (ec *executionContext) _AgentChat_chatApp(ctx context.Context, field graphql.CollectedField, obj *model.AgentChat) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_AgentChannel_chatApp(ctx, field)
+			return ec.fieldContext_AgentChat_chatApp(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
 			return obj.ChatApp, nil
@@ -13518,9 +14544,9 @@ func (ec *executionContext) _AgentChannel_chatApp(ctx context.Context, field gra
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_AgentChannel_chatApp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_AgentChat_chatApp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "AgentChannel",
+		Object:     "AgentChat",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
@@ -13531,13 +14557,13 @@ func (ec *executionContext) fieldContext_AgentChannel_chatApp(_ context.Context,
 	return fc, nil
 }
 
-func (ec *executionContext) _AgentChannel_channel(ctx context.Context, field graphql.CollectedField, obj *model.AgentChannel) (ret graphql.Marshaler) {
+func (ec *executionContext) _AgentChat_channel(ctx context.Context, field graphql.CollectedField, obj *model.AgentChat) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_AgentChannel_channel(ctx, field)
+			return ec.fieldContext_AgentChat_channel(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
 			return obj.Channel, nil
@@ -13550,9 +14576,9 @@ func (ec *executionContext) _AgentChannel_channel(ctx context.Context, field gra
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_AgentChannel_channel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_AgentChat_channel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
-		Object:     "AgentChannel",
+		Object:     "AgentChat",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
@@ -13561,6 +14587,93 @@ func (ec *executionContext) fieldContext_AgentChannel_channel(_ context.Context,
 		},
 	}
 	return fc, nil
+}
+
+func (ec *executionContext) _AgentChatLink_chatApp(ctx context.Context, field graphql.CollectedField, obj *model.AgentChatLink) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentChatLink_chatApp(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ChatApp, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.ChatApp) graphql.Marshaler {
+			return ec.marshalNChatApp2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐChatApp(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentChatLink_chatApp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AgentChatLink",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ChatApp(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AgentChatLink_channel(ctx context.Context, field graphql.CollectedField, obj *model.AgentChatLink) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentChatLink_channel(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Channel, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.ChatChannel) graphql.Marshaler {
+			return ec.marshalNChatChannel2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐChatChannel(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentChatLink_channel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AgentChatLink",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ChatChannel(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AgentChatLink_url(ctx context.Context, field graphql.CollectedField, obj *model.AgentChatLink) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentChatLink_url(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.URL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentChatLink_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentChatLink", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentConnector_connector(ctx context.Context, field graphql.CollectedField, obj *model.AgentConnector) (ret graphql.Marshaler) {
@@ -13615,7 +14728,7 @@ func (ec *executionContext) _AgentConnector_approval(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_AgentConnector_approval(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentConnector", field, false, false, errors.New("field of type Approval does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentConnector", field, false, false, "Approval")
 }
 
 func (ec *executionContext) _AgentConnector_hiddenTools(ctx context.Context, field graphql.CollectedField, obj *model.AgentConnector) (ret graphql.Marshaler) {
@@ -13638,7 +14751,7 @@ func (ec *executionContext) _AgentConnector_hiddenTools(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_AgentConnector_hiddenTools(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentConnector", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentConnector", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentMessage_id(ctx context.Context, field graphql.CollectedField, obj *model.AgentMessage) (ret graphql.Marshaler) {
@@ -13661,7 +14774,7 @@ func (ec *executionContext) _AgentMessage_id(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_AgentMessage_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentMessage", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentMessage", field, false, false, "ID")
 }
 
 func (ec *executionContext) _AgentMessage_time(ctx context.Context, field graphql.CollectedField, obj *model.AgentMessage) (ret graphql.Marshaler) {
@@ -13684,7 +14797,7 @@ func (ec *executionContext) _AgentMessage_time(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_AgentMessage_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentMessage", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentMessage", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentMessage_text(ctx context.Context, field graphql.CollectedField, obj *model.AgentMessage) (ret graphql.Marshaler) {
@@ -13707,7 +14820,30 @@ func (ec *executionContext) _AgentMessage_text(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_AgentMessage_text(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentMessage", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentMessage", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentMessageDraft_text(ctx context.Context, field graphql.CollectedField, obj *model.AgentMessageDraft) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentMessageDraft_text(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Text, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentMessageDraft_text(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentMessageDraft", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentModel_provider(ctx context.Context, field graphql.CollectedField, obj *model.AgentModel) (ret graphql.Marshaler) {
@@ -13762,7 +14898,7 @@ func (ec *executionContext) _AgentModel_name(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_AgentModel_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentModel", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentModel", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentNotice_id(ctx context.Context, field graphql.CollectedField, obj *model.AgentNotice) (ret graphql.Marshaler) {
@@ -13785,7 +14921,7 @@ func (ec *executionContext) _AgentNotice_id(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_AgentNotice_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, "ID")
 }
 
 func (ec *executionContext) _AgentNotice_time(ctx context.Context, field graphql.CollectedField, obj *model.AgentNotice) (ret graphql.Marshaler) {
@@ -13808,7 +14944,7 @@ func (ec *executionContext) _AgentNotice_time(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_AgentNotice_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentNotice_severity(ctx context.Context, field graphql.CollectedField, obj *model.AgentNotice) (ret graphql.Marshaler) {
@@ -13831,7 +14967,7 @@ func (ec *executionContext) _AgentNotice_severity(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentNotice_severity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, errors.New("field of type AgentNoticeSeverity does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, "AgentNoticeSeverity")
 }
 
 func (ec *executionContext) _AgentNotice_title(ctx context.Context, field graphql.CollectedField, obj *model.AgentNotice) (ret graphql.Marshaler) {
@@ -13854,7 +14990,7 @@ func (ec *executionContext) _AgentNotice_title(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_AgentNotice_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentNotice_description(ctx context.Context, field graphql.CollectedField, obj *model.AgentNotice) (ret graphql.Marshaler) {
@@ -13877,94 +15013,7 @@ func (ec *executionContext) _AgentNotice_description(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_AgentNotice_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, errors.New("field of type String does not have child fields"))
-}
-
-func (ec *executionContext) _AgentOrigin_chatApp(ctx context.Context, field graphql.CollectedField, obj *model.AgentOrigin) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_AgentOrigin_chatApp(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.ChatApp, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.ChatApp) graphql.Marshaler {
-			return ec.marshalNChatApp2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐChatApp(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_AgentOrigin_chatApp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AgentOrigin",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_ChatApp(ctx, field)
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _AgentOrigin_channel(ctx context.Context, field graphql.CollectedField, obj *model.AgentOrigin) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_AgentOrigin_channel(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.Channel, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.ChatChannel) graphql.Marshaler {
-			return ec.marshalNChatChannel2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐChatChannel(ctx, selections, v)
-		},
-		true,
-		true,
-	)
-}
-func (ec *executionContext) fieldContext_AgentOrigin_channel(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AgentOrigin",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_ChatChannel(ctx, field)
-		},
-	}
-	return fc, nil
-}
-
-func (ec *executionContext) _AgentOrigin_url(ctx context.Context, field graphql.CollectedField, obj *model.AgentOrigin) (ret graphql.Marshaler) {
-	return graphql.ResolveField(
-		ctx,
-		ec.OperationContext,
-		field,
-		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_AgentOrigin_url(ctx, field)
-		},
-		func(ctx context.Context) (any, error) {
-			return obj.URL, nil
-		},
-		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
-			return ec.marshalOString2ᚖstring(ctx, selections, v)
-		},
-		true,
-		false,
-	)
-}
-func (ec *executionContext) fieldContext_AgentOrigin_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentOrigin", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentNotice", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentSession_id(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
@@ -13987,7 +15036,7 @@ func (ec *executionContext) _AgentSession_id(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_AgentSession_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentSession", field, false, false, errors.New("field of type AgentSessionID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentSession", field, false, false, "AgentSessionID")
 }
 
 func (ec *executionContext) _AgentSession_title(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
@@ -14010,7 +15059,7 @@ func (ec *executionContext) _AgentSession_title(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_AgentSession_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentSession", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentSession", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentSession_startedBy(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
@@ -14025,24 +15074,15 @@ func (ec *executionContext) _AgentSession_startedBy(ctx context.Context, field g
 			return obj.StartedBy, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.WorkspaceMember) graphql.Marshaler {
-			return ec.marshalOWorkspaceMember2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐWorkspaceMember(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v model.AgentActor) graphql.Marshaler {
+			return ec.marshalOAgentActor2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentActor(ctx, selections, v)
 		},
 		true,
 		false,
 	)
 }
 func (ec *executionContext) fieldContext_AgentSession_startedBy(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AgentSession",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_WorkspaceMember(ctx, field)
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AgentSession", field, false, false, "AgentActor")
 }
 
 func (ec *executionContext) _AgentSession_startedAt(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
@@ -14065,7 +15105,7 @@ func (ec *executionContext) _AgentSession_startedAt(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_AgentSession_startedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentSession", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentSession", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentSession_model(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
@@ -14120,7 +15160,7 @@ func (ec *executionContext) _AgentSession_effort(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentSession_effort(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentSession", field, false, false, errors.New("field of type Effort does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentSession", field, false, false, "Effort")
 }
 
 func (ec *executionContext) _AgentSession_status(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
@@ -14143,36 +15183,36 @@ func (ec *executionContext) _AgentSession_status(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentSession_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentSession", field, false, false, errors.New("field of type AgentSessionStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentSession", field, false, false, "AgentSessionStatus")
 }
 
-func (ec *executionContext) _AgentSession_origin(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
+func (ec *executionContext) _AgentSession_chat(ctx context.Context, field graphql.CollectedField, obj *model.AgentSession) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_AgentSession_origin(ctx, field)
+			return ec.fieldContext_AgentSession_chat(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Origin, nil
+			return obj.Chat, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentOrigin) graphql.Marshaler {
-			return ec.marshalOAgentOrigin2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentOrigin(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentChatLink) graphql.Marshaler {
+			return ec.marshalOAgentChatLink2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChatLink(ctx, selections, v)
 		},
 		true,
 		false,
 	)
 }
-func (ec *executionContext) fieldContext_AgentSession_origin(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_AgentSession_chat(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "AgentSession",
 		Field:      field,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_AgentOrigin(ctx, field)
+			return ec.childFields_AgentChatLink(ctx, field)
 		},
 	}
 	return fc, nil
@@ -14198,7 +15238,7 @@ func (ec *executionContext) _AgentSession_events(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentSession_events(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentSession", field, true, true, errors.New("field of type AgentSessionEvent does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentSession", field, true, true, "AgentSessionEvent")
 }
 
 func (ec *executionContext) _AgentToolCall_id(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14221,7 +15261,7 @@ func (ec *executionContext) _AgentToolCall_id(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "ID")
 }
 
 func (ec *executionContext) _AgentToolCall_time(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14244,7 +15284,7 @@ func (ec *executionContext) _AgentToolCall_time(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentToolCall_callId(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14267,7 +15307,7 @@ func (ec *executionContext) _AgentToolCall_callId(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_callId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentToolCall_connector(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14290,7 +15330,7 @@ func (ec *executionContext) _AgentToolCall_connector(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_connector(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentToolCall_tool(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14313,7 +15353,7 @@ func (ec *executionContext) _AgentToolCall_tool(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_tool(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentToolCall_title(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14336,7 +15376,7 @@ func (ec *executionContext) _AgentToolCall_title(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentToolCall_status(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14359,7 +15399,7 @@ func (ec *executionContext) _AgentToolCall_status(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type AgentToolCallStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "AgentToolCallStatus")
 }
 
 func (ec *executionContext) _AgentToolCall_input(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14382,7 +15422,7 @@ func (ec *executionContext) _AgentToolCall_input(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_input(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentToolCall_output(ctx context.Context, field graphql.CollectedField, obj *model.AgentToolCall) (ret graphql.Marshaler) {
@@ -14405,7 +15445,384 @@ func (ec *executionContext) _AgentToolCall_output(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_AgentToolCall_output(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentToolCall", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_id(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_id(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v platform.AgentTriggerID) graphql.Marshaler {
+			return ec.marshalNAgentTriggerID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentTriggerID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "AgentTriggerID")
+}
+
+func (ec *executionContext) _AgentTrigger_name(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_source(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_source(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Source, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.AgentTriggerSource) graphql.Marshaler {
+			return ec.marshalNAgentTriggerSource2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerSource(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "AgentTriggerSource")
+}
+
+func (ec *executionContext) _AgentTrigger_schedule(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_schedule(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Schedule, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_schedule(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_timeZone(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_timeZone(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TimeZone, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_timeZone(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_key(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_key(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Key, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_repository(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_repository(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Repository, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_repository(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_events(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_events(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Events, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_events(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_branches(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_branches(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Branches, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []string) graphql.Marshaler {
+			return ec.marshalOString2ᚕstringᚄ(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_branches(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_onlyFailures(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_onlyFailures(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.OnlyFailures, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *bool) graphql.Marshaler {
+			return ec.marshalOBoolean2ᚖbool(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_onlyFailures(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _AgentTrigger_instructions(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_instructions(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Instructions, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_instructions(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_enabled(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_enabled(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Enabled, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _AgentTrigger_url(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_url(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.AgentTrigger().URL(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, true, true, "String")
+}
+
+func (ec *executionContext) _AgentTrigger_lastRunAt(ctx context.Context, field graphql.CollectedField, obj *model.AgentTrigger) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTrigger_lastRunAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.AgentTrigger().LastRunAt(ctx, obj)
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTrigger_lastRunAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTrigger", field, true, true, "Time")
+}
+
+func (ec *executionContext) _AgentTriggerWithToken_trigger(ctx context.Context, field graphql.CollectedField, obj *model.AgentTriggerWithToken) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTriggerWithToken_trigger(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Trigger, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentTrigger) graphql.Marshaler {
+			return ec.marshalNAgentTrigger2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTrigger(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTriggerWithToken_trigger(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "AgentTriggerWithToken",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AgentTrigger(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _AgentTriggerWithToken_token(ctx context.Context, field graphql.CollectedField, obj *model.AgentTriggerWithToken) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_AgentTriggerWithToken_token(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Token, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_AgentTriggerWithToken_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("AgentTriggerWithToken", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentTurnEnd_id(ctx context.Context, field graphql.CollectedField, obj *model.AgentTurnEnd) (ret graphql.Marshaler) {
@@ -14428,7 +15845,7 @@ func (ec *executionContext) _AgentTurnEnd_id(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_AgentTurnEnd_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, "ID")
 }
 
 func (ec *executionContext) _AgentTurnEnd_time(ctx context.Context, field graphql.CollectedField, obj *model.AgentTurnEnd) (ret graphql.Marshaler) {
@@ -14451,7 +15868,7 @@ func (ec *executionContext) _AgentTurnEnd_time(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_AgentTurnEnd_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentTurnEnd_reason(ctx context.Context, field graphql.CollectedField, obj *model.AgentTurnEnd) (ret graphql.Marshaler) {
@@ -14474,7 +15891,7 @@ func (ec *executionContext) _AgentTurnEnd_reason(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentTurnEnd_reason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, errors.New("field of type AgentTurnEndReason does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, "AgentTurnEndReason")
 }
 
 func (ec *executionContext) _AgentTurnEnd_error(ctx context.Context, field graphql.CollectedField, obj *model.AgentTurnEnd) (ret graphql.Marshaler) {
@@ -14497,7 +15914,7 @@ func (ec *executionContext) _AgentTurnEnd_error(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_AgentTurnEnd_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentTurnEnd", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentUserMessage_id(ctx context.Context, field graphql.CollectedField, obj *model.AgentUserMessage) (ret graphql.Marshaler) {
@@ -14520,7 +15937,7 @@ func (ec *executionContext) _AgentUserMessage_id(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_AgentUserMessage_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentUserMessage", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentUserMessage", field, false, false, "ID")
 }
 
 func (ec *executionContext) _AgentUserMessage_time(ctx context.Context, field graphql.CollectedField, obj *model.AgentUserMessage) (ret graphql.Marshaler) {
@@ -14543,7 +15960,7 @@ func (ec *executionContext) _AgentUserMessage_time(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_AgentUserMessage_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentUserMessage", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentUserMessage", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AgentUserMessage_author(ctx context.Context, field graphql.CollectedField, obj *model.AgentUserMessage) (ret graphql.Marshaler) {
@@ -14558,24 +15975,15 @@ func (ec *executionContext) _AgentUserMessage_author(ctx context.Context, field 
 			return obj.Author, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.WorkspaceMember) graphql.Marshaler {
-			return ec.marshalOWorkspaceMember2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐWorkspaceMember(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v model.AgentActor) graphql.Marshaler {
+			return ec.marshalOAgentActor2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentActor(ctx, selections, v)
 		},
 		true,
 		false,
 	)
 }
 func (ec *executionContext) fieldContext_AgentUserMessage_author(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	fc = &graphql.FieldContext{
-		Object:     "AgentUserMessage",
-		Field:      field,
-		IsMethod:   false,
-		IsResolver: false,
-		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_WorkspaceMember(ctx, field)
-		},
-	}
-	return fc, nil
+	return graphql.NewScalarFieldContext("AgentUserMessage", field, false, false, "AgentActor")
 }
 
 func (ec *executionContext) _AgentUserMessage_text(ctx context.Context, field graphql.CollectedField, obj *model.AgentUserMessage) (ret graphql.Marshaler) {
@@ -14598,7 +16006,7 @@ func (ec *executionContext) _AgentUserMessage_text(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_AgentUserMessage_text(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AgentUserMessage", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("AgentUserMessage", field, false, false, "String")
 }
 
 func (ec *executionContext) _AgentUserMessage_via(ctx context.Context, field graphql.CollectedField, obj *model.AgentUserMessage) (ret graphql.Marshaler) {
@@ -14613,8 +16021,8 @@ func (ec *executionContext) _AgentUserMessage_via(ctx context.Context, field gra
 			return obj.Via, nil
 		},
 		nil,
-		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentOrigin) graphql.Marshaler {
-			return ec.marshalOAgentOrigin2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentOrigin(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentChatLink) graphql.Marshaler {
+			return ec.marshalOAgentChatLink2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChatLink(ctx, selections, v)
 		},
 		true,
 		false,
@@ -14627,7 +16035,7 @@ func (ec *executionContext) fieldContext_AgentUserMessage_via(_ context.Context,
 		IsMethod:   false,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.childFields_AgentOrigin(ctx, field)
+			return ec.childFields_AgentChatLink(ctx, field)
 		},
 	}
 	return fc, nil
@@ -14653,7 +16061,7 @@ func (ec *executionContext) _ApiToken_id(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_ApiToken_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ApiToken", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("ApiToken", field, false, false, "ID")
 }
 
 func (ec *executionContext) _ApiToken_name(ctx context.Context, field graphql.CollectedField, obj *model.APIToken) (ret graphql.Marshaler) {
@@ -14676,7 +16084,7 @@ func (ec *executionContext) _ApiToken_name(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_ApiToken_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ApiToken", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ApiToken", field, false, false, "String")
 }
 
 func (ec *executionContext) _ApiToken_role(ctx context.Context, field graphql.CollectedField, obj *model.APIToken) (ret graphql.Marshaler) {
@@ -14699,7 +16107,7 @@ func (ec *executionContext) _ApiToken_role(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_ApiToken_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ApiToken", field, false, false, errors.New("field of type WorkspaceRole does not have child fields"))
+	return graphql.NewScalarFieldContext("ApiToken", field, false, false, "WorkspaceRole")
 }
 
 func (ec *executionContext) _ApiToken_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.APIToken) (ret graphql.Marshaler) {
@@ -14722,7 +16130,7 @@ func (ec *executionContext) _ApiToken_createdAt(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_ApiToken_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ApiToken", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ApiToken", field, false, false, "Time")
 }
 
 func (ec *executionContext) _AutoscalingSettings_minReplicas(ctx context.Context, field graphql.CollectedField, obj *model.AutoscalingSettings) (ret graphql.Marshaler) {
@@ -14745,7 +16153,7 @@ func (ec *executionContext) _AutoscalingSettings_minReplicas(ctx context.Context
 	)
 }
 func (ec *executionContext) fieldContext_AutoscalingSettings_minReplicas(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AutoscalingSettings", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("AutoscalingSettings", field, false, false, "Int")
 }
 
 func (ec *executionContext) _AutoscalingSettings_maxReplicas(ctx context.Context, field graphql.CollectedField, obj *model.AutoscalingSettings) (ret graphql.Marshaler) {
@@ -14768,7 +16176,7 @@ func (ec *executionContext) _AutoscalingSettings_maxReplicas(ctx context.Context
 	)
 }
 func (ec *executionContext) fieldContext_AutoscalingSettings_maxReplicas(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AutoscalingSettings", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("AutoscalingSettings", field, false, false, "Int")
 }
 
 func (ec *executionContext) _AutoscalingSettings_targetCpu(ctx context.Context, field graphql.CollectedField, obj *model.AutoscalingSettings) (ret graphql.Marshaler) {
@@ -14791,7 +16199,7 @@ func (ec *executionContext) _AutoscalingSettings_targetCpu(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_AutoscalingSettings_targetCpu(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("AutoscalingSettings", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("AutoscalingSettings", field, false, false, "Int")
 }
 
 func (ec *executionContext) _BasicCapability_availability(ctx context.Context, field graphql.CollectedField, obj *model.BasicCapability) (ret graphql.Marshaler) {
@@ -14814,7 +16222,7 @@ func (ec *executionContext) _BasicCapability_availability(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_BasicCapability_availability(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BasicCapability", field, false, false, errors.New("field of type Availability does not have child fields"))
+	return graphql.NewScalarFieldContext("BasicCapability", field, false, false, "Availability")
 }
 
 func (ec *executionContext) _BasicCapability_plan(ctx context.Context, field graphql.CollectedField, obj *model.BasicCapability) (ret graphql.Marshaler) {
@@ -14837,7 +16245,76 @@ func (ec *executionContext) _BasicCapability_plan(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_BasicCapability_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BasicCapability", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("BasicCapability", field, false, false, "Plan")
+}
+
+func (ec *executionContext) _BillingPeriod_start(ctx context.Context, field graphql.CollectedField, obj *model.BillingPeriod) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BillingPeriod_start(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Start, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BillingPeriod_start(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BillingPeriod", field, false, false, "Time")
+}
+
+func (ec *executionContext) _BillingPeriod_end(ctx context.Context, field graphql.CollectedField, obj *model.BillingPeriod) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BillingPeriod_end(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.End, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BillingPeriod_end(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BillingPeriod", field, false, false, "Time")
+}
+
+func (ec *executionContext) _BillingPeriod_current(ctx context.Context, field graphql.CollectedField, obj *model.BillingPeriod) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_BillingPeriod_current(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Current, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_BillingPeriod_current(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("BillingPeriod", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _BillingPortalUrl_url(ctx context.Context, field graphql.CollectedField, obj *model.BillingPortalURL) (ret graphql.Marshaler) {
@@ -14860,7 +16337,7 @@ func (ec *executionContext) _BillingPortalUrl_url(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_BillingPortalUrl_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BillingPortalUrl", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BillingPortalUrl", field, false, false, "String")
 }
 
 func (ec *executionContext) _BillingSubscription_plan(ctx context.Context, field graphql.CollectedField, obj *model.BillingSubscription) (ret graphql.Marshaler) {
@@ -14883,7 +16360,7 @@ func (ec *executionContext) _BillingSubscription_plan(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_BillingSubscription_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _BillingSubscription_status(ctx context.Context, field graphql.CollectedField, obj *model.BillingSubscription) (ret graphql.Marshaler) {
@@ -14906,7 +16383,7 @@ func (ec *executionContext) _BillingSubscription_status(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_BillingSubscription_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, errors.New("field of type SubscriptionStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, "SubscriptionStatus")
 }
 
 func (ec *executionContext) _BillingSubscription_currentPeriodEnd(ctx context.Context, field graphql.CollectedField, obj *model.BillingSubscription) (ret graphql.Marshaler) {
@@ -14929,7 +16406,7 @@ func (ec *executionContext) _BillingSubscription_currentPeriodEnd(ctx context.Co
 	)
 }
 func (ec *executionContext) fieldContext_BillingSubscription_currentPeriodEnd(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, "Time")
 }
 
 func (ec *executionContext) _BillingSubscription_creditAmountCents(ctx context.Context, field graphql.CollectedField, obj *model.BillingSubscription) (ret graphql.Marshaler) {
@@ -14952,7 +16429,7 @@ func (ec *executionContext) _BillingSubscription_creditAmountCents(ctx context.C
 	)
 }
 func (ec *executionContext) fieldContext_BillingSubscription_creditAmountCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, "Int")
 }
 
 func (ec *executionContext) _BillingSubscription_creditExpiry(ctx context.Context, field graphql.CollectedField, obj *model.BillingSubscription) (ret graphql.Marshaler) {
@@ -14975,7 +16452,7 @@ func (ec *executionContext) _BillingSubscription_creditExpiry(ctx context.Contex
 	)
 }
 func (ec *executionContext) fieldContext_BillingSubscription_creditExpiry(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, "Time")
 }
 
 func (ec *executionContext) _BillingSubscription_hasPaymentMethod(ctx context.Context, field graphql.CollectedField, obj *model.BillingSubscription) (ret graphql.Marshaler) {
@@ -14998,7 +16475,7 @@ func (ec *executionContext) _BillingSubscription_hasPaymentMethod(ctx context.Co
 	)
 }
 func (ec *executionContext) fieldContext_BillingSubscription_hasPaymentMethod(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("BillingSubscription", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Bucket_id(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15021,7 +16498,7 @@ func (ec *executionContext) _Bucket_id(ctx context.Context, field graphql.Collec
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type BucketID does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "BucketID")
 }
 
 func (ec *executionContext) _Bucket_name(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15044,7 +16521,7 @@ func (ec *executionContext) _Bucket_name(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "String")
 }
 
 func (ec *executionContext) _Bucket_region(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15067,7 +16544,7 @@ func (ec *executionContext) _Bucket_region(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_region(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "String")
 }
 
 func (ec *executionContext) _Bucket_endpoint(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15090,7 +16567,7 @@ func (ec *executionContext) _Bucket_endpoint(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_endpoint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "String")
 }
 
 func (ec *executionContext) _Bucket_publicEndpoint(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15113,7 +16590,7 @@ func (ec *executionContext) _Bucket_publicEndpoint(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_publicEndpoint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "String")
 }
 
 func (ec *executionContext) _Bucket_status(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15136,7 +16613,7 @@ func (ec *executionContext) _Bucket_status(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type BucketStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "BucketStatus")
 }
 
 func (ec *executionContext) _Bucket_sizeBytes(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15159,7 +16636,7 @@ func (ec *executionContext) _Bucket_sizeBytes(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_sizeBytes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Bucket_objectCount(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15182,7 +16659,7 @@ func (ec *executionContext) _Bucket_objectCount(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_objectCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Bucket_public(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15205,7 +16682,7 @@ func (ec *executionContext) _Bucket_public(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_public(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Bucket_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Bucket) (ret graphql.Marshaler) {
@@ -15228,7 +16705,7 @@ func (ec *executionContext) _Bucket_createdAt(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Bucket_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Bucket", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Bucket", field, false, false, "Time")
 }
 
 func (ec *executionContext) _BucketCredentials_endpoint(ctx context.Context, field graphql.CollectedField, obj *model.BucketCredentials) (ret graphql.Marshaler) {
@@ -15251,7 +16728,7 @@ func (ec *executionContext) _BucketCredentials_endpoint(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_BucketCredentials_endpoint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketCredentials_region(ctx context.Context, field graphql.CollectedField, obj *model.BucketCredentials) (ret graphql.Marshaler) {
@@ -15274,7 +16751,7 @@ func (ec *executionContext) _BucketCredentials_region(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_BucketCredentials_region(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketCredentials_bucket(ctx context.Context, field graphql.CollectedField, obj *model.BucketCredentials) (ret graphql.Marshaler) {
@@ -15297,7 +16774,7 @@ func (ec *executionContext) _BucketCredentials_bucket(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_BucketCredentials_bucket(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketCredentials_accessKeyId(ctx context.Context, field graphql.CollectedField, obj *model.BucketCredentials) (ret graphql.Marshaler) {
@@ -15320,7 +16797,7 @@ func (ec *executionContext) _BucketCredentials_accessKeyId(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_BucketCredentials_accessKeyId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketCredentials_secretAccessKey(ctx context.Context, field graphql.CollectedField, obj *model.BucketCredentials) (ret graphql.Marshaler) {
@@ -15343,7 +16820,7 @@ func (ec *executionContext) _BucketCredentials_secretAccessKey(ctx context.Conte
 	)
 }
 func (ec *executionContext) fieldContext_BucketCredentials_secretAccessKey(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketFolder_prefix(ctx context.Context, field graphql.CollectedField, obj *model.BucketFolder) (ret graphql.Marshaler) {
@@ -15366,7 +16843,7 @@ func (ec *executionContext) _BucketFolder_prefix(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_BucketFolder_prefix(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketFolder", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketFolder", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketObject_key(ctx context.Context, field graphql.CollectedField, obj *model.BucketObject) (ret graphql.Marshaler) {
@@ -15389,7 +16866,7 @@ func (ec *executionContext) _BucketObject_key(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_BucketObject_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketObject", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketObject", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketObject_size(ctx context.Context, field graphql.CollectedField, obj *model.BucketObject) (ret graphql.Marshaler) {
@@ -15412,7 +16889,7 @@ func (ec *executionContext) _BucketObject_size(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_BucketObject_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketObject", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketObject", field, false, false, "Int")
 }
 
 func (ec *executionContext) _BucketObject_lastModified(ctx context.Context, field graphql.CollectedField, obj *model.BucketObject) (ret graphql.Marshaler) {
@@ -15435,7 +16912,7 @@ func (ec *executionContext) _BucketObject_lastModified(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_BucketObject_lastModified(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketObject", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketObject", field, false, false, "Time")
 }
 
 func (ec *executionContext) _BucketObjectListing_prefix(ctx context.Context, field graphql.CollectedField, obj *model.BucketObjectListing) (ret graphql.Marshaler) {
@@ -15458,7 +16935,7 @@ func (ec *executionContext) _BucketObjectListing_prefix(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_BucketObjectListing_prefix(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketObjectListing", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketObjectListing", field, false, false, "String")
 }
 
 func (ec *executionContext) _BucketObjectListing_folders(ctx context.Context, field graphql.CollectedField, obj *model.BucketObjectListing) (ret graphql.Marshaler) {
@@ -15545,7 +17022,7 @@ func (ec *executionContext) _BucketSource_id(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_BucketSource_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketSource", field, false, false, errors.New("field of type BucketID does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketSource", field, false, false, "BucketID")
 }
 
 func (ec *executionContext) _BucketSource_name(ctx context.Context, field graphql.CollectedField, obj *model.BucketSource) (ret graphql.Marshaler) {
@@ -15568,7 +17045,7 @@ func (ec *executionContext) _BucketSource_name(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_BucketSource_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("BucketSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("BucketSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _Build_id(ctx context.Context, field graphql.CollectedField, obj *model.Build) (ret graphql.Marshaler) {
@@ -15591,7 +17068,7 @@ func (ec *executionContext) _Build_id(ctx context.Context, field graphql.Collect
 	)
 }
 func (ec *executionContext) fieldContext_Build_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Build", field, false, false, errors.New("field of type BuildID does not have child fields"))
+	return graphql.NewScalarFieldContext("Build", field, false, false, "BuildID")
 }
 
 func (ec *executionContext) _Build_status(ctx context.Context, field graphql.CollectedField, obj *model.Build) (ret graphql.Marshaler) {
@@ -15614,7 +17091,7 @@ func (ec *executionContext) _Build_status(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Build_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Build", field, false, false, errors.New("field of type BuildStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Build", field, false, false, "BuildStatus")
 }
 
 func (ec *executionContext) _Build_startedAt(ctx context.Context, field graphql.CollectedField, obj *model.Build) (ret graphql.Marshaler) {
@@ -15637,7 +17114,7 @@ func (ec *executionContext) _Build_startedAt(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Build_startedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Build", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Build", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Build_finishedAt(ctx context.Context, field graphql.CollectedField, obj *model.Build) (ret graphql.Marshaler) {
@@ -15660,7 +17137,7 @@ func (ec *executionContext) _Build_finishedAt(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Build_finishedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Build", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Build", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Capabilities_services(ctx context.Context, field graphql.CollectedField, obj *model.Capabilities) (ret graphql.Marshaler) {
@@ -15939,7 +17416,7 @@ func (ec *executionContext) _ChatAccount_kind(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_ChatAccount_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatAccount", field, false, false, errors.New("field of type ChatAppKind does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatAccount", field, false, false, "ChatAppKind")
 }
 
 func (ec *executionContext) _ChatAccount_server(ctx context.Context, field graphql.CollectedField, obj *model.ChatAccount) (ret graphql.Marshaler) {
@@ -15962,7 +17439,7 @@ func (ec *executionContext) _ChatAccount_server(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_ChatAccount_server(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatAccount", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatAccount", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatAccount_handle(ctx context.Context, field graphql.CollectedField, obj *model.ChatAccount) (ret graphql.Marshaler) {
@@ -15985,7 +17462,7 @@ func (ec *executionContext) _ChatAccount_handle(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_ChatAccount_handle(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatAccount", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatAccount", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatAccountLink_url(ctx context.Context, field graphql.CollectedField, obj *model.ChatAccountLink) (ret graphql.Marshaler) {
@@ -16008,7 +17485,7 @@ func (ec *executionContext) _ChatAccountLink_url(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_ChatAccountLink_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatAccountLink", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatAccountLink", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatAccountLink_code(ctx context.Context, field graphql.CollectedField, obj *model.ChatAccountLink) (ret graphql.Marshaler) {
@@ -16031,7 +17508,7 @@ func (ec *executionContext) _ChatAccountLink_code(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_ChatAccountLink_code(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatAccountLink", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatAccountLink", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatAccountLink_expiresAt(ctx context.Context, field graphql.CollectedField, obj *model.ChatAccountLink) (ret graphql.Marshaler) {
@@ -16054,7 +17531,7 @@ func (ec *executionContext) _ChatAccountLink_expiresAt(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_ChatAccountLink_expiresAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatAccountLink", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatAccountLink", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ChatApp_id(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16077,7 +17554,7 @@ func (ec *executionContext) _ChatApp_id(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type ChatAppID does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "ChatAppID")
 }
 
 func (ec *executionContext) _ChatApp_name(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16100,7 +17577,7 @@ func (ec *executionContext) _ChatApp_name(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatApp_kind(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16123,7 +17600,7 @@ func (ec *executionContext) _ChatApp_kind(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type ChatAppKind does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "ChatAppKind")
 }
 
 func (ec *executionContext) _ChatApp_account(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16146,7 +17623,7 @@ func (ec *executionContext) _ChatApp_account(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_account(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatApp_url(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16169,7 +17646,7 @@ func (ec *executionContext) _ChatApp_url(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatApp_credentialHint(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16192,7 +17669,7 @@ func (ec *executionContext) _ChatApp_credentialHint(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_credentialHint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatApp_status(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16215,7 +17692,7 @@ func (ec *executionContext) _ChatApp_status(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type CredentialStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "CredentialStatus")
 }
 
 func (ec *executionContext) _ChatApp_checkedAt(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16238,7 +17715,7 @@ func (ec *executionContext) _ChatApp_checkedAt(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_ChatApp_checkedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatApp", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatApp", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ChatApp_channels(ctx context.Context, field graphql.CollectedField, obj *model.ChatApp) (ret graphql.Marshaler) {
@@ -16325,7 +17802,7 @@ func (ec *executionContext) _ChatChannel_id(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_ChatChannel_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatChannel", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatChannel", field, false, false, "String")
 }
 
 func (ec *executionContext) _ChatChannel_name(ctx context.Context, field graphql.CollectedField, obj *model.ChatChannel) (ret graphql.Marshaler) {
@@ -16348,7 +17825,7 @@ func (ec *executionContext) _ChatChannel_name(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_ChatChannel_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ChatChannel", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ChatChannel", field, false, false, "String")
 }
 
 func (ec *executionContext) _CheckoutSession_url(ctx context.Context, field graphql.CollectedField, obj *model.CheckoutSession) (ret graphql.Marshaler) {
@@ -16371,7 +17848,7 @@ func (ec *executionContext) _CheckoutSession_url(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_CheckoutSession_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CheckoutSession", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("CheckoutSession", field, false, false, "String")
 }
 
 func (ec *executionContext) _Commit_sha(ctx context.Context, field graphql.CollectedField, obj *model.Commit) (ret graphql.Marshaler) {
@@ -16394,7 +17871,7 @@ func (ec *executionContext) _Commit_sha(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Commit_sha(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Commit", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Commit", field, false, false, "String")
 }
 
 func (ec *executionContext) _Commit_message(ctx context.Context, field graphql.CollectedField, obj *model.Commit) (ret graphql.Marshaler) {
@@ -16417,7 +17894,7 @@ func (ec *executionContext) _Commit_message(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Commit_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Commit", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Commit", field, false, false, "String")
 }
 
 func (ec *executionContext) _Commit_url(ctx context.Context, field graphql.CollectedField, obj *model.Commit) (ret graphql.Marshaler) {
@@ -16440,7 +17917,7 @@ func (ec *executionContext) _Commit_url(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Commit_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Commit", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Commit", field, false, false, "String")
 }
 
 func (ec *executionContext) _ComputeCapability_availability(ctx context.Context, field graphql.CollectedField, obj *model.ComputeCapability) (ret graphql.Marshaler) {
@@ -16463,7 +17940,7 @@ func (ec *executionContext) _ComputeCapability_availability(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext_ComputeCapability_availability(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ComputeCapability", field, false, false, errors.New("field of type Availability does not have child fields"))
+	return graphql.NewScalarFieldContext("ComputeCapability", field, false, false, "Availability")
 }
 
 func (ec *executionContext) _ComputeCapability_plan(ctx context.Context, field graphql.CollectedField, obj *model.ComputeCapability) (ret graphql.Marshaler) {
@@ -16486,7 +17963,7 @@ func (ec *executionContext) _ComputeCapability_plan(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_ComputeCapability_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ComputeCapability", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("ComputeCapability", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _ComputeCapability_cpu(ctx context.Context, field graphql.CollectedField, obj *model.ComputeCapability) (ret graphql.Marshaler) {
@@ -16573,7 +18050,7 @@ func (ec *executionContext) _ComputeCapability_replicas(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_ComputeCapability_replicas(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ComputeCapability", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("ComputeCapability", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Connector_id(ctx context.Context, field graphql.CollectedField, obj *model.Connector) (ret graphql.Marshaler) {
@@ -16596,7 +18073,7 @@ func (ec *executionContext) _Connector_id(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Connector_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Connector", field, false, false, errors.New("field of type ConnectorID does not have child fields"))
+	return graphql.NewScalarFieldContext("Connector", field, false, false, "ConnectorID")
 }
 
 func (ec *executionContext) _Connector_name(ctx context.Context, field graphql.CollectedField, obj *model.Connector) (ret graphql.Marshaler) {
@@ -16619,7 +18096,7 @@ func (ec *executionContext) _Connector_name(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Connector_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Connector", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Connector", field, false, false, "String")
 }
 
 func (ec *executionContext) _Connector_url(ctx context.Context, field graphql.CollectedField, obj *model.Connector) (ret graphql.Marshaler) {
@@ -16642,7 +18119,7 @@ func (ec *executionContext) _Connector_url(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Connector_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Connector", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Connector", field, false, false, "String")
 }
 
 func (ec *executionContext) _Connector_credentialHint(ctx context.Context, field graphql.CollectedField, obj *model.Connector) (ret graphql.Marshaler) {
@@ -16665,7 +18142,7 @@ func (ec *executionContext) _Connector_credentialHint(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_Connector_credentialHint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Connector", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Connector", field, false, false, "String")
 }
 
 func (ec *executionContext) _Connector_status(ctx context.Context, field graphql.CollectedField, obj *model.Connector) (ret graphql.Marshaler) {
@@ -16688,7 +18165,7 @@ func (ec *executionContext) _Connector_status(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Connector_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Connector", field, false, false, errors.New("field of type CredentialStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Connector", field, false, false, "CredentialStatus")
 }
 
 func (ec *executionContext) _Connector_checkedAt(ctx context.Context, field graphql.CollectedField, obj *model.Connector) (ret graphql.Marshaler) {
@@ -16711,7 +18188,7 @@ func (ec *executionContext) _Connector_checkedAt(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_Connector_checkedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Connector", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Connector", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Connector_tools(ctx context.Context, field graphql.CollectedField, obj *model.Connector) (ret graphql.Marshaler) {
@@ -16798,7 +18275,7 @@ func (ec *executionContext) _ConnectorTool_name(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_ConnectorTool_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ConnectorTool", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ConnectorTool", field, false, false, "String")
 }
 
 func (ec *executionContext) _ConnectorTool_description(ctx context.Context, field graphql.CollectedField, obj *model.ConnectorTool) (ret graphql.Marshaler) {
@@ -16821,7 +18298,7 @@ func (ec *executionContext) _ConnectorTool_description(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_ConnectorTool_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ConnectorTool", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ConnectorTool", field, false, false, "String")
 }
 
 func (ec *executionContext) _CountCapability_availability(ctx context.Context, field graphql.CollectedField, obj *model.CountCapability) (ret graphql.Marshaler) {
@@ -16844,7 +18321,7 @@ func (ec *executionContext) _CountCapability_availability(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_CountCapability_availability(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CountCapability", field, false, false, errors.New("field of type Availability does not have child fields"))
+	return graphql.NewScalarFieldContext("CountCapability", field, false, false, "Availability")
 }
 
 func (ec *executionContext) _CountCapability_plan(ctx context.Context, field graphql.CollectedField, obj *model.CountCapability) (ret graphql.Marshaler) {
@@ -16867,7 +18344,7 @@ func (ec *executionContext) _CountCapability_plan(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_CountCapability_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CountCapability", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("CountCapability", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _CountCapability_limit(ctx context.Context, field graphql.CollectedField, obj *model.CountCapability) (ret graphql.Marshaler) {
@@ -16890,7 +18367,7 @@ func (ec *executionContext) _CountCapability_limit(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_CountCapability_limit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CountCapability", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("CountCapability", field, false, false, "Int")
 }
 
 func (ec *executionContext) _CountCapability_upgrades(ctx context.Context, field graphql.CollectedField, obj *model.CountCapability) (ret graphql.Marshaler) {
@@ -16945,7 +18422,7 @@ func (ec *executionContext) _CountUpgrade_plan(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_CountUpgrade_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CountUpgrade", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("CountUpgrade", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _CountUpgrade_limit(ctx context.Context, field graphql.CollectedField, obj *model.CountUpgrade) (ret graphql.Marshaler) {
@@ -16968,7 +18445,7 @@ func (ec *executionContext) _CountUpgrade_limit(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_CountUpgrade_limit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CountUpgrade", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("CountUpgrade", field, false, false, "Int")
 }
 
 func (ec *executionContext) _CreatedApiToken_apiToken(ctx context.Context, field graphql.CollectedField, obj *model.CreatedAPIToken) (ret graphql.Marshaler) {
@@ -17023,7 +18500,7 @@ func (ec *executionContext) _CreatedApiToken_token(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_CreatedApiToken_token(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("CreatedApiToken", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("CreatedApiToken", field, false, false, "String")
 }
 
 func (ec *executionContext) _Database_id(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17046,7 +18523,7 @@ func (ec *executionContext) _Database_id(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_Database_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type DatabaseID does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "DatabaseID")
 }
 
 func (ec *executionContext) _Database_name(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17069,7 +18546,7 @@ func (ec *executionContext) _Database_name(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Database_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "String")
 }
 
 func (ec *executionContext) _Database_version(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17092,7 +18569,7 @@ func (ec *executionContext) _Database_version(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Database_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "String")
 }
 
 func (ec *executionContext) _Database_instances(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17115,7 +18592,7 @@ func (ec *executionContext) _Database_instances(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Database_instances(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Database_status(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17138,7 +18615,7 @@ func (ec *executionContext) _Database_status(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Database_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type DatabaseStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "DatabaseStatus")
 }
 
 func (ec *executionContext) _Database_statusReason(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17161,7 +18638,7 @@ func (ec *executionContext) _Database_statusReason(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_Database_statusReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "String")
 }
 
 func (ec *executionContext) _Database_size(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17184,7 +18661,7 @@ func (ec *executionContext) _Database_size(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Database_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "String")
 }
 
 func (ec *executionContext) _Database_resources(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17239,7 +18716,7 @@ func (ec *executionContext) _Database_createdAt(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Database_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Database_public(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17262,7 +18739,7 @@ func (ec *executionContext) _Database_public(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Database_public(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Database_allowRules(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17393,7 +18870,7 @@ func (ec *executionContext) _Database_connectionLimit(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_Database_connectionLimit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Database", field, true, true, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Database", field, true, true, "Int")
 }
 
 func (ec *executionContext) _Database_queryStatistics(ctx context.Context, field graphql.CollectedField, obj *model.Database) (ret graphql.Marshaler) {
@@ -17448,7 +18925,7 @@ func (ec *executionContext) _DatabaseAllowRule_range(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseAllowRule_range(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseAllowRule", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseAllowRule", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseAllowRule_description(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseAllowRule) (ret graphql.Marshaler) {
@@ -17471,7 +18948,7 @@ func (ec *executionContext) _DatabaseAllowRule_description(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseAllowRule_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseAllowRule", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseAllowRule", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseBackup_id(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackup) (ret graphql.Marshaler) {
@@ -17494,7 +18971,7 @@ func (ec *executionContext) _DatabaseBackup_id(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackup_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, "ID")
 }
 
 func (ec *executionContext) _DatabaseBackup_status(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackup) (ret graphql.Marshaler) {
@@ -17517,7 +18994,7 @@ func (ec *executionContext) _DatabaseBackup_status(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackup_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, errors.New("field of type BackupStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, "BackupStatus")
 }
 
 func (ec *executionContext) _DatabaseBackup_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackup) (ret graphql.Marshaler) {
@@ -17540,7 +19017,7 @@ func (ec *executionContext) _DatabaseBackup_createdAt(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackup_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DatabaseBackup_trigger(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackup) (ret graphql.Marshaler) {
@@ -17563,7 +19040,7 @@ func (ec *executionContext) _DatabaseBackup_trigger(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackup_trigger(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, errors.New("field of type BackupTrigger does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, "BackupTrigger")
 }
 
 func (ec *executionContext) _DatabaseBackup_startedAt(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackup) (ret graphql.Marshaler) {
@@ -17586,7 +19063,7 @@ func (ec *executionContext) _DatabaseBackup_startedAt(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackup_startedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DatabaseBackup_finishedAt(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackup) (ret graphql.Marshaler) {
@@ -17609,7 +19086,7 @@ func (ec *executionContext) _DatabaseBackup_finishedAt(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackup_finishedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DatabaseBackup_error(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackup) (ret graphql.Marshaler) {
@@ -17632,7 +19109,7 @@ func (ec *executionContext) _DatabaseBackup_error(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackup_error(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackup", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseBackups_enabled(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackups) (ret graphql.Marshaler) {
@@ -17655,7 +19132,7 @@ func (ec *executionContext) _DatabaseBackups_enabled(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackups_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _DatabaseBackups_retentionDays(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackups) (ret graphql.Marshaler) {
@@ -17678,7 +19155,7 @@ func (ec *executionContext) _DatabaseBackups_retentionDays(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackups_retentionDays(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, "Int")
 }
 
 func (ec *executionContext) _DatabaseBackups_schedule(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackups) (ret graphql.Marshaler) {
@@ -17701,7 +19178,7 @@ func (ec *executionContext) _DatabaseBackups_schedule(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackups_schedule(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseBackups_earliestRestorePoint(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackups) (ret graphql.Marshaler) {
@@ -17724,7 +19201,7 @@ func (ec *executionContext) _DatabaseBackups_earliestRestorePoint(ctx context.Co
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackups_earliestRestorePoint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DatabaseBackups_latestRestorePoint(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackups) (ret graphql.Marshaler) {
@@ -17747,7 +19224,7 @@ func (ec *executionContext) _DatabaseBackups_latestRestorePoint(ctx context.Cont
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackups_latestRestorePoint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DatabaseBackups_lastBackupAt(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackups) (ret graphql.Marshaler) {
@@ -17770,7 +19247,7 @@ func (ec *executionContext) _DatabaseBackups_lastBackupAt(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseBackups_lastBackupAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseBackups", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DatabaseBackups_backups(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseBackups) (ret graphql.Marshaler) {
@@ -17825,7 +19302,7 @@ func (ec *executionContext) _DatabaseCapability_availability(ctx context.Context
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCapability_availability(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCapability", field, false, false, errors.New("field of type Availability does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCapability", field, false, false, "Availability")
 }
 
 func (ec *executionContext) _DatabaseCapability_plan(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCapability) (ret graphql.Marshaler) {
@@ -17848,7 +19325,7 @@ func (ec *executionContext) _DatabaseCapability_plan(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCapability_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCapability", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCapability", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _DatabaseCapability_cpu(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCapability) (ret graphql.Marshaler) {
@@ -17967,7 +19444,7 @@ func (ec *executionContext) _DatabaseColumn_name(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseColumn_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseColumn_type(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseColumn) (ret graphql.Marshaler) {
@@ -17990,7 +19467,7 @@ func (ec *executionContext) _DatabaseColumn_type(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseColumn_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseColumn_nullable(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseColumn) (ret graphql.Marshaler) {
@@ -18013,7 +19490,7 @@ func (ec *executionContext) _DatabaseColumn_nullable(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseColumn_nullable(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _DatabaseColumn_primaryKey(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseColumn) (ret graphql.Marshaler) {
@@ -18036,7 +19513,7 @@ func (ec *executionContext) _DatabaseColumn_primaryKey(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseColumn_primaryKey(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseColumn", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _DatabaseCredentials_type(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCredentials) (ret graphql.Marshaler) {
@@ -18059,7 +19536,7 @@ func (ec *executionContext) _DatabaseCredentials_type(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCredentials_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, errors.New("field of type EndpointType does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, "EndpointType")
 }
 
 func (ec *executionContext) _DatabaseCredentials_host(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCredentials) (ret graphql.Marshaler) {
@@ -18082,7 +19559,7 @@ func (ec *executionContext) _DatabaseCredentials_host(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCredentials_host(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseCredentials_port(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCredentials) (ret graphql.Marshaler) {
@@ -18105,7 +19582,7 @@ func (ec *executionContext) _DatabaseCredentials_port(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCredentials_port(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseCredentials_dbname(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCredentials) (ret graphql.Marshaler) {
@@ -18128,7 +19605,7 @@ func (ec *executionContext) _DatabaseCredentials_dbname(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCredentials_dbname(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseCredentials_user(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCredentials) (ret graphql.Marshaler) {
@@ -18151,7 +19628,7 @@ func (ec *executionContext) _DatabaseCredentials_user(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCredentials_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseCredentials_password(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCredentials) (ret graphql.Marshaler) {
@@ -18174,7 +19651,7 @@ func (ec *executionContext) _DatabaseCredentials_password(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCredentials_password(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseCredentials_uri(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseCredentials) (ret graphql.Marshaler) {
@@ -18197,7 +19674,7 @@ func (ec *executionContext) _DatabaseCredentials_uri(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseCredentials_uri(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseMetricSeries_metric(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseMetricSeries) (ret graphql.Marshaler) {
@@ -18220,7 +19697,7 @@ func (ec *executionContext) _DatabaseMetricSeries_metric(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseMetricSeries_metric(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, errors.New("field of type DatabaseMetric does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, "DatabaseMetric")
 }
 
 func (ec *executionContext) _DatabaseMetricSeries_unit(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseMetricSeries) (ret graphql.Marshaler) {
@@ -18243,7 +19720,7 @@ func (ec *executionContext) _DatabaseMetricSeries_unit(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseMetricSeries_unit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, errors.New("field of type MetricUnit does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, "MetricUnit")
 }
 
 func (ec *executionContext) _DatabaseMetricSeries_instance(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseMetricSeries) (ret graphql.Marshaler) {
@@ -18266,7 +19743,7 @@ func (ec *executionContext) _DatabaseMetricSeries_instance(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseMetricSeries_instance(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseMetricSeries_role(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseMetricSeries) (ret graphql.Marshaler) {
@@ -18289,7 +19766,7 @@ func (ec *executionContext) _DatabaseMetricSeries_role(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseMetricSeries_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, errors.New("field of type DatabaseInstanceRole does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseMetricSeries", field, false, false, "DatabaseInstanceRole")
 }
 
 func (ec *executionContext) _DatabaseMetricSeries_points(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseMetricSeries) (ret graphql.Marshaler) {
@@ -18344,7 +19821,7 @@ func (ec *executionContext) _DatabaseQueryStatistic_query(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistic_query(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistic_calls(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistic) (ret graphql.Marshaler) {
@@ -18367,7 +19844,7 @@ func (ec *executionContext) _DatabaseQueryStatistic_calls(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistic_calls(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, "Int")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistic_rows(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistic) (ret graphql.Marshaler) {
@@ -18390,7 +19867,7 @@ func (ec *executionContext) _DatabaseQueryStatistic_rows(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistic_rows(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, "Int")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistic_totalMilliseconds(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistic) (ret graphql.Marshaler) {
@@ -18413,7 +19890,7 @@ func (ec *executionContext) _DatabaseQueryStatistic_totalMilliseconds(ctx contex
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistic_totalMilliseconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, errors.New("field of type Float does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, "Float")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistic_meanMilliseconds(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistic) (ret graphql.Marshaler) {
@@ -18436,7 +19913,7 @@ func (ec *executionContext) _DatabaseQueryStatistic_meanMilliseconds(ctx context
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistic_meanMilliseconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, errors.New("field of type Float does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, "Float")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistic_share(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistic) (ret graphql.Marshaler) {
@@ -18459,7 +19936,7 @@ func (ec *executionContext) _DatabaseQueryStatistic_share(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistic_share(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, errors.New("field of type Float does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistic", field, false, false, "Float")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistics_enabled(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistics) (ret graphql.Marshaler) {
@@ -18482,7 +19959,7 @@ func (ec *executionContext) _DatabaseQueryStatistics_enabled(ctx context.Context
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistics_enabled(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistics", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistics", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistics_since(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistics) (ret graphql.Marshaler) {
@@ -18505,7 +19982,7 @@ func (ec *executionContext) _DatabaseQueryStatistics_since(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseQueryStatistics_since(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseQueryStatistics", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseQueryStatistics", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DatabaseQueryStatistics_queries(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseQueryStatistics) (ret graphql.Marshaler) {
@@ -18560,7 +20037,7 @@ func (ec *executionContext) _DatabaseSource_id(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseSource_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseSource", field, false, false, errors.New("field of type DatabaseID does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseSource", field, false, false, "DatabaseID")
 }
 
 func (ec *executionContext) _DatabaseSource_name(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseSource) (ret graphql.Marshaler) {
@@ -18583,7 +20060,7 @@ func (ec *executionContext) _DatabaseSource_name(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseSource_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseTable_name(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseTable) (ret graphql.Marshaler) {
@@ -18606,7 +20083,7 @@ func (ec *executionContext) _DatabaseTable_name(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseTable_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseTable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseTable", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseTable_schema(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseTable) (ret graphql.Marshaler) {
@@ -18629,7 +20106,7 @@ func (ec *executionContext) _DatabaseTable_schema(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseTable_schema(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseTable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseTable", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseTable_estimatedRows(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseTable) (ret graphql.Marshaler) {
@@ -18652,7 +20129,7 @@ func (ec *executionContext) _DatabaseTable_estimatedRows(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseTable_estimatedRows(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseTable", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseTable", field, false, false, "Int")
 }
 
 func (ec *executionContext) _DatabaseTable_columns(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseTable) (ret graphql.Marshaler) {
@@ -18707,7 +20184,7 @@ func (ec *executionContext) _DatabaseTableData_columns(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseTableData_columns(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseTableData", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseTableData", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseTableData_rows(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseTableData) (ret graphql.Marshaler) {
@@ -18730,7 +20207,7 @@ func (ec *executionContext) _DatabaseTableData_rows(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseTableData_rows(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseTableData", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseTableData", field, false, false, "String")
 }
 
 func (ec *executionContext) _DatabaseTableData_totalEstimatedRows(ctx context.Context, field graphql.CollectedField, obj *model.DatabaseTableData) (ret graphql.Marshaler) {
@@ -18753,7 +20230,7 @@ func (ec *executionContext) _DatabaseTableData_totalEstimatedRows(ctx context.Co
 	)
 }
 func (ec *executionContext) fieldContext_DatabaseTableData_totalEstimatedRows(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DatabaseTableData", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("DatabaseTableData", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Deploy_id(ctx context.Context, field graphql.CollectedField, obj *model.Deploy) (ret graphql.Marshaler) {
@@ -18776,7 +20253,7 @@ func (ec *executionContext) _Deploy_id(ctx context.Context, field graphql.Collec
 	)
 }
 func (ec *executionContext) fieldContext_Deploy_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deploy", field, false, false, errors.New("field of type DeployID does not have child fields"))
+	return graphql.NewScalarFieldContext("Deploy", field, false, false, "DeployID")
 }
 
 func (ec *executionContext) _Deploy_status(ctx context.Context, field graphql.CollectedField, obj *model.Deploy) (ret graphql.Marshaler) {
@@ -18799,7 +20276,7 @@ func (ec *executionContext) _Deploy_status(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Deploy_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deploy", field, false, false, errors.New("field of type DeployStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Deploy", field, false, false, "DeployStatus")
 }
 
 func (ec *executionContext) _Deploy_startedAt(ctx context.Context, field graphql.CollectedField, obj *model.Deploy) (ret graphql.Marshaler) {
@@ -18822,7 +20299,7 @@ func (ec *executionContext) _Deploy_startedAt(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Deploy_startedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deploy", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Deploy", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Deploy_finishedAt(ctx context.Context, field graphql.CollectedField, obj *model.Deploy) (ret graphql.Marshaler) {
@@ -18845,7 +20322,7 @@ func (ec *executionContext) _Deploy_finishedAt(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Deploy_finishedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deploy", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Deploy", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Deployment_id(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -18868,7 +20345,7 @@ func (ec *executionContext) _Deployment_id(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type DeploymentID does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "DeploymentID")
 }
 
 func (ec *executionContext) _Deployment_image(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -18891,7 +20368,7 @@ func (ec *executionContext) _Deployment_image(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_image(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_imageDigest(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -18914,7 +20391,7 @@ func (ec *executionContext) _Deployment_imageDigest(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_imageDigest(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_commit(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -18937,7 +20414,7 @@ func (ec *executionContext) _Deployment_commit(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_commit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_commitMessage(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -18960,7 +20437,7 @@ func (ec *executionContext) _Deployment_commitMessage(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_commitMessage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_ref(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -18983,7 +20460,7 @@ func (ec *executionContext) _Deployment_ref(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_ref(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_sourceUrl(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -19006,7 +20483,7 @@ func (ec *executionContext) _Deployment_sourceUrl(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_sourceUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_contextPath(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -19029,7 +20506,7 @@ func (ec *executionContext) _Deployment_contextPath(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_contextPath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_resources(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -19084,7 +20561,7 @@ func (ec *executionContext) _Deployment_command(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_command(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_buildId(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -19107,7 +20584,7 @@ func (ec *executionContext) _Deployment_buildId(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_buildId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Deployment_status(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -19130,7 +20607,7 @@ func (ec *executionContext) _Deployment_status(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type DeploymentStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "DeploymentStatus")
 }
 
 func (ec *executionContext) _Deployment_replicas(ctx context.Context, field graphql.CollectedField, obj *model.Deployment) (ret graphql.Marshaler) {
@@ -19217,7 +20694,7 @@ func (ec *executionContext) _Deployment_createdAt(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_Deployment_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Deployment", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Deployment", field, false, false, "Time")
 }
 
 func (ec *executionContext) _DetectedService_name(ctx context.Context, field graphql.CollectedField, obj *model.DetectedService) (ret graphql.Marshaler) {
@@ -19240,7 +20717,7 @@ func (ec *executionContext) _DetectedService_name(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_DetectedService_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DetectedService", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DetectedService", field, false, false, "String")
 }
 
 func (ec *executionContext) _DetectedService_language(ctx context.Context, field graphql.CollectedField, obj *model.DetectedService) (ret graphql.Marshaler) {
@@ -19263,7 +20740,7 @@ func (ec *executionContext) _DetectedService_language(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_DetectedService_language(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DetectedService", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DetectedService", field, false, false, "String")
 }
 
 func (ec *executionContext) _DetectedService_framework(ctx context.Context, field graphql.CollectedField, obj *model.DetectedService) (ret graphql.Marshaler) {
@@ -19286,7 +20763,7 @@ func (ec *executionContext) _DetectedService_framework(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_DetectedService_framework(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DetectedService", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DetectedService", field, false, false, "String")
 }
 
 func (ec *executionContext) _DetectedService_contextPath(ctx context.Context, field graphql.CollectedField, obj *model.DetectedService) (ret graphql.Marshaler) {
@@ -19309,7 +20786,7 @@ func (ec *executionContext) _DetectedService_contextPath(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_DetectedService_contextPath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DetectedService", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DetectedService", field, false, false, "String")
 }
 
 func (ec *executionContext) _DetectedService_startCommand(ctx context.Context, field graphql.CollectedField, obj *model.DetectedService) (ret graphql.Marshaler) {
@@ -19332,7 +20809,7 @@ func (ec *executionContext) _DetectedService_startCommand(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_DetectedService_startCommand(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DetectedService", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DetectedService", field, false, false, "String")
 }
 
 func (ec *executionContext) _DetectedService_suggestedPort(ctx context.Context, field graphql.CollectedField, obj *model.DetectedService) (ret graphql.Marshaler) {
@@ -19355,7 +20832,7 @@ func (ec *executionContext) _DetectedService_suggestedPort(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_DetectedService_suggestedPort(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DetectedService", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("DetectedService", field, false, false, "Int")
 }
 
 func (ec *executionContext) _DnsRecord_type(ctx context.Context, field graphql.CollectedField, obj *model.DNSRecord) (ret graphql.Marshaler) {
@@ -19378,7 +20855,7 @@ func (ec *executionContext) _DnsRecord_type(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_DnsRecord_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DnsRecord", field, false, false, errors.New("field of type DnsRecordType does not have child fields"))
+	return graphql.NewScalarFieldContext("DnsRecord", field, false, false, "DnsRecordType")
 }
 
 func (ec *executionContext) _DnsRecord_host(ctx context.Context, field graphql.CollectedField, obj *model.DNSRecord) (ret graphql.Marshaler) {
@@ -19401,7 +20878,7 @@ func (ec *executionContext) _DnsRecord_host(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_DnsRecord_host(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DnsRecord", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DnsRecord", field, false, false, "String")
 }
 
 func (ec *executionContext) _DnsRecord_value(ctx context.Context, field graphql.CollectedField, obj *model.DNSRecord) (ret graphql.Marshaler) {
@@ -19424,7 +20901,7 @@ func (ec *executionContext) _DnsRecord_value(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_DnsRecord_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DnsRecord", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("DnsRecord", field, false, false, "String")
 }
 
 func (ec *executionContext) _DnsState_status(ctx context.Context, field graphql.CollectedField, obj *model.DNSState) (ret graphql.Marshaler) {
@@ -19447,7 +20924,7 @@ func (ec *executionContext) _DnsState_status(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_DnsState_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("DnsState", field, false, false, errors.New("field of type DnsStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("DnsState", field, false, false, "DnsStatus")
 }
 
 func (ec *executionContext) _DnsState_requiredRecords(ctx context.Context, field graphql.CollectedField, obj *model.DNSState) (ret graphql.Marshaler) {
@@ -19502,7 +20979,7 @@ func (ec *executionContext) _EjectArtifact_filename(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_EjectArtifact_filename(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("EjectArtifact", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("EjectArtifact", field, false, false, "String")
 }
 
 func (ec *executionContext) _EjectArtifact_contentType(ctx context.Context, field graphql.CollectedField, obj *model.EjectArtifact) (ret graphql.Marshaler) {
@@ -19525,7 +21002,7 @@ func (ec *executionContext) _EjectArtifact_contentType(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_EjectArtifact_contentType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("EjectArtifact", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("EjectArtifact", field, false, false, "String")
 }
 
 func (ec *executionContext) _EjectArtifact_content(ctx context.Context, field graphql.CollectedField, obj *model.EjectArtifact) (ret graphql.Marshaler) {
@@ -19548,7 +21025,7 @@ func (ec *executionContext) _EjectArtifact_content(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_EjectArtifact_content(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("EjectArtifact", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("EjectArtifact", field, false, false, "String")
 }
 
 func (ec *executionContext) _Endpoint_host(ctx context.Context, field graphql.CollectedField, obj *model.Endpoint) (ret graphql.Marshaler) {
@@ -19571,7 +21048,7 @@ func (ec *executionContext) _Endpoint_host(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Endpoint_host(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Endpoint", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Endpoint", field, false, false, "String")
 }
 
 func (ec *executionContext) _Endpoint_port(ctx context.Context, field graphql.CollectedField, obj *model.Endpoint) (ret graphql.Marshaler) {
@@ -19594,7 +21071,7 @@ func (ec *executionContext) _Endpoint_port(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Endpoint_port(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Endpoint", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Endpoint", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Endpoint_protocol(ctx context.Context, field graphql.CollectedField, obj *model.Endpoint) (ret graphql.Marshaler) {
@@ -19617,7 +21094,7 @@ func (ec *executionContext) _Endpoint_protocol(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Endpoint_protocol(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Endpoint", field, false, false, errors.New("field of type Protocol does not have child fields"))
+	return graphql.NewScalarFieldContext("Endpoint", field, false, false, "Protocol")
 }
 
 func (ec *executionContext) _Endpoint_type(ctx context.Context, field graphql.CollectedField, obj *model.Endpoint) (ret graphql.Marshaler) {
@@ -19640,7 +21117,7 @@ func (ec *executionContext) _Endpoint_type(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Endpoint_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Endpoint", field, false, false, errors.New("field of type EndpointType does not have child fields"))
+	return graphql.NewScalarFieldContext("Endpoint", field, false, false, "EndpointType")
 }
 
 func (ec *executionContext) _Endpoint_dns(ctx context.Context, field graphql.CollectedField, obj *model.Endpoint) (ret graphql.Marshaler) {
@@ -19695,7 +21172,7 @@ func (ec *executionContext) _Endpoint_tls(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Endpoint_tls(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Endpoint", field, false, false, errors.New("field of type TlsStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Endpoint", field, false, false, "TlsStatus")
 }
 
 func (ec *executionContext) _Endpoint_redirectTo(ctx context.Context, field graphql.CollectedField, obj *model.Endpoint) (ret graphql.Marshaler) {
@@ -19718,7 +21195,7 @@ func (ec *executionContext) _Endpoint_redirectTo(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_Endpoint_redirectTo(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Endpoint", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Endpoint", field, false, false, "String")
 }
 
 func (ec *executionContext) _Environment_id(ctx context.Context, field graphql.CollectedField, obj *model.Environment) (ret graphql.Marshaler) {
@@ -19741,7 +21218,7 @@ func (ec *executionContext) _Environment_id(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Environment_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Environment", field, false, false, errors.New("field of type EnvironmentID does not have child fields"))
+	return graphql.NewScalarFieldContext("Environment", field, false, false, "EnvironmentID")
 }
 
 func (ec *executionContext) _Environment_name(ctx context.Context, field graphql.CollectedField, obj *model.Environment) (ret graphql.Marshaler) {
@@ -19764,7 +21241,7 @@ func (ec *executionContext) _Environment_name(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Environment_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Environment", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Environment", field, false, false, "String")
 }
 
 func (ec *executionContext) _Environment_resourceTier(ctx context.Context, field graphql.CollectedField, obj *model.Environment) (ret graphql.Marshaler) {
@@ -19787,7 +21264,7 @@ func (ec *executionContext) _Environment_resourceTier(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_Environment_resourceTier(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Environment", field, false, false, errors.New("field of type ResourceTier does not have child fields"))
+	return graphql.NewScalarFieldContext("Environment", field, false, false, "ResourceTier")
 }
 
 func (ec *executionContext) _Environment_services(ctx context.Context, field graphql.CollectedField, obj *model.Environment) (ret graphql.Marshaler) {
@@ -19982,6 +21459,153 @@ func (ec *executionContext) fieldContext_Environment_buckets(_ context.Context, 
 	return fc, nil
 }
 
+func (ec *executionContext) _EnvironmentUsage_environmentId(ctx context.Context, field graphql.CollectedField, obj *model.EnvironmentUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EnvironmentUsage_environmentId(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.EnvironmentID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v platform.EnvironmentID) graphql.Marshaler {
+			return ec.marshalNEnvironmentID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐEnvironmentID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EnvironmentUsage_environmentId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EnvironmentUsage", field, false, false, "EnvironmentID")
+}
+
+func (ec *executionContext) _EnvironmentUsage_name(ctx context.Context, field graphql.CollectedField, obj *model.EnvironmentUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EnvironmentUsage_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EnvironmentUsage_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EnvironmentUsage", field, false, false, "String")
+}
+
+func (ec *executionContext) _EnvironmentUsage_deletedAt(ctx context.Context, field graphql.CollectedField, obj *model.EnvironmentUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EnvironmentUsage_deletedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DeletedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_EnvironmentUsage_deletedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EnvironmentUsage", field, false, false, "Time")
+}
+
+func (ec *executionContext) _EnvironmentUsage_amountCents(ctx context.Context, field graphql.CollectedField, obj *model.EnvironmentUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EnvironmentUsage_amountCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AmountCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EnvironmentUsage_amountCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EnvironmentUsage", field, false, false, "Float")
+}
+
+func (ec *executionContext) _EnvironmentUsage_daily(ctx context.Context, field graphql.CollectedField, obj *model.EnvironmentUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EnvironmentUsage_daily(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Daily, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []float64) graphql.Marshaler {
+			return ec.marshalNFloat2ᚕfloat64ᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EnvironmentUsage_daily(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("EnvironmentUsage", field, false, false, "Float")
+}
+
+func (ec *executionContext) _EnvironmentUsage_resources(ctx context.Context, field graphql.CollectedField, obj *model.EnvironmentUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_EnvironmentUsage_resources(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Resources, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.ResourceUsage) graphql.Marshaler {
+			return ec.marshalNResourceUsage2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐResourceUsageᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_EnvironmentUsage_resources(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "EnvironmentUsage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ResourceUsage(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _GitHubInstallation_accountLogin(ctx context.Context, field graphql.CollectedField, obj *model.GitHubInstallation) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -20002,7 +21626,7 @@ func (ec *executionContext) _GitHubInstallation_accountLogin(ctx context.Context
 	)
 }
 func (ec *executionContext) fieldContext_GitHubInstallation_accountLogin(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubInstallation", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubInstallation", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitHubInstallation_accountAvatarUrl(ctx context.Context, field graphql.CollectedField, obj *model.GitHubInstallation) (ret graphql.Marshaler) {
@@ -20025,7 +21649,7 @@ func (ec *executionContext) _GitHubInstallation_accountAvatarUrl(ctx context.Con
 	)
 }
 func (ec *executionContext) fieldContext_GitHubInstallation_accountAvatarUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubInstallation", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubInstallation", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitHubInstallation_accountType(ctx context.Context, field graphql.CollectedField, obj *model.GitHubInstallation) (ret graphql.Marshaler) {
@@ -20048,7 +21672,7 @@ func (ec *executionContext) _GitHubInstallation_accountType(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext_GitHubInstallation_accountType(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubInstallation", field, false, false, errors.New("field of type GitHubAccountType does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubInstallation", field, false, false, "GitHubAccountType")
 }
 
 func (ec *executionContext) _GitHubRepository_id(ctx context.Context, field graphql.CollectedField, obj *model.GitHubRepository) (ret graphql.Marshaler) {
@@ -20071,7 +21695,7 @@ func (ec *executionContext) _GitHubRepository_id(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_GitHubRepository_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, "ID")
 }
 
 func (ec *executionContext) _GitHubRepository_name(ctx context.Context, field graphql.CollectedField, obj *model.GitHubRepository) (ret graphql.Marshaler) {
@@ -20094,7 +21718,7 @@ func (ec *executionContext) _GitHubRepository_name(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_GitHubRepository_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitHubRepository_fullName(ctx context.Context, field graphql.CollectedField, obj *model.GitHubRepository) (ret graphql.Marshaler) {
@@ -20117,7 +21741,7 @@ func (ec *executionContext) _GitHubRepository_fullName(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_GitHubRepository_fullName(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitHubRepository_htmlUrl(ctx context.Context, field graphql.CollectedField, obj *model.GitHubRepository) (ret graphql.Marshaler) {
@@ -20140,7 +21764,7 @@ func (ec *executionContext) _GitHubRepository_htmlUrl(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_GitHubRepository_htmlUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitHubRepository_defaultBranch(ctx context.Context, field graphql.CollectedField, obj *model.GitHubRepository) (ret graphql.Marshaler) {
@@ -20163,7 +21787,7 @@ func (ec *executionContext) _GitHubRepository_defaultBranch(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext_GitHubRepository_defaultBranch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitHubRepository_private(ctx context.Context, field graphql.CollectedField, obj *model.GitHubRepository) (ret graphql.Marshaler) {
@@ -20186,7 +21810,7 @@ func (ec *executionContext) _GitHubRepository_private(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_GitHubRepository_private(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("GitHubRepository", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _GitSource_provider(ctx context.Context, field graphql.CollectedField, obj *model.GitSource) (ret graphql.Marshaler) {
@@ -20209,7 +21833,7 @@ func (ec *executionContext) _GitSource_provider(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_GitSource_provider(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitSource", field, false, false, errors.New("field of type SourceProvider does not have child fields"))
+	return graphql.NewScalarFieldContext("GitSource", field, false, false, "SourceProvider")
 }
 
 func (ec *executionContext) _GitSource_repository(ctx context.Context, field graphql.CollectedField, obj *model.GitSource) (ret graphql.Marshaler) {
@@ -20232,7 +21856,7 @@ func (ec *executionContext) _GitSource_repository(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_GitSource_repository(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitSource_url(ctx context.Context, field graphql.CollectedField, obj *model.GitSource) (ret graphql.Marshaler) {
@@ -20255,7 +21879,7 @@ func (ec *executionContext) _GitSource_url(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_GitSource_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitSource_ref(ctx context.Context, field graphql.CollectedField, obj *model.GitSource) (ret graphql.Marshaler) {
@@ -20278,7 +21902,7 @@ func (ec *executionContext) _GitSource_ref(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_GitSource_ref(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitSource_contextPath(ctx context.Context, field graphql.CollectedField, obj *model.GitSource) (ret graphql.Marshaler) {
@@ -20301,7 +21925,7 @@ func (ec *executionContext) _GitSource_contextPath(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_GitSource_contextPath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("GitSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("GitSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _GitSource_commit(ctx context.Context, field graphql.CollectedField, obj *model.GitSource) (ret graphql.Marshaler) {
@@ -20356,7 +21980,7 @@ func (ec *executionContext) _HealthCheck_path(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_HealthCheck_path(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, "String")
 }
 
 func (ec *executionContext) _HealthCheck_port(ctx context.Context, field graphql.CollectedField, obj *model.HealthCheck) (ret graphql.Marshaler) {
@@ -20379,7 +22003,7 @@ func (ec *executionContext) _HealthCheck_port(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_HealthCheck_port(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, "Int")
 }
 
 func (ec *executionContext) _HealthCheck_initialDelaySeconds(ctx context.Context, field graphql.CollectedField, obj *model.HealthCheck) (ret graphql.Marshaler) {
@@ -20402,7 +22026,7 @@ func (ec *executionContext) _HealthCheck_initialDelaySeconds(ctx context.Context
 	)
 }
 func (ec *executionContext) fieldContext_HealthCheck_initialDelaySeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, "Int")
 }
 
 func (ec *executionContext) _HealthCheck_periodSeconds(ctx context.Context, field graphql.CollectedField, obj *model.HealthCheck) (ret graphql.Marshaler) {
@@ -20425,7 +22049,7 @@ func (ec *executionContext) _HealthCheck_periodSeconds(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_HealthCheck_periodSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, "Int")
 }
 
 func (ec *executionContext) _HealthCheck_timeoutSeconds(ctx context.Context, field graphql.CollectedField, obj *model.HealthCheck) (ret graphql.Marshaler) {
@@ -20448,7 +22072,7 @@ func (ec *executionContext) _HealthCheck_timeoutSeconds(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_HealthCheck_timeoutSeconds(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, "Int")
 }
 
 func (ec *executionContext) _HealthCheck_failureThreshold(ctx context.Context, field graphql.CollectedField, obj *model.HealthCheck) (ret graphql.Marshaler) {
@@ -20471,7 +22095,7 @@ func (ec *executionContext) _HealthCheck_failureThreshold(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_HealthCheck_failureThreshold(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, "Int")
 }
 
 func (ec *executionContext) _HealthCheck_startupFailureThreshold(ctx context.Context, field graphql.CollectedField, obj *model.HealthCheck) (ret graphql.Marshaler) {
@@ -20494,7 +22118,7 @@ func (ec *executionContext) _HealthCheck_startupFailureThreshold(ctx context.Con
 	)
 }
 func (ec *executionContext) fieldContext_HealthCheck_startupFailureThreshold(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("HealthCheck", field, false, false, "Int")
 }
 
 func (ec *executionContext) _ImageSearchResult_name(ctx context.Context, field graphql.CollectedField, obj *model.ImageSearchResult) (ret graphql.Marshaler) {
@@ -20517,7 +22141,7 @@ func (ec *executionContext) _ImageSearchResult_name(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_ImageSearchResult_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, "String")
 }
 
 func (ec *executionContext) _ImageSearchResult_description(ctx context.Context, field graphql.CollectedField, obj *model.ImageSearchResult) (ret graphql.Marshaler) {
@@ -20540,7 +22164,7 @@ func (ec *executionContext) _ImageSearchResult_description(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_ImageSearchResult_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, "String")
 }
 
 func (ec *executionContext) _ImageSearchResult_starCount(ctx context.Context, field graphql.CollectedField, obj *model.ImageSearchResult) (ret graphql.Marshaler) {
@@ -20563,7 +22187,7 @@ func (ec *executionContext) _ImageSearchResult_starCount(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_ImageSearchResult_starCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, "Int")
 }
 
 func (ec *executionContext) _ImageSearchResult_pullCount(ctx context.Context, field graphql.CollectedField, obj *model.ImageSearchResult) (ret graphql.Marshaler) {
@@ -20586,7 +22210,7 @@ func (ec *executionContext) _ImageSearchResult_pullCount(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_ImageSearchResult_pullCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, "Int")
 }
 
 func (ec *executionContext) _ImageSearchResult_official(ctx context.Context, field graphql.CollectedField, obj *model.ImageSearchResult) (ret graphql.Marshaler) {
@@ -20609,7 +22233,430 @@ func (ec *executionContext) _ImageSearchResult_official(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_ImageSearchResult_official(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("ImageSearchResult", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _Invoice_number(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_number(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Number, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_number(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "String")
+}
+
+func (ec *executionContext) _Invoice_status(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_status(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Status, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.InvoiceStatus) graphql.Marshaler {
+			return ec.marshalNInvoiceStatus2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceStatus(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "InvoiceStatus")
+}
+
+func (ec *executionContext) _Invoice_issuedAt(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_issuedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.IssuedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_issuedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "Time")
+}
+
+func (ec *executionContext) _Invoice_paidAt(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_paidAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PaidAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_paidAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "Time")
+}
+
+func (ec *executionContext) _Invoice_pdfUrl(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_pdfUrl(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PDFURL, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *string) graphql.Marshaler {
+			return ec.marshalOString2ᚖstring(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_pdfUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "String")
+}
+
+func (ec *executionContext) _Invoice_lines(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_lines(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Lines, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.InvoiceLine) graphql.Marshaler {
+			return ec.marshalNInvoiceLine2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceLineᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_lines(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Invoice",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_InvoiceLine(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Invoice_subtotalCents(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_subtotalCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.SubtotalCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_subtotalCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Invoice_creditCents(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_creditCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.CreditCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_creditCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "Int")
+}
+
+func (ec *executionContext) _Invoice_totalCents(ctx context.Context, field graphql.CollectedField, obj *model.Invoice) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Invoice_totalCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.TotalCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Invoice_totalCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Invoice", field, false, false, "Int")
+}
+
+func (ec *executionContext) _InvoiceLine_kind(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_kind(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.InvoiceLineKind) graphql.Marshaler {
+			return ec.marshalNInvoiceLineKind2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceLineKind(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "InvoiceLineKind")
+}
+
+func (ec *executionContext) _InvoiceLine_plan(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_plan(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Plan, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Plan) graphql.Marshaler {
+			return ec.marshalOPlan2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐPlan(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "Plan")
+}
+
+func (ec *executionContext) _InvoiceLine_proration(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_proration(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Proration, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v bool) graphql.Marshaler {
+			return ec.marshalNBoolean2bool(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_proration(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "Boolean")
+}
+
+func (ec *executionContext) _InvoiceLine_periodStart(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_periodStart(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PeriodStart, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_periodStart(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "Time")
+}
+
+func (ec *executionContext) _InvoiceLine_periodEnd(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_periodEnd(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.PeriodEnd, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_periodEnd(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "Time")
+}
+
+func (ec *executionContext) _InvoiceLine_quantity(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_quantity(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Quantity, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_quantity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "Float")
+}
+
+func (ec *executionContext) _InvoiceLine_unit(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_unit(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Unit, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_unit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "String")
+}
+
+func (ec *executionContext) _InvoiceLine_unitAmountCents(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_unitAmountCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.UnitAmountCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_unitAmountCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "Float")
+}
+
+func (ec *executionContext) _InvoiceLine_amountCents(ctx context.Context, field graphql.CollectedField, obj *model.InvoiceLine) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_InvoiceLine_amountCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AmountCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v int) graphql.Marshaler {
+			return ec.marshalNInt2int(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_InvoiceLine_amountCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("InvoiceLine", field, false, false, "Int")
 }
 
 func (ec *executionContext) _KeyValueStore_id(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStore) (ret graphql.Marshaler) {
@@ -20632,7 +22679,7 @@ func (ec *executionContext) _KeyValueStore_id(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStore_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, errors.New("field of type KeyValueStoreID does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, "KeyValueStoreID")
 }
 
 func (ec *executionContext) _KeyValueStore_name(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStore) (ret graphql.Marshaler) {
@@ -20655,7 +22702,7 @@ func (ec *executionContext) _KeyValueStore_name(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStore_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, "String")
 }
 
 func (ec *executionContext) _KeyValueStore_version(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStore) (ret graphql.Marshaler) {
@@ -20678,7 +22725,7 @@ func (ec *executionContext) _KeyValueStore_version(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStore_version(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, "String")
 }
 
 func (ec *executionContext) _KeyValueStore_status(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStore) (ret graphql.Marshaler) {
@@ -20701,7 +22748,7 @@ func (ec *executionContext) _KeyValueStore_status(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStore_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, errors.New("field of type DatabaseStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, "DatabaseStatus")
 }
 
 func (ec *executionContext) _KeyValueStore_size(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStore) (ret graphql.Marshaler) {
@@ -20724,7 +22771,7 @@ func (ec *executionContext) _KeyValueStore_size(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStore_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, "String")
 }
 
 func (ec *executionContext) _KeyValueStore_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStore) (ret graphql.Marshaler) {
@@ -20747,7 +22794,7 @@ func (ec *executionContext) _KeyValueStore_createdAt(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStore_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStore", field, false, false, "Time")
 }
 
 func (ec *executionContext) _KeyValueStoreCredentials_type(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStoreCredentials) (ret graphql.Marshaler) {
@@ -20770,7 +22817,7 @@ func (ec *executionContext) _KeyValueStoreCredentials_type(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStoreCredentials_type(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, errors.New("field of type EndpointType does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, "EndpointType")
 }
 
 func (ec *executionContext) _KeyValueStoreCredentials_host(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStoreCredentials) (ret graphql.Marshaler) {
@@ -20793,7 +22840,7 @@ func (ec *executionContext) _KeyValueStoreCredentials_host(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStoreCredentials_host(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _KeyValueStoreCredentials_port(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStoreCredentials) (ret graphql.Marshaler) {
@@ -20816,7 +22863,7 @@ func (ec *executionContext) _KeyValueStoreCredentials_port(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStoreCredentials_port(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _KeyValueStoreCredentials_password(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStoreCredentials) (ret graphql.Marshaler) {
@@ -20839,7 +22886,7 @@ func (ec *executionContext) _KeyValueStoreCredentials_password(ctx context.Conte
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStoreCredentials_password(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _KeyValueStoreCredentials_uri(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStoreCredentials) (ret graphql.Marshaler) {
@@ -20862,7 +22909,7 @@ func (ec *executionContext) _KeyValueStoreCredentials_uri(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStoreCredentials_uri(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStoreCredentials", field, false, false, "String")
 }
 
 func (ec *executionContext) _KeyValueStoreSource_id(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStoreSource) (ret graphql.Marshaler) {
@@ -20885,7 +22932,7 @@ func (ec *executionContext) _KeyValueStoreSource_id(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStoreSource_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStoreSource", field, false, false, errors.New("field of type KeyValueStoreID does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStoreSource", field, false, false, "KeyValueStoreID")
 }
 
 func (ec *executionContext) _KeyValueStoreSource_name(ctx context.Context, field graphql.CollectedField, obj *model.KeyValueStoreSource) (ret graphql.Marshaler) {
@@ -20908,7 +22955,7 @@ func (ec *executionContext) _KeyValueStoreSource_name(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_KeyValueStoreSource_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("KeyValueStoreSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("KeyValueStoreSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _MetricPoint_timestamp(ctx context.Context, field graphql.CollectedField, obj *model.MetricPoint) (ret graphql.Marshaler) {
@@ -20931,7 +22978,7 @@ func (ec *executionContext) _MetricPoint_timestamp(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_MetricPoint_timestamp(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("MetricPoint", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("MetricPoint", field, false, false, "Time")
 }
 
 func (ec *executionContext) _MetricPoint_value(ctx context.Context, field graphql.CollectedField, obj *model.MetricPoint) (ret graphql.Marshaler) {
@@ -20954,7 +23001,7 @@ func (ec *executionContext) _MetricPoint_value(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_MetricPoint_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("MetricPoint", field, false, false, errors.New("field of type Float does not have child fields"))
+	return graphql.NewScalarFieldContext("MetricPoint", field, false, false, "Float")
 }
 
 func (ec *executionContext) _MetricSeries_metric(ctx context.Context, field graphql.CollectedField, obj *model.MetricSeries) (ret graphql.Marshaler) {
@@ -20977,7 +23024,7 @@ func (ec *executionContext) _MetricSeries_metric(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_MetricSeries_metric(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("MetricSeries", field, false, false, errors.New("field of type ResourceMetric does not have child fields"))
+	return graphql.NewScalarFieldContext("MetricSeries", field, false, false, "ResourceMetric")
 }
 
 func (ec *executionContext) _MetricSeries_unit(ctx context.Context, field graphql.CollectedField, obj *model.MetricSeries) (ret graphql.Marshaler) {
@@ -21000,7 +23047,7 @@ func (ec *executionContext) _MetricSeries_unit(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_MetricSeries_unit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("MetricSeries", field, false, false, errors.New("field of type MetricUnit does not have child fields"))
+	return graphql.NewScalarFieldContext("MetricSeries", field, false, false, "MetricUnit")
 }
 
 func (ec *executionContext) _MetricSeries_replica(ctx context.Context, field graphql.CollectedField, obj *model.MetricSeries) (ret graphql.Marshaler) {
@@ -21023,7 +23070,7 @@ func (ec *executionContext) _MetricSeries_replica(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_MetricSeries_replica(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("MetricSeries", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("MetricSeries", field, false, false, "String")
 }
 
 func (ec *executionContext) _MetricSeries_points(ctx context.Context, field graphql.CollectedField, obj *model.MetricSeries) (ret graphql.Marshaler) {
@@ -21078,7 +23125,7 @@ func (ec *executionContext) _ModelProvider_id(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type ModelProviderID does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "ModelProviderID")
 }
 
 func (ec *executionContext) _ModelProvider_name(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21101,7 +23148,7 @@ func (ec *executionContext) _ModelProvider_name(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "String")
 }
 
 func (ec *executionContext) _ModelProvider_api(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21124,7 +23171,7 @@ func (ec *executionContext) _ModelProvider_api(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_api(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type ModelApi does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "ModelApi")
 }
 
 func (ec *executionContext) _ModelProvider_url(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21147,7 +23194,7 @@ func (ec *executionContext) _ModelProvider_url(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "String")
 }
 
 func (ec *executionContext) _ModelProvider_keyHint(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21170,7 +23217,7 @@ func (ec *executionContext) _ModelProvider_keyHint(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_keyHint(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "String")
 }
 
 func (ec *executionContext) _ModelProvider_status(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21193,7 +23240,7 @@ func (ec *executionContext) _ModelProvider_status(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type CredentialStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "CredentialStatus")
 }
 
 func (ec *executionContext) _ModelProvider_checkedAt(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21216,7 +23263,7 @@ func (ec *executionContext) _ModelProvider_checkedAt(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_checkedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ModelProvider_models(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21239,7 +23286,7 @@ func (ec *executionContext) _ModelProvider_models(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_ModelProvider_models(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ModelProvider", field, false, false, "String")
 }
 
 func (ec *executionContext) _ModelProvider_agents(ctx context.Context, field graphql.CollectedField, obj *model.ModelProvider) (ret graphql.Marshaler) {
@@ -21294,7 +23341,7 @@ func (ec *executionContext) _Mount_service(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Mount_service(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Mount", field, false, false, errors.New("field of type ServiceID does not have child fields"))
+	return graphql.NewScalarFieldContext("Mount", field, false, false, "ServiceID")
 }
 
 func (ec *executionContext) _Mount_path(ctx context.Context, field graphql.CollectedField, obj *model.Mount) (ret graphql.Marshaler) {
@@ -21317,7 +23364,7 @@ func (ec *executionContext) _Mount_path(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Mount_path(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Mount", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Mount", field, false, false, "String")
 }
 
 func (ec *executionContext) _Mutation_createAgent(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -21506,17 +23553,17 @@ func (ec *executionContext) fieldContext_Mutation_setAgentConnectors(ctx context
 	return fc, nil
 }
 
-func (ec *executionContext) _Mutation_setAgentChannels(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+func (ec *executionContext) _Mutation_setAgentChat(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
 		ec.OperationContext,
 		field,
 		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return ec.fieldContext_Mutation_setAgentChannels(ctx, field)
+			return ec.fieldContext_Mutation_setAgentChat(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
 			fc := graphql.GetFieldContext(ctx)
-			return ec.Resolvers.Mutation().SetAgentChannels(ctx, fc.Args["agent"].(platform.AgentID), fc.Args["channels"].([]model.AgentChannelInput))
+			return ec.Resolvers.Mutation().SetAgentChat(ctx, fc.Args["agent"].(platform.AgentID), fc.Args["chatApp"].(platform.ChatAppID), fc.Args["channel"].(string))
 		},
 		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
 			directive0 := next
@@ -21544,7 +23591,7 @@ func (ec *executionContext) _Mutation_setAgentChannels(ctx context.Context, fiel
 		true,
 	)
 }
-func (ec *executionContext) fieldContext_Mutation_setAgentChannels(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext_Mutation_setAgentChat(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "Mutation",
 		Field:      field,
@@ -21561,7 +23608,69 @@ func (ec *executionContext) fieldContext_Mutation_setAgentChannels(ctx context.C
 		}
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
-	if fc.Args, err = ec.field_Mutation_setAgentChannels_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+	if fc.Args, err = ec.field_Mutation_setAgentChat_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_removeAgentChat(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_removeAgentChat(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().RemoveAgentChat(ctx, fc.Args["agent"].(platform.AgentID))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal *model.Agent
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.Agent
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Agent) graphql.Marshaler {
+			return ec.marshalNAgent2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgent(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_removeAgentChat(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Agent(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_removeAgentChat_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -21996,6 +24105,316 @@ func (ec *executionContext) fieldContext_Mutation_stopAgentSession(ctx context.C
 	}()
 	ctx = graphql.WithFieldContext(ctx, fc)
 	if fc.Args, err = ec.field_Mutation_stopAgentSession_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_createAgentTrigger(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_createAgentTrigger(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().CreateAgentTrigger(ctx, fc.Args["agent"].(platform.AgentID), fc.Args["input"].(model.AgentTriggerInput))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal *model.AgentTriggerWithToken
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.AgentTriggerWithToken
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentTriggerWithToken) graphql.Marshaler {
+			return ec.marshalNAgentTriggerWithToken2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerWithToken(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_createAgentTrigger(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AgentTriggerWithToken(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_createAgentTrigger_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_updateAgentTrigger(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_updateAgentTrigger(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().UpdateAgentTrigger(ctx, fc.Args["trigger"].(platform.AgentTriggerID), fc.Args["input"].(model.AgentTriggerInput))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal *model.AgentTrigger
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.AgentTrigger
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentTrigger) graphql.Marshaler {
+			return ec.marshalNAgentTrigger2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTrigger(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_updateAgentTrigger(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AgentTrigger(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_updateAgentTrigger_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_setAgentTriggerEnabled(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_setAgentTriggerEnabled(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().SetAgentTriggerEnabled(ctx, fc.Args["trigger"].(platform.AgentTriggerID), fc.Args["enabled"].(bool))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal *model.AgentTrigger
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.AgentTrigger
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentTrigger) graphql.Marshaler {
+			return ec.marshalNAgentTrigger2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTrigger(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_setAgentTriggerEnabled(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AgentTrigger(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_setAgentTriggerEnabled_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_replaceAgentTriggerToken(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_replaceAgentTriggerToken(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().ReplaceAgentTriggerToken(ctx, fc.Args["trigger"].(platform.AgentTriggerID))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal *model.AgentTriggerWithToken
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.AgentTriggerWithToken
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.AgentTriggerWithToken) graphql.Marshaler {
+			return ec.marshalNAgentTriggerWithToken2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerWithToken(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_replaceAgentTriggerToken(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_AgentTriggerWithToken(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_replaceAgentTriggerToken_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Mutation_deleteAgentTrigger(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_deleteAgentTrigger(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DeleteAgentTrigger(ctx, fc.Args["trigger"].(platform.AgentTriggerID))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal *model.Agent
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.Agent
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Agent) graphql.Marshaler {
+			return ec.marshalNAgent2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgent(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_deleteAgentTrigger(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Agent(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_deleteAgentTrigger_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
 		ec.Error(ctx, err)
 		return fc, err
 	}
@@ -25125,6 +27544,68 @@ func (ec *executionContext) fieldContext_Mutation_cancelBuild(ctx context.Contex
 	return fc, nil
 }
 
+func (ec *executionContext) _Mutation_detectServices(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Mutation_detectServices(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Mutation().DetectServices(ctx, fc.Args["repositoryUrl"].(string), fc.Args["contextPath"].(*string))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal []model.DetectedService
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal []model.DetectedService
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v []model.DetectedService) graphql.Marshaler {
+			return ec.marshalNDetectedService2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDetectedServiceᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Mutation_detectServices(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Mutation",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_DetectedService(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Mutation_detectServices_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _Mutation_addService(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -27099,7 +29580,7 @@ func (ec *executionContext) _Mutation_deleteWorkspace(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_Mutation_deleteWorkspace(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Mutation", field, true, true, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Mutation", field, true, true, "Boolean")
 }
 
 func (ec *executionContext) _Mutation_inviteMember(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -27308,7 +29789,7 @@ func (ec *executionContext) _PlanLimits_cpu(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_cpu(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "String")
 }
 
 func (ec *executionContext) _PlanLimits_memory(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27331,7 +29812,7 @@ func (ec *executionContext) _PlanLimits_memory(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_memory(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "String")
 }
 
 func (ec *executionContext) _PlanLimits_replicas(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27354,7 +29835,7 @@ func (ec *executionContext) _PlanLimits_replicas(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_replicas(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "Int")
 }
 
 func (ec *executionContext) _PlanLimits_volumes(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27377,7 +29858,7 @@ func (ec *executionContext) _PlanLimits_volumes(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_volumes(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _PlanLimits_volumeSize(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27400,7 +29881,7 @@ func (ec *executionContext) _PlanLimits_volumeSize(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_volumeSize(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "String")
 }
 
 func (ec *executionContext) _PlanLimits_databaseStorage(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27423,7 +29904,7 @@ func (ec *executionContext) _PlanLimits_databaseStorage(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_databaseStorage(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "String")
 }
 
 func (ec *executionContext) _PlanLimits_keyValueStoreSize(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27446,7 +29927,7 @@ func (ec *executionContext) _PlanLimits_keyValueStoreSize(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_keyValueStoreSize(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "String")
 }
 
 func (ec *executionContext) _PlanLimits_members(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27469,7 +29950,7 @@ func (ec *executionContext) _PlanLimits_members(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_members(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "Int")
 }
 
 func (ec *executionContext) _PlanLimits_customDomains(ctx context.Context, field graphql.CollectedField, obj *model.PlanLimits) (ret graphql.Marshaler) {
@@ -27492,7 +29973,7 @@ func (ec *executionContext) _PlanLimits_customDomains(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_PlanLimits_customDomains(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanLimits", field, false, false, "Int")
 }
 
 func (ec *executionContext) _PlanOffer_plan(ctx context.Context, field graphql.CollectedField, obj *model.PlanOffer) (ret graphql.Marshaler) {
@@ -27515,7 +29996,7 @@ func (ec *executionContext) _PlanOffer_plan(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_PlanOffer_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanOffer", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanOffer", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _PlanOffer_priceCents(ctx context.Context, field graphql.CollectedField, obj *model.PlanOffer) (ret graphql.Marshaler) {
@@ -27538,7 +30019,7 @@ func (ec *executionContext) _PlanOffer_priceCents(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_PlanOffer_priceCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanOffer", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanOffer", field, false, false, "Int")
 }
 
 func (ec *executionContext) _PlanOffer_currency(ctx context.Context, field graphql.CollectedField, obj *model.PlanOffer) (ret graphql.Marshaler) {
@@ -27561,7 +30042,7 @@ func (ec *executionContext) _PlanOffer_currency(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_PlanOffer_currency(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanOffer", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanOffer", field, false, false, "String")
 }
 
 func (ec *executionContext) _PlanOffer_limits(ctx context.Context, field graphql.CollectedField, obj *model.PlanOffer) (ret graphql.Marshaler) {
@@ -27648,7 +30129,7 @@ func (ec *executionContext) _PlanSelection_checkoutUrl(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_PlanSelection_checkoutUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("PlanSelection", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("PlanSelection", field, false, false, "String")
 }
 
 func (ec *executionContext) _Project_id(ctx context.Context, field graphql.CollectedField, obj *model.Project) (ret graphql.Marshaler) {
@@ -27671,7 +30152,7 @@ func (ec *executionContext) _Project_id(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Project_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Project", field, false, false, errors.New("field of type ProjectID does not have child fields"))
+	return graphql.NewScalarFieldContext("Project", field, false, false, "ProjectID")
 }
 
 func (ec *executionContext) _Project_name(ctx context.Context, field graphql.CollectedField, obj *model.Project) (ret graphql.Marshaler) {
@@ -27694,7 +30175,7 @@ func (ec *executionContext) _Project_name(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Project_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Project", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Project", field, false, false, "String")
 }
 
 func (ec *executionContext) _Project_environments(ctx context.Context, field graphql.CollectedField, obj *model.Project) (ret graphql.Marshaler) {
@@ -27729,6 +30210,153 @@ func (ec *executionContext) fieldContext_Project_environments(_ context.Context,
 	return fc, nil
 }
 
+func (ec *executionContext) _ProjectUsage_projectId(ctx context.Context, field graphql.CollectedField, obj *model.ProjectUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ProjectUsage_projectId(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ProjectID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v platform.ProjectID) graphql.Marshaler {
+			return ec.marshalNProjectID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐProjectID(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ProjectUsage_projectId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ProjectUsage", field, false, false, "ProjectID")
+}
+
+func (ec *executionContext) _ProjectUsage_name(ctx context.Context, field graphql.CollectedField, obj *model.ProjectUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ProjectUsage_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ProjectUsage_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ProjectUsage", field, false, false, "String")
+}
+
+func (ec *executionContext) _ProjectUsage_deletedAt(ctx context.Context, field graphql.CollectedField, obj *model.ProjectUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ProjectUsage_deletedAt(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.DeletedAt, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *time.Time) graphql.Marshaler {
+			return ec.marshalOTime2ᚖtimeᚐTime(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_ProjectUsage_deletedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ProjectUsage", field, false, false, "Time")
+}
+
+func (ec *executionContext) _ProjectUsage_amountCents(ctx context.Context, field graphql.CollectedField, obj *model.ProjectUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ProjectUsage_amountCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AmountCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ProjectUsage_amountCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ProjectUsage", field, false, false, "Float")
+}
+
+func (ec *executionContext) _ProjectUsage_daily(ctx context.Context, field graphql.CollectedField, obj *model.ProjectUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ProjectUsage_daily(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Daily, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []float64) graphql.Marshaler {
+			return ec.marshalNFloat2ᚕfloat64ᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ProjectUsage_daily(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ProjectUsage", field, false, false, "Float")
+}
+
+func (ec *executionContext) _ProjectUsage_environments(ctx context.Context, field graphql.CollectedField, obj *model.ProjectUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ProjectUsage_environments(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Environments, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.EnvironmentUsage) graphql.Marshaler {
+			return ec.marshalNEnvironmentUsage2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐEnvironmentUsageᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ProjectUsage_environments(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "ProjectUsage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_EnvironmentUsage(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _QuantityLimit_min(ctx context.Context, field graphql.CollectedField, obj *model.QuantityLimit) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -27749,7 +30377,7 @@ func (ec *executionContext) _QuantityLimit_min(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_QuantityLimit_min(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("QuantityLimit", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("QuantityLimit", field, false, false, "String")
 }
 
 func (ec *executionContext) _QuantityLimit_max(ctx context.Context, field graphql.CollectedField, obj *model.QuantityLimit) (ret graphql.Marshaler) {
@@ -27772,7 +30400,7 @@ func (ec *executionContext) _QuantityLimit_max(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_QuantityLimit_max(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("QuantityLimit", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("QuantityLimit", field, false, false, "String")
 }
 
 func (ec *executionContext) _QuantityLimit_upgrades(ctx context.Context, field graphql.CollectedField, obj *model.QuantityLimit) (ret graphql.Marshaler) {
@@ -27827,7 +30455,7 @@ func (ec *executionContext) _QuantityUpgrade_plan(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_QuantityUpgrade_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("QuantityUpgrade", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("QuantityUpgrade", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _QuantityUpgrade_max(ctx context.Context, field graphql.CollectedField, obj *model.QuantityUpgrade) (ret graphql.Marshaler) {
@@ -27850,7 +30478,7 @@ func (ec *executionContext) _QuantityUpgrade_max(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_QuantityUpgrade_max(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("QuantityUpgrade", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("QuantityUpgrade", field, false, false, "String")
 }
 
 func (ec *executionContext) _Query_agent(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -28347,6 +30975,118 @@ func (ec *executionContext) fieldContext_Query_plans(_ context.Context, field gr
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields_PlanOffer(ctx, field)
 		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_billingPeriods(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_billingPeriods(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return ec.Resolvers.Query().BillingPeriods(ctx)
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal []model.BillingPeriod
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal []model.BillingPeriod
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v []model.BillingPeriod) graphql.Marshaler {
+			return ec.marshalNBillingPeriod2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingPeriodᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Query_billingPeriods(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BillingPeriod(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Query_usage(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Query_usage(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			fc := graphql.GetFieldContext(ctx)
+			return ec.Resolvers.Query().Usage(ctx, fc.Args["periodStart"].(time.Time))
+		},
+		func(ctx context.Context, next graphql.Resolver) graphql.Resolver {
+			directive0 := next
+
+			directive1 := func(ctx context.Context) (any, error) {
+				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
+				if err != nil {
+					var zeroVal *model.Usage
+					return zeroVal, err
+				}
+				if ec.Directives.HasRole == nil {
+					var zeroVal *model.Usage
+					return zeroVal, errors.New("directive hasRole is not implemented")
+				}
+				return ec.Directives.HasRole(ctx, nil, directive0, role)
+			}
+
+			next = directive1
+			return next
+		},
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Usage) graphql.Marshaler {
+			return ec.marshalOUsage2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐUsage(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Query_usage(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Query",
+		Field:      field,
+		IsMethod:   true,
+		IsResolver: true,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Usage(ctx, field)
+		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field_Query_usage_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -28923,7 +31663,7 @@ func (ec *executionContext) _Query_clientAddress(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_Query_clientAddress(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Query", field, true, true, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Query", field, true, true, "String")
 }
 
 func (ec *executionContext) _Query_ejectProject(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -29262,7 +32002,7 @@ func (ec *executionContext) _Query_githubConnected(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_Query_githubConnected(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Query", field, true, true, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Query", field, true, true, "Boolean")
 }
 
 func (ec *executionContext) _Query_keyValueStore(ctx context.Context, field graphql.CollectedField) (ret graphql.Marshaler) {
@@ -30824,10 +33564,10 @@ func (ec *executionContext) _Query___schema(ctx context.Context, field graphql.C
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v *introspection.Schema) graphql.Marshaler {
-			return ec.marshalO__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema(ctx, selections, v)
+			return ec.marshalN__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema(ctx, selections, v)
 		},
 		true,
-		false,
+		true,
 	)
 }
 func (ec *executionContext) fieldContext_Query___schema(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
@@ -30863,7 +33603,7 @@ func (ec *executionContext) _QueryResult_columns(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_QueryResult_columns(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("QueryResult", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("QueryResult", field, false, false, "String")
 }
 
 func (ec *executionContext) _QueryResult_rows(ctx context.Context, field graphql.CollectedField, obj *model.QueryResult) (ret graphql.Marshaler) {
@@ -30886,7 +33626,7 @@ func (ec *executionContext) _QueryResult_rows(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_QueryResult_rows(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("QueryResult", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("QueryResult", field, false, false, "String")
 }
 
 func (ec *executionContext) _QueryResult_affectedRows(ctx context.Context, field graphql.CollectedField, obj *model.QueryResult) (ret graphql.Marshaler) {
@@ -30909,7 +33649,7 @@ func (ec *executionContext) _QueryResult_affectedRows(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_QueryResult_affectedRows(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("QueryResult", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("QueryResult", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Release_id(ctx context.Context, field graphql.CollectedField, obj *model.Release) (ret graphql.Marshaler) {
@@ -30932,7 +33672,7 @@ func (ec *executionContext) _Release_id(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Release_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Release", field, false, false, errors.New("field of type ReleaseID does not have child fields"))
+	return graphql.NewScalarFieldContext("Release", field, false, false, "ReleaseID")
 }
 
 func (ec *executionContext) _Release_status(ctx context.Context, field graphql.CollectedField, obj *model.Release) (ret graphql.Marshaler) {
@@ -30955,7 +33695,7 @@ func (ec *executionContext) _Release_status(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Release_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Release", field, false, false, errors.New("field of type ReleaseStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Release", field, false, false, "ReleaseStatus")
 }
 
 func (ec *executionContext) _Release_source(ctx context.Context, field graphql.CollectedField, obj *model.Release) (ret graphql.Marshaler) {
@@ -31170,7 +33910,7 @@ func (ec *executionContext) _Release_createdAt(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Release_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Release", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Release", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ReleaseTrigger_kind(ctx context.Context, field graphql.CollectedField, obj *model.ReleaseTrigger) (ret graphql.Marshaler) {
@@ -31193,7 +33933,7 @@ func (ec *executionContext) _ReleaseTrigger_kind(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_ReleaseTrigger_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReleaseTrigger", field, false, false, errors.New("field of type ReleaseTriggerKind does not have child fields"))
+	return graphql.NewScalarFieldContext("ReleaseTrigger", field, false, false, "ReleaseTriggerKind")
 }
 
 func (ec *executionContext) _ReleaseTrigger_actor(ctx context.Context, field graphql.CollectedField, obj *model.ReleaseTrigger) (ret graphql.Marshaler) {
@@ -31216,7 +33956,7 @@ func (ec *executionContext) _ReleaseTrigger_actor(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_ReleaseTrigger_actor(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReleaseTrigger", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ReleaseTrigger", field, false, false, "String")
 }
 
 func (ec *executionContext) _ReplicaCount_desired(ctx context.Context, field graphql.CollectedField, obj *model.ReplicaCount) (ret graphql.Marshaler) {
@@ -31239,7 +33979,7 @@ func (ec *executionContext) _ReplicaCount_desired(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_ReplicaCount_desired(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReplicaCount", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("ReplicaCount", field, false, false, "Int")
 }
 
 func (ec *executionContext) _ReplicaCount_ready(ctx context.Context, field graphql.CollectedField, obj *model.ReplicaCount) (ret graphql.Marshaler) {
@@ -31262,7 +34002,122 @@ func (ec *executionContext) _ReplicaCount_ready(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_ReplicaCount_ready(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ReplicaCount", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("ReplicaCount", field, false, false, "Int")
+}
+
+func (ec *executionContext) _ResourceUsage_resourceId(ctx context.Context, field graphql.CollectedField, obj *model.ResourceUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ResourceUsage_resourceId(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.ResourceID, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ResourceUsage_resourceId(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ResourceUsage", field, false, false, "String")
+}
+
+func (ec *executionContext) _ResourceUsage_name(ctx context.Context, field graphql.CollectedField, obj *model.ResourceUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ResourceUsage_name(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Name, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v string) graphql.Marshaler {
+			return ec.marshalNString2string(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ResourceUsage_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ResourceUsage", field, false, false, "String")
+}
+
+func (ec *executionContext) _ResourceUsage_kind(ctx context.Context, field graphql.CollectedField, obj *model.ResourceUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ResourceUsage_kind(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Kind, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v model.UsageResourceKind) graphql.Marshaler {
+			return ec.marshalNUsageResourceKind2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐUsageResourceKind(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ResourceUsage_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ResourceUsage", field, false, false, "UsageResourceKind")
+}
+
+func (ec *executionContext) _ResourceUsage_amountCents(ctx context.Context, field graphql.CollectedField, obj *model.ResourceUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ResourceUsage_amountCents(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.AmountCents, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v float64) graphql.Marshaler {
+			return ec.marshalNFloat2float64(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ResourceUsage_amountCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ResourceUsage", field, false, false, "Float")
+}
+
+func (ec *executionContext) _ResourceUsage_daily(ctx context.Context, field graphql.CollectedField, obj *model.ResourceUsage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_ResourceUsage_daily(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Daily, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []float64) graphql.Marshaler {
+			return ec.marshalNFloat2ᚕfloat64ᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_ResourceUsage_daily(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("ResourceUsage", field, false, false, "Float")
 }
 
 func (ec *executionContext) _Resources_cpu(ctx context.Context, field graphql.CollectedField, obj *model.Resources) (ret graphql.Marshaler) {
@@ -31285,7 +34140,7 @@ func (ec *executionContext) _Resources_cpu(ctx context.Context, field graphql.Co
 	)
 }
 func (ec *executionContext) fieldContext_Resources_cpu(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Resources", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Resources", field, false, false, "String")
 }
 
 func (ec *executionContext) _Resources_memory(ctx context.Context, field graphql.CollectedField, obj *model.Resources) (ret graphql.Marshaler) {
@@ -31308,7 +34163,7 @@ func (ec *executionContext) _Resources_memory(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Resources_memory(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Resources", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Resources", field, false, false, "String")
 }
 
 func (ec *executionContext) _RestoreDatabaseResult_database(ctx context.Context, field graphql.CollectedField, obj *model.RestoreDatabaseResult) (ret graphql.Marshaler) {
@@ -31363,7 +34218,7 @@ func (ec *executionContext) _RestoreDatabaseResult_clampedToLatest(ctx context.C
 	)
 }
 func (ec *executionContext) fieldContext_RestoreDatabaseResult_clampedToLatest(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("RestoreDatabaseResult", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("RestoreDatabaseResult", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Rollout_status(ctx context.Context, field graphql.CollectedField, obj *model.Rollout) (ret graphql.Marshaler) {
@@ -31386,7 +34241,7 @@ func (ec *executionContext) _Rollout_status(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Rollout_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Rollout", field, false, false, errors.New("field of type RolloutStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Rollout", field, false, false, "RolloutStatus")
 }
 
 func (ec *executionContext) _Rollout_reason(ctx context.Context, field graphql.CollectedField, obj *model.Rollout) (ret graphql.Marshaler) {
@@ -31409,7 +34264,7 @@ func (ec *executionContext) _Rollout_reason(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Rollout_reason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Rollout", field, false, false, errors.New("field of type RolloutReason does not have child fields"))
+	return graphql.NewScalarFieldContext("Rollout", field, false, false, "RolloutReason")
 }
 
 func (ec *executionContext) _Rollout_message(ctx context.Context, field graphql.CollectedField, obj *model.Rollout) (ret graphql.Marshaler) {
@@ -31432,7 +34287,7 @@ func (ec *executionContext) _Rollout_message(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Rollout_message(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Rollout", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Rollout", field, false, false, "String")
 }
 
 func (ec *executionContext) _Rollout_restarts(ctx context.Context, field graphql.CollectedField, obj *model.Rollout) (ret graphql.Marshaler) {
@@ -31455,7 +34310,7 @@ func (ec *executionContext) _Rollout_restarts(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Rollout_restarts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Rollout", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Rollout", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Rollout_startedAt(ctx context.Context, field graphql.CollectedField, obj *model.Rollout) (ret graphql.Marshaler) {
@@ -31478,7 +34333,7 @@ func (ec *executionContext) _Rollout_startedAt(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Rollout_startedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Rollout", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Rollout", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Scan_id(ctx context.Context, field graphql.CollectedField, obj *model.Scan) (ret graphql.Marshaler) {
@@ -31501,7 +34356,7 @@ func (ec *executionContext) _Scan_id(ctx context.Context, field graphql.Collecte
 	)
 }
 func (ec *executionContext) fieldContext_Scan_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Scan", field, false, false, errors.New("field of type ScanID does not have child fields"))
+	return graphql.NewScalarFieldContext("Scan", field, false, false, "ScanID")
 }
 
 func (ec *executionContext) _Scan_status(ctx context.Context, field graphql.CollectedField, obj *model.Scan) (ret graphql.Marshaler) {
@@ -31524,7 +34379,7 @@ func (ec *executionContext) _Scan_status(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_Scan_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Scan", field, false, false, errors.New("field of type ScanStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Scan", field, false, false, "ScanStatus")
 }
 
 func (ec *executionContext) _Scan_findingsCount(ctx context.Context, field graphql.CollectedField, obj *model.Scan) (ret graphql.Marshaler) {
@@ -31547,7 +34402,7 @@ func (ec *executionContext) _Scan_findingsCount(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Scan_findingsCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Scan", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Scan", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Scan_verifiedCount(ctx context.Context, field graphql.CollectedField, obj *model.Scan) (ret graphql.Marshaler) {
@@ -31570,7 +34425,7 @@ func (ec *executionContext) _Scan_verifiedCount(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Scan_verifiedCount(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Scan", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Scan", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Scan_startedAt(ctx context.Context, field graphql.CollectedField, obj *model.Scan) (ret graphql.Marshaler) {
@@ -31593,7 +34448,7 @@ func (ec *executionContext) _Scan_startedAt(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Scan_startedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Scan", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Scan", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Scan_finishedAt(ctx context.Context, field graphql.CollectedField, obj *model.Scan) (ret graphql.Marshaler) {
@@ -31616,7 +34471,7 @@ func (ec *executionContext) _Scan_finishedAt(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Scan_finishedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Scan", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Scan", field, false, false, "Time")
 }
 
 func (ec *executionContext) _SecretFinding_rule(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31639,7 +34494,7 @@ func (ec *executionContext) _SecretFinding_rule(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_rule(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "String")
 }
 
 func (ec *executionContext) _SecretFinding_file(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31662,7 +34517,7 @@ func (ec *executionContext) _SecretFinding_file(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_file(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "String")
 }
 
 func (ec *executionContext) _SecretFinding_line(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31685,7 +34540,7 @@ func (ec *executionContext) _SecretFinding_line(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_line(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "Int")
 }
 
 func (ec *executionContext) _SecretFinding_commit(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31708,7 +34563,7 @@ func (ec *executionContext) _SecretFinding_commit(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_commit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "String")
 }
 
 func (ec *executionContext) _SecretFinding_secret(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31731,7 +34586,7 @@ func (ec *executionContext) _SecretFinding_secret(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_secret(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "String")
 }
 
 func (ec *executionContext) _SecretFinding_author(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31754,7 +34609,7 @@ func (ec *executionContext) _SecretFinding_author(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_author(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "String")
 }
 
 func (ec *executionContext) _SecretFinding_url(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31777,7 +34632,7 @@ func (ec *executionContext) _SecretFinding_url(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_url(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "String")
 }
 
 func (ec *executionContext) _SecretFinding_verified(ctx context.Context, field graphql.CollectedField, obj *model.SecretFinding) (ret graphql.Marshaler) {
@@ -31800,7 +34655,7 @@ func (ec *executionContext) _SecretFinding_verified(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_SecretFinding_verified(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretFinding", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _SecretScanReport_commit(ctx context.Context, field graphql.CollectedField, obj *model.SecretScanReport) (ret graphql.Marshaler) {
@@ -31823,7 +34678,7 @@ func (ec *executionContext) _SecretScanReport_commit(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_SecretScanReport_commit(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretScanReport", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretScanReport", field, false, false, "String")
 }
 
 func (ec *executionContext) _SecretScanReport_scannedAt(ctx context.Context, field graphql.CollectedField, obj *model.SecretScanReport) (ret graphql.Marshaler) {
@@ -31846,7 +34701,7 @@ func (ec *executionContext) _SecretScanReport_scannedAt(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_SecretScanReport_scannedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SecretScanReport", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("SecretScanReport", field, false, false, "Time")
 }
 
 func (ec *executionContext) _SecretScanReport_findings(ctx context.Context, field graphql.CollectedField, obj *model.SecretScanReport) (ret graphql.Marshaler) {
@@ -31901,7 +34756,7 @@ func (ec *executionContext) _Service_id(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_Service_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type ServiceID does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "ServiceID")
 }
 
 func (ec *executionContext) _Service_name(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -31924,7 +34779,7 @@ func (ec *executionContext) _Service_name(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Service_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "String")
 }
 
 func (ec *executionContext) _Service_status(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -31947,7 +34802,7 @@ func (ec *executionContext) _Service_status(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Service_status(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type ServiceStatus does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "ServiceStatus")
 }
 
 func (ec *executionContext) _Service_replicas(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32034,7 +34889,7 @@ func (ec *executionContext) _Service_port(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Service_port(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Service_endpoints(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32089,7 +34944,7 @@ func (ec *executionContext) _Service_sourceUrl(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Service_sourceUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "String")
 }
 
 func (ec *executionContext) _Service_branch(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32112,7 +34967,7 @@ func (ec *executionContext) _Service_branch(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Service_branch(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "String")
 }
 
 func (ec *executionContext) _Service_autoDeploy(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32135,7 +34990,7 @@ func (ec *executionContext) _Service_autoDeploy(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Service_autoDeploy(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Service_ciDeploy(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32158,7 +35013,7 @@ func (ec *executionContext) _Service_ciDeploy(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Service_ciDeploy(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Service_contextPath(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32181,7 +35036,7 @@ func (ec *executionContext) _Service_contextPath(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_Service_contextPath(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "String")
 }
 
 func (ec *executionContext) _Service_resources(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32236,7 +35091,7 @@ func (ec *executionContext) _Service_command(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Service_command(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "String")
 }
 
 func (ec *executionContext) _Service_defaultCommand(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32259,7 +35114,7 @@ func (ec *executionContext) _Service_defaultCommand(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_Service_defaultCommand(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, true, true, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, true, true, "String")
 }
 
 func (ec *executionContext) _Service_healthCheck(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32314,7 +35169,7 @@ func (ec *executionContext) _Service_user(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Service_user(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "Int")
 }
 
 func (ec *executionContext) _Service_activeDeployment(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32541,7 +35396,7 @@ func (ec *executionContext) _Service_lastDeployedAt(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_Service_lastDeployedAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Service_createdAt(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32564,7 +35419,7 @@ func (ec *executionContext) _Service_createdAt(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_Service_createdAt(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Service", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("Service", field, false, false, "Time")
 }
 
 func (ec *executionContext) _Service_secretScanReport(ctx context.Context, field graphql.CollectedField, obj *model.Service) (ret graphql.Marshaler) {
@@ -32651,7 +35506,7 @@ func (ec *executionContext) _ServiceLogEntry_time(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogEntry_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ServiceLogEntry_line(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogEntry) (ret graphql.Marshaler) {
@@ -32674,7 +35529,7 @@ func (ec *executionContext) _ServiceLogEntry_line(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogEntry_line(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, "String")
 }
 
 func (ec *executionContext) _ServiceLogEntry_pod(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogEntry) (ret graphql.Marshaler) {
@@ -32697,7 +35552,7 @@ func (ec *executionContext) _ServiceLogEntry_pod(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogEntry_pod(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, "String")
 }
 
 func (ec *executionContext) _ServiceLogEntry_stream(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogEntry) (ret graphql.Marshaler) {
@@ -32720,7 +35575,7 @@ func (ec *executionContext) _ServiceLogEntry_stream(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogEntry_stream(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, errors.New("field of type LogStream does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, "LogStream")
 }
 
 func (ec *executionContext) _ServiceLogEntry_event(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogEntry) (ret graphql.Marshaler) {
@@ -32743,7 +35598,7 @@ func (ec *executionContext) _ServiceLogEntry_event(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogEntry_event(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, errors.New("field of type ServiceLogEvent does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogEntry", field, false, false, "ServiceLogEvent")
 }
 
 func (ec *executionContext) _ServiceLogInstance_pod(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogInstance) (ret graphql.Marshaler) {
@@ -32766,7 +35621,7 @@ func (ec *executionContext) _ServiceLogInstance_pod(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogInstance_pod(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, "String")
 }
 
 func (ec *executionContext) _ServiceLogInstance_firstSeen(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogInstance) (ret graphql.Marshaler) {
@@ -32789,7 +35644,7 @@ func (ec *executionContext) _ServiceLogInstance_firstSeen(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogInstance_firstSeen(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ServiceLogInstance_lastSeen(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogInstance) (ret graphql.Marshaler) {
@@ -32812,7 +35667,7 @@ func (ec *executionContext) _ServiceLogInstance_lastSeen(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogInstance_lastSeen(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ServiceLogInstance_restarts(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogInstance) (ret graphql.Marshaler) {
@@ -32835,7 +35690,7 @@ func (ec *executionContext) _ServiceLogInstance_restarts(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogInstance_restarts(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ServiceLogInstance_state(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogInstance) (ret graphql.Marshaler) {
@@ -32858,7 +35713,7 @@ func (ec *executionContext) _ServiceLogInstance_state(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogInstance_state(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, errors.New("field of type ServiceInstanceState does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogInstance", field, false, false, "ServiceInstanceState")
 }
 
 func (ec *executionContext) _ServiceLogVolume_time(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogVolume) (ret graphql.Marshaler) {
@@ -32881,7 +35736,7 @@ func (ec *executionContext) _ServiceLogVolume_time(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogVolume_time(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogVolume", field, false, false, errors.New("field of type Time does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogVolume", field, false, false, "Time")
 }
 
 func (ec *executionContext) _ServiceLogVolume_stdout(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogVolume) (ret graphql.Marshaler) {
@@ -32904,7 +35759,7 @@ func (ec *executionContext) _ServiceLogVolume_stdout(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogVolume_stdout(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogVolume", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogVolume", field, false, false, "Int")
 }
 
 func (ec *executionContext) _ServiceLogVolume_stderr(ctx context.Context, field graphql.CollectedField, obj *model.ServiceLogVolume) (ret graphql.Marshaler) {
@@ -32927,7 +35782,7 @@ func (ec *executionContext) _ServiceLogVolume_stderr(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_ServiceLogVolume_stderr(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceLogVolume", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceLogVolume", field, false, false, "Int")
 }
 
 func (ec *executionContext) _ServiceVariable_key(ctx context.Context, field graphql.CollectedField, obj *model.ServiceVariable) (ret graphql.Marshaler) {
@@ -32950,7 +35805,7 @@ func (ec *executionContext) _ServiceVariable_key(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_ServiceVariable_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceVariable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceVariable", field, false, false, "String")
 }
 
 func (ec *executionContext) _ServiceVariable_value(ctx context.Context, field graphql.CollectedField, obj *model.ServiceVariable) (ret graphql.Marshaler) {
@@ -32973,7 +35828,7 @@ func (ec *executionContext) _ServiceVariable_value(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_ServiceVariable_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceVariable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceVariable", field, false, false, "String")
 }
 
 func (ec *executionContext) _ServiceVariable_ref(ctx context.Context, field graphql.CollectedField, obj *model.ServiceVariable) (ret graphql.Marshaler) {
@@ -32996,7 +35851,7 @@ func (ec *executionContext) _ServiceVariable_ref(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_ServiceVariable_ref(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("ServiceVariable", field, false, false, errors.New("field of type VariableID does not have child fields"))
+	return graphql.NewScalarFieldContext("ServiceVariable", field, false, false, "VariableID")
 }
 
 func (ec *executionContext) _SharedSource_name(ctx context.Context, field graphql.CollectedField, obj *model.SharedSource) (ret graphql.Marshaler) {
@@ -33019,7 +35874,7 @@ func (ec *executionContext) _SharedSource_name(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext_SharedSource_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SharedSource", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SharedSource", field, false, false, "String")
 }
 
 func (ec *executionContext) _SharedVariable_key(ctx context.Context, field graphql.CollectedField, obj *model.SharedVariable) (ret graphql.Marshaler) {
@@ -33042,7 +35897,7 @@ func (ec *executionContext) _SharedVariable_key(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_SharedVariable_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SharedVariable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SharedVariable", field, false, false, "String")
 }
 
 func (ec *executionContext) _SharedVariable_value(ctx context.Context, field graphql.CollectedField, obj *model.SharedVariable) (ret graphql.Marshaler) {
@@ -33065,7 +35920,7 @@ func (ec *executionContext) _SharedVariable_value(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_SharedVariable_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("SharedVariable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("SharedVariable", field, false, false, "String")
 }
 
 func (ec *executionContext) _StorageCapability_availability(ctx context.Context, field graphql.CollectedField, obj *model.StorageCapability) (ret graphql.Marshaler) {
@@ -33088,7 +35943,7 @@ func (ec *executionContext) _StorageCapability_availability(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext_StorageCapability_availability(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("StorageCapability", field, false, false, errors.New("field of type Availability does not have child fields"))
+	return graphql.NewScalarFieldContext("StorageCapability", field, false, false, "Availability")
 }
 
 func (ec *executionContext) _StorageCapability_plan(ctx context.Context, field graphql.CollectedField, obj *model.StorageCapability) (ret graphql.Marshaler) {
@@ -33111,7 +35966,7 @@ func (ec *executionContext) _StorageCapability_plan(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_StorageCapability_plan(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("StorageCapability", field, false, false, errors.New("field of type Plan does not have child fields"))
+	return graphql.NewScalarFieldContext("StorageCapability", field, false, false, "Plan")
 }
 
 func (ec *executionContext) _StorageCapability_size(ctx context.Context, field graphql.CollectedField, obj *model.StorageCapability) (ret graphql.Marshaler) {
@@ -33164,11 +36019,11 @@ func (ec *executionContext) _Subscription_agentSessionEvents(ctx context.Context
 			directive1 := func(ctx context.Context) (any, error) {
 				role, err := ec.unmarshalNRole2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRole(ctx, "WORKSPACE_MEMBER")
 				if err != nil {
-					var zeroVal model.AgentSessionEvent
+					var zeroVal model.AgentSessionUpdate
 					return zeroVal, err
 				}
 				if ec.Directives.HasRole == nil {
-					var zeroVal model.AgentSessionEvent
+					var zeroVal model.AgentSessionUpdate
 					return zeroVal, errors.New("directive hasRole is not implemented")
 				}
 				return ec.Directives.HasRole(ctx, nil, directive0, role)
@@ -33177,8 +36032,8 @@ func (ec *executionContext) _Subscription_agentSessionEvents(ctx context.Context
 			next = directive1
 			return next
 		},
-		func(ctx context.Context, selections ast.SelectionSet, v model.AgentSessionEvent) graphql.Marshaler {
-			return ec.marshalNAgentSessionEvent2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentSessionEvent(ctx, selections, v)
+		func(ctx context.Context, selections ast.SelectionSet, v model.AgentSessionUpdate) graphql.Marshaler {
+			return ec.marshalNAgentSessionUpdate2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentSessionUpdate(ctx, selections, v)
 		},
 		true,
 		true,
@@ -33191,7 +36046,7 @@ func (ec *executionContext) fieldContext_Subscription_agentSessionEvents(ctx con
 		IsMethod:   true,
 		IsResolver: true,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
-			return nil, errors.New("field of type AgentSessionEvent does not have child fields")
+			return nil, errors.New("field of type AgentSessionUpdate does not have child fields")
 		},
 	}
 	defer func() {
@@ -33518,6 +36373,125 @@ func (ec *executionContext) fieldContext_Subscription_scanLogs(ctx context.Conte
 	return fc, nil
 }
 
+func (ec *executionContext) _Usage_period(ctx context.Context, field graphql.CollectedField, obj *model.Usage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Usage_period(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Period, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.BillingPeriod) graphql.Marshaler {
+			return ec.marshalNBillingPeriod2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingPeriod(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Usage_period(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Usage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_BillingPeriod(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Usage_measuredUntil(ctx context.Context, field graphql.CollectedField, obj *model.Usage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Usage_measuredUntil(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.MeasuredUntil, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v time.Time) graphql.Marshaler {
+			return ec.marshalNTime2timeᚐTime(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Usage_measuredUntil(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	return graphql.NewScalarFieldContext("Usage", field, false, false, "Time")
+}
+
+func (ec *executionContext) _Usage_projects(ctx context.Context, field graphql.CollectedField, obj *model.Usage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Usage_projects(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Projects, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v []model.ProjectUsage) graphql.Marshaler {
+			return ec.marshalNProjectUsage2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐProjectUsageᚄ(ctx, selections, v)
+		},
+		true,
+		true,
+	)
+}
+func (ec *executionContext) fieldContext_Usage_projects(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Usage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_ProjectUsage(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
+func (ec *executionContext) _Usage_invoice(ctx context.Context, field graphql.CollectedField, obj *model.Usage) (ret graphql.Marshaler) {
+	return graphql.ResolveField(
+		ctx,
+		ec.OperationContext,
+		field,
+		func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.fieldContext_Usage_invoice(ctx, field)
+		},
+		func(ctx context.Context) (any, error) {
+			return obj.Invoice, nil
+		},
+		nil,
+		func(ctx context.Context, selections ast.SelectionSet, v *model.Invoice) graphql.Marshaler {
+			return ec.marshalOInvoice2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoice(ctx, selections, v)
+		},
+		true,
+		false,
+	)
+}
+func (ec *executionContext) fieldContext_Usage_invoice(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+	fc = &graphql.FieldContext{
+		Object:     "Usage",
+		Field:      field,
+		IsMethod:   false,
+		IsResolver: false,
+		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
+			return ec.childFields_Invoice(ctx, field)
+		},
+	}
+	return fc, nil
+}
+
 func (ec *executionContext) _UsageSummary_resourceCostCents(ctx context.Context, field graphql.CollectedField, obj *model.UsageSummary) (ret graphql.Marshaler) {
 	return graphql.ResolveField(
 		ctx,
@@ -33538,7 +36512,7 @@ func (ec *executionContext) _UsageSummary_resourceCostCents(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext_UsageSummary_resourceCostCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("UsageSummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("UsageSummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _UsageSummary_creditsCents(ctx context.Context, field graphql.CollectedField, obj *model.UsageSummary) (ret graphql.Marshaler) {
@@ -33561,7 +36535,7 @@ func (ec *executionContext) _UsageSummary_creditsCents(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_UsageSummary_creditsCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("UsageSummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("UsageSummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _UsageSummary_estimatedTotalCents(ctx context.Context, field graphql.CollectedField, obj *model.UsageSummary) (ret graphql.Marshaler) {
@@ -33584,7 +36558,7 @@ func (ec *executionContext) _UsageSummary_estimatedTotalCents(ctx context.Contex
 	)
 }
 func (ec *executionContext) fieldContext_UsageSummary_estimatedTotalCents(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("UsageSummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("UsageSummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _User_name(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -33607,7 +36581,7 @@ func (ec *executionContext) _User_name(ctx context.Context, field graphql.Collec
 	)
 }
 func (ec *executionContext) fieldContext_User_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_email(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -33630,7 +36604,7 @@ func (ec *executionContext) _User_email(ctx context.Context, field graphql.Colle
 	)
 }
 func (ec *executionContext) fieldContext_User_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_avatarUrl(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -33653,7 +36627,7 @@ func (ec *executionContext) _User_avatarUrl(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_User_avatarUrl(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("User", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("User", field, false, false, "String")
 }
 
 func (ec *executionContext) _User_workspaces(ctx context.Context, field graphql.CollectedField, obj *model.User) (ret graphql.Marshaler) {
@@ -33740,7 +36714,7 @@ func (ec *executionContext) _Variable_id(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_Variable_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Variable", field, false, false, errors.New("field of type VariableID does not have child fields"))
+	return graphql.NewScalarFieldContext("Variable", field, false, false, "VariableID")
 }
 
 func (ec *executionContext) _Variable_key(ctx context.Context, field graphql.CollectedField, obj *model.Variable) (ret graphql.Marshaler) {
@@ -33763,7 +36737,7 @@ func (ec *executionContext) _Variable_key(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Variable_key(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Variable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Variable", field, false, false, "String")
 }
 
 func (ec *executionContext) _Variable_value(ctx context.Context, field graphql.CollectedField, obj *model.Variable) (ret graphql.Marshaler) {
@@ -33786,7 +36760,7 @@ func (ec *executionContext) _Variable_value(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Variable_value(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Variable", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Variable", field, false, false, "String")
 }
 
 func (ec *executionContext) _Variable_source(ctx context.Context, field graphql.CollectedField, obj *model.Variable) (ret graphql.Marshaler) {
@@ -33809,7 +36783,7 @@ func (ec *executionContext) _Variable_source(ctx context.Context, field graphql.
 	)
 }
 func (ec *executionContext) fieldContext_Variable_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Variable", field, false, false, errors.New("field of type VariableSource does not have child fields"))
+	return graphql.NewScalarFieldContext("Variable", field, false, false, "VariableSource")
 }
 
 func (ec *executionContext) _Volume_id(ctx context.Context, field graphql.CollectedField, obj *model.Volume) (ret graphql.Marshaler) {
@@ -33832,7 +36806,7 @@ func (ec *executionContext) _Volume_id(ctx context.Context, field graphql.Collec
 	)
 }
 func (ec *executionContext) fieldContext_Volume_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Volume", field, false, false, errors.New("field of type VolumeID does not have child fields"))
+	return graphql.NewScalarFieldContext("Volume", field, false, false, "VolumeID")
 }
 
 func (ec *executionContext) _Volume_name(ctx context.Context, field graphql.CollectedField, obj *model.Volume) (ret graphql.Marshaler) {
@@ -33855,7 +36829,7 @@ func (ec *executionContext) _Volume_name(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_Volume_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Volume", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Volume", field, false, false, "String")
 }
 
 func (ec *executionContext) _Volume_size(ctx context.Context, field graphql.CollectedField, obj *model.Volume) (ret graphql.Marshaler) {
@@ -33878,7 +36852,7 @@ func (ec *executionContext) _Volume_size(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext_Volume_size(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Volume", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Volume", field, false, false, "String")
 }
 
 func (ec *executionContext) _Volume_mount(ctx context.Context, field graphql.CollectedField, obj *model.Volume) (ret graphql.Marshaler) {
@@ -33977,7 +36951,7 @@ func (ec *executionContext) _Vulnerability_id(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext_Vulnerability_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, "String")
 }
 
 func (ec *executionContext) _Vulnerability_severity(ctx context.Context, field graphql.CollectedField, obj *model.Vulnerability) (ret graphql.Marshaler) {
@@ -34000,7 +36974,7 @@ func (ec *executionContext) _Vulnerability_severity(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_Vulnerability_severity(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, errors.New("field of type VulnerabilitySeverity does not have child fields"))
+	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, "VulnerabilitySeverity")
 }
 
 func (ec *executionContext) _Vulnerability_source(ctx context.Context, field graphql.CollectedField, obj *model.Vulnerability) (ret graphql.Marshaler) {
@@ -34023,7 +36997,7 @@ func (ec *executionContext) _Vulnerability_source(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_Vulnerability_source(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, errors.New("field of type VulnerabilitySource does not have child fields"))
+	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, "VulnerabilitySource")
 }
 
 func (ec *executionContext) _Vulnerability_title(ctx context.Context, field graphql.CollectedField, obj *model.Vulnerability) (ret graphql.Marshaler) {
@@ -34046,7 +37020,7 @@ func (ec *executionContext) _Vulnerability_title(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_Vulnerability_title(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, "String")
 }
 
 func (ec *executionContext) _Vulnerability_description(ctx context.Context, field graphql.CollectedField, obj *model.Vulnerability) (ret graphql.Marshaler) {
@@ -34069,7 +37043,7 @@ func (ec *executionContext) _Vulnerability_description(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_Vulnerability_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, "String")
 }
 
 func (ec *executionContext) _Vulnerability_reference(ctx context.Context, field graphql.CollectedField, obj *model.Vulnerability) (ret graphql.Marshaler) {
@@ -34092,7 +37066,7 @@ func (ec *executionContext) _Vulnerability_reference(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext_Vulnerability_reference(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Vulnerability", field, false, false, "String")
 }
 
 func (ec *executionContext) _Vulnerability_packages(ctx context.Context, field graphql.CollectedField, obj *model.Vulnerability) (ret graphql.Marshaler) {
@@ -34147,7 +37121,7 @@ func (ec *executionContext) _VulnerabilityReport_image(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_VulnerabilityReport_image(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerabilityReport", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerabilityReport", field, false, false, "String")
 }
 
 func (ec *executionContext) _VulnerabilityReport_summary(ctx context.Context, field graphql.CollectedField, obj *model.VulnerabilityReport) (ret graphql.Marshaler) {
@@ -34234,7 +37208,7 @@ func (ec *executionContext) _VulnerabilitySummary_critical(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_VulnerabilitySummary_critical(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _VulnerabilitySummary_high(ctx context.Context, field graphql.CollectedField, obj *model.VulnerabilitySummary) (ret graphql.Marshaler) {
@@ -34257,7 +37231,7 @@ func (ec *executionContext) _VulnerabilitySummary_high(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext_VulnerabilitySummary_high(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _VulnerabilitySummary_medium(ctx context.Context, field graphql.CollectedField, obj *model.VulnerabilitySummary) (ret graphql.Marshaler) {
@@ -34280,7 +37254,7 @@ func (ec *executionContext) _VulnerabilitySummary_medium(ctx context.Context, fi
 	)
 }
 func (ec *executionContext) fieldContext_VulnerabilitySummary_medium(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _VulnerabilitySummary_low(ctx context.Context, field graphql.CollectedField, obj *model.VulnerabilitySummary) (ret graphql.Marshaler) {
@@ -34303,7 +37277,7 @@ func (ec *executionContext) _VulnerabilitySummary_low(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_VulnerabilitySummary_low(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _VulnerabilitySummary_unknown(ctx context.Context, field graphql.CollectedField, obj *model.VulnerabilitySummary) (ret graphql.Marshaler) {
@@ -34326,7 +37300,7 @@ func (ec *executionContext) _VulnerabilitySummary_unknown(ctx context.Context, f
 	)
 }
 func (ec *executionContext) fieldContext_VulnerabilitySummary_unknown(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _VulnerabilitySummary_total(ctx context.Context, field graphql.CollectedField, obj *model.VulnerabilitySummary) (ret graphql.Marshaler) {
@@ -34349,7 +37323,7 @@ func (ec *executionContext) _VulnerabilitySummary_total(ctx context.Context, fie
 	)
 }
 func (ec *executionContext) fieldContext_VulnerabilitySummary_total(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, errors.New("field of type Int does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerabilitySummary", field, false, false, "Int")
 }
 
 func (ec *executionContext) _VulnerablePackage_name(ctx context.Context, field graphql.CollectedField, obj *model.VulnerablePackage) (ret graphql.Marshaler) {
@@ -34372,7 +37346,7 @@ func (ec *executionContext) _VulnerablePackage_name(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_VulnerablePackage_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, "String")
 }
 
 func (ec *executionContext) _VulnerablePackage_installedVersion(ctx context.Context, field graphql.CollectedField, obj *model.VulnerablePackage) (ret graphql.Marshaler) {
@@ -34395,7 +37369,7 @@ func (ec *executionContext) _VulnerablePackage_installedVersion(ctx context.Cont
 	)
 }
 func (ec *executionContext) fieldContext_VulnerablePackage_installedVersion(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, "String")
 }
 
 func (ec *executionContext) _VulnerablePackage_fixedVersion(ctx context.Context, field graphql.CollectedField, obj *model.VulnerablePackage) (ret graphql.Marshaler) {
@@ -34418,7 +37392,7 @@ func (ec *executionContext) _VulnerablePackage_fixedVersion(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext_VulnerablePackage_fixedVersion(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, "String")
 }
 
 func (ec *executionContext) _VulnerablePackage_path(ctx context.Context, field graphql.CollectedField, obj *model.VulnerablePackage) (ret graphql.Marshaler) {
@@ -34441,7 +37415,7 @@ func (ec *executionContext) _VulnerablePackage_path(ctx context.Context, field g
 	)
 }
 func (ec *executionContext) fieldContext_VulnerablePackage_path(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("VulnerablePackage", field, false, false, "String")
 }
 
 func (ec *executionContext) _Workspace_id(ctx context.Context, field graphql.CollectedField, obj *model.Workspace) (ret graphql.Marshaler) {
@@ -34464,7 +37438,7 @@ func (ec *executionContext) _Workspace_id(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext_Workspace_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Workspace", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("Workspace", field, false, false, "ID")
 }
 
 func (ec *executionContext) _Workspace_name(ctx context.Context, field graphql.CollectedField, obj *model.Workspace) (ret graphql.Marshaler) {
@@ -34487,7 +37461,7 @@ func (ec *executionContext) _Workspace_name(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext_Workspace_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Workspace", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("Workspace", field, false, false, "String")
 }
 
 func (ec *executionContext) _Workspace_personal(ctx context.Context, field graphql.CollectedField, obj *model.Workspace) (ret graphql.Marshaler) {
@@ -34510,7 +37484,7 @@ func (ec *executionContext) _Workspace_personal(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_Workspace_personal(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Workspace", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Workspace", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Workspace_suspended(ctx context.Context, field graphql.CollectedField, obj *model.Workspace) (ret graphql.Marshaler) {
@@ -34533,7 +37507,7 @@ func (ec *executionContext) _Workspace_suspended(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext_Workspace_suspended(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("Workspace", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("Workspace", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) _Workspace_members(ctx context.Context, field graphql.CollectedField, obj *model.Workspace) (ret graphql.Marshaler) {
@@ -34620,7 +37594,7 @@ func (ec *executionContext) _WorkspaceMember_id(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext_WorkspaceMember_id(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, errors.New("field of type ID does not have child fields"))
+	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, "ID")
 }
 
 func (ec *executionContext) _WorkspaceMember_email(ctx context.Context, field graphql.CollectedField, obj *model.WorkspaceMember) (ret graphql.Marshaler) {
@@ -34643,7 +37617,7 @@ func (ec *executionContext) _WorkspaceMember_email(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext_WorkspaceMember_email(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, "String")
 }
 
 func (ec *executionContext) _WorkspaceMember_name(ctx context.Context, field graphql.CollectedField, obj *model.WorkspaceMember) (ret graphql.Marshaler) {
@@ -34666,7 +37640,7 @@ func (ec *executionContext) _WorkspaceMember_name(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_WorkspaceMember_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, "String")
 }
 
 func (ec *executionContext) _WorkspaceMember_role(ctx context.Context, field graphql.CollectedField, obj *model.WorkspaceMember) (ret graphql.Marshaler) {
@@ -34689,7 +37663,7 @@ func (ec *executionContext) _WorkspaceMember_role(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext_WorkspaceMember_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, errors.New("field of type WorkspaceRole does not have child fields"))
+	return graphql.NewScalarFieldContext("WorkspaceMember", field, false, false, "WorkspaceRole")
 }
 
 func (ec *executionContext) _WorkspaceMembership_workspace(ctx context.Context, field graphql.CollectedField, obj *model.WorkspaceMembership) (ret graphql.Marshaler) {
@@ -34712,7 +37686,7 @@ func (ec *executionContext) _WorkspaceMembership_workspace(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext_WorkspaceMembership_workspace(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("WorkspaceMembership", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("WorkspaceMembership", field, false, false, "String")
 }
 
 func (ec *executionContext) _WorkspaceMembership_role(ctx context.Context, field graphql.CollectedField, obj *model.WorkspaceMembership) (ret graphql.Marshaler) {
@@ -34735,7 +37709,7 @@ func (ec *executionContext) _WorkspaceMembership_role(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext_WorkspaceMembership_role(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("WorkspaceMembership", field, false, false, errors.New("field of type WorkspaceRole does not have child fields"))
+	return graphql.NewScalarFieldContext("WorkspaceMembership", field, false, false, "WorkspaceRole")
 }
 
 func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -34758,7 +37732,7 @@ func (ec *executionContext) ___Directive_name(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext___Directive_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Directive", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Directive", field, false, false, "String")
 }
 
 func (ec *executionContext) ___Directive_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -34781,7 +37755,7 @@ func (ec *executionContext) ___Directive_description(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext___Directive_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Directive", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Directive", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Directive_isRepeatable(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -34804,7 +37778,7 @@ func (ec *executionContext) ___Directive_isRepeatable(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext___Directive_isRepeatable(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Directive", field, false, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("__Directive", field, false, false, "Boolean")
 }
 
 func (ec *executionContext) ___Directive_locations(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -34827,7 +37801,7 @@ func (ec *executionContext) ___Directive_locations(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext___Directive_locations(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Directive", field, false, false, errors.New("field of type __DirectiveLocation does not have child fields"))
+	return graphql.NewScalarFieldContext("__Directive", field, false, false, "__DirectiveLocation")
 }
 
 func (ec *executionContext) ___Directive_args(ctx context.Context, field graphql.CollectedField, obj *introspection.Directive) (ret graphql.Marshaler) {
@@ -34839,7 +37813,8 @@ func (ec *executionContext) ___Directive_args(ctx context.Context, field graphql
 			return ec.fieldContext___Directive_args(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Args, nil
+			fc := graphql.GetFieldContext(ctx)
+			return obj.VisibleArgs(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []introspection.InputValue) graphql.Marshaler {
@@ -34853,7 +37828,7 @@ func (ec *executionContext) fieldContext___Directive_args(ctx context.Context, f
 	fc = &graphql.FieldContext{
 		Object:     "__Directive",
 		Field:      field,
-		IsMethod:   false,
+		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields___InputValue(ctx, field)
@@ -34893,7 +37868,7 @@ func (ec *executionContext) ___EnumValue_name(ctx context.Context, field graphql
 	)
 }
 func (ec *executionContext) fieldContext___EnumValue_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__EnumValue", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__EnumValue", field, false, false, "String")
 }
 
 func (ec *executionContext) ___EnumValue_description(ctx context.Context, field graphql.CollectedField, obj *introspection.EnumValue) (ret graphql.Marshaler) {
@@ -34916,7 +37891,7 @@ func (ec *executionContext) ___EnumValue_description(ctx context.Context, field 
 	)
 }
 func (ec *executionContext) fieldContext___EnumValue_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___EnumValue_isDeprecated(ctx context.Context, field graphql.CollectedField, obj *introspection.EnumValue) (ret graphql.Marshaler) {
@@ -34939,7 +37914,7 @@ func (ec *executionContext) ___EnumValue_isDeprecated(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext___EnumValue_isDeprecated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, "Boolean")
 }
 
 func (ec *executionContext) ___EnumValue_deprecationReason(ctx context.Context, field graphql.CollectedField, obj *introspection.EnumValue) (ret graphql.Marshaler) {
@@ -34962,7 +37937,7 @@ func (ec *executionContext) ___EnumValue_deprecationReason(ctx context.Context, 
 	)
 }
 func (ec *executionContext) fieldContext___EnumValue_deprecationReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__EnumValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Field_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -34985,7 +37960,7 @@ func (ec *executionContext) ___Field_name(ctx context.Context, field graphql.Col
 	)
 }
 func (ec *executionContext) fieldContext___Field_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Field", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Field", field, false, false, "String")
 }
 
 func (ec *executionContext) ___Field_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -35008,7 +37983,7 @@ func (ec *executionContext) ___Field_description(ctx context.Context, field grap
 	)
 }
 func (ec *executionContext) fieldContext___Field_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Field", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Field", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Field_args(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -35020,7 +37995,8 @@ func (ec *executionContext) ___Field_args(ctx context.Context, field graphql.Col
 			return ec.fieldContext___Field_args(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.Args, nil
+			fc := graphql.GetFieldContext(ctx)
+			return obj.VisibleArgs(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []introspection.InputValue) graphql.Marshaler {
@@ -35034,7 +38010,7 @@ func (ec *executionContext) fieldContext___Field_args(ctx context.Context, field
 	fc = &graphql.FieldContext{
 		Object:     "__Field",
 		Field:      field,
-		IsMethod:   false,
+		IsMethod:   true,
 		IsResolver: false,
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields___InputValue(ctx, field)
@@ -35106,7 +38082,7 @@ func (ec *executionContext) ___Field_isDeprecated(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext___Field_isDeprecated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Field", field, true, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("__Field", field, true, false, "Boolean")
 }
 
 func (ec *executionContext) ___Field_deprecationReason(ctx context.Context, field graphql.CollectedField, obj *introspection.Field) (ret graphql.Marshaler) {
@@ -35129,7 +38105,7 @@ func (ec *executionContext) ___Field_deprecationReason(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext___Field_deprecationReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Field", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Field", field, true, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_name(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -35152,7 +38128,7 @@ func (ec *executionContext) ___InputValue_name(ctx context.Context, field graphq
 	)
 }
 func (ec *executionContext) fieldContext___InputValue_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__InputValue", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__InputValue", field, false, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_description(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -35175,7 +38151,7 @@ func (ec *executionContext) ___InputValue_description(ctx context.Context, field
 	)
 }
 func (ec *executionContext) fieldContext___InputValue_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__InputValue", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__InputValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_type(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -35230,7 +38206,7 @@ func (ec *executionContext) ___InputValue_defaultValue(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext___InputValue_defaultValue(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__InputValue", field, false, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__InputValue", field, false, false, "String")
 }
 
 func (ec *executionContext) ___InputValue_isDeprecated(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -35253,7 +38229,7 @@ func (ec *executionContext) ___InputValue_isDeprecated(ctx context.Context, fiel
 	)
 }
 func (ec *executionContext) fieldContext___InputValue_isDeprecated(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__InputValue", field, true, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("__InputValue", field, true, false, "Boolean")
 }
 
 func (ec *executionContext) ___InputValue_deprecationReason(ctx context.Context, field graphql.CollectedField, obj *introspection.InputValue) (ret graphql.Marshaler) {
@@ -35276,7 +38252,7 @@ func (ec *executionContext) ___InputValue_deprecationReason(ctx context.Context,
 	)
 }
 func (ec *executionContext) fieldContext___InputValue_deprecationReason(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__InputValue", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__InputValue", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Schema_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Schema) (ret graphql.Marshaler) {
@@ -35299,7 +38275,7 @@ func (ec *executionContext) ___Schema_description(ctx context.Context, field gra
 	)
 }
 func (ec *executionContext) fieldContext___Schema_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Schema", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Schema", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Schema_types(ctx context.Context, field graphql.CollectedField, obj *introspection.Schema) (ret graphql.Marshaler) {
@@ -35482,7 +38458,7 @@ func (ec *executionContext) ___Type_kind(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext___Type_kind(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Type", field, true, false, errors.New("field of type __TypeKind does not have child fields"))
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "__TypeKind")
 }
 
 func (ec *executionContext) ___Type_name(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -35505,7 +38481,7 @@ func (ec *executionContext) ___Type_name(ctx context.Context, field graphql.Coll
 	)
 }
 func (ec *executionContext) fieldContext___Type_name(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Type", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Type_description(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -35528,7 +38504,7 @@ func (ec *executionContext) ___Type_description(ctx context.Context, field graph
 	)
 }
 func (ec *executionContext) fieldContext___Type_description(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Type", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Type_specifiedByURL(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -35551,7 +38527,7 @@ func (ec *executionContext) ___Type_specifiedByURL(ctx context.Context, field gr
 	)
 }
 func (ec *executionContext) fieldContext___Type_specifiedByURL(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Type", field, true, false, errors.New("field of type String does not have child fields"))
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "String")
 }
 
 func (ec *executionContext) ___Type_fields(ctx context.Context, field graphql.CollectedField, obj *introspection.Type) (ret graphql.Marshaler) {
@@ -35715,7 +38691,8 @@ func (ec *executionContext) ___Type_inputFields(ctx context.Context, field graph
 			return ec.fieldContext___Type_inputFields(ctx, field)
 		},
 		func(ctx context.Context) (any, error) {
-			return obj.InputFields(), nil
+			fc := graphql.GetFieldContext(ctx)
+			return obj.VisibleInputFields(fc.Args["includeDeprecated"].(bool)), nil
 		},
 		nil,
 		func(ctx context.Context, selections ast.SelectionSet, v []introspection.InputValue) graphql.Marshaler {
@@ -35725,7 +38702,7 @@ func (ec *executionContext) ___Type_inputFields(ctx context.Context, field graph
 		false,
 	)
 }
-func (ec *executionContext) fieldContext___Type_inputFields(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
+func (ec *executionContext) fieldContext___Type_inputFields(ctx context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
 	fc = &graphql.FieldContext{
 		Object:     "__Type",
 		Field:      field,
@@ -35734,6 +38711,17 @@ func (ec *executionContext) fieldContext___Type_inputFields(_ context.Context, f
 		Child: func(ctx context.Context, field graphql.CollectedField) (*graphql.FieldContext, error) {
 			return ec.childFields___InputValue(ctx, field)
 		},
+	}
+	defer func() {
+		if r := recover(); r != nil {
+			err = ec.Recover(ctx, r)
+			ec.Error(ctx, err)
+		}
+	}()
+	ctx = graphql.WithFieldContext(ctx, fc)
+	if fc.Args, err = ec.field___Type_inputFields_args(ctx, field.ArgumentMap(ec.Variables)); err != nil {
+		ec.Error(ctx, err)
+		return fc, err
 	}
 	return fc, nil
 }
@@ -35790,7 +38778,7 @@ func (ec *executionContext) ___Type_isOneOf(ctx context.Context, field graphql.C
 	)
 }
 func (ec *executionContext) fieldContext___Type_isOneOf(_ context.Context, field graphql.CollectedField) (fc *graphql.FieldContext, err error) {
-	return graphql.NewScalarFieldContext("__Type", field, true, false, errors.New("field of type Boolean does not have child fields"))
+	return graphql.NewScalarFieldContext("__Type", field, true, false, "Boolean")
 }
 
 // endregion **************************** field.gotpl *****************************
@@ -36008,61 +38996,16 @@ func (ec *executionContext) unmarshalInputAddServiceInput(ctx context.Context, o
 	return it, nil
 }
 
-func (ec *executionContext) unmarshalInputAgentChannelInput(ctx context.Context, obj any) (model.AgentChannelInput, error) {
-	var it model.AgentChannelInput
-	if obj == nil {
-		return it, nil
-	}
-
-	asMap := map[string]any{}
-	for k, v := range obj.(map[string]any) {
-		asMap[k] = v
-	}
-
-	fieldsInOrder := [...]string{"chatApp", "channel"}
-	for _, k := range fieldsInOrder {
-		v, ok := asMap[k]
-		if !ok {
-			continue
-		}
-		switch k {
-		case "chatApp":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("chatApp"))
-			data, err := ec.unmarshalNChatAppID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐChatAppID(ctx, v)
-			if err != nil {
-				return it, err
-			}
-			it.ChatApp = data
-		case "channel":
-			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("channel"))
-			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
-
-			directive1 := func(ctx context.Context) (any, error) {
-				constraint, err := ec.unmarshalNString2string(ctx, "min=1,max=64")
-				if err != nil {
-					var zeroVal string
-					return zeroVal, err
-				}
-				if ec.Directives.Constraint == nil {
-					var zeroVal string
-					return zeroVal, errors.New("directive constraint is not implemented")
-				}
-				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
-			}
-
-			tmp, err := directive1(ctx)
-			if err != nil {
-				return it, graphql.ErrorOnPath(ctx, err)
-			}
-			if data, ok := tmp.(string); ok {
-				it.Channel = data
-			} else {
-				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
-				return it, graphql.ErrorOnPath(ctx, err)
-			}
-		}
-	}
-	return it, nil
+// UnmarshalAddServiceInput unmarshals raw into the AddServiceInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalAddServiceInput(ctx context.Context, raw any) (model.AddServiceInput, error) {
+	var out model.AddServiceInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "AddServiceInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputAgentConnectorInput(ctx context.Context, obj any) (model.AgentConnectorInput, error) {
@@ -36131,6 +39074,18 @@ func (ec *executionContext) unmarshalInputAgentConnectorInput(ctx context.Contex
 	return it, nil
 }
 
+// UnmarshalAgentConnectorInput unmarshals raw into the AgentConnectorInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalAgentConnectorInput(ctx context.Context, raw any) (model.AgentConnectorInput, error) {
+	var out model.AgentConnectorInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "AgentConnectorInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputAgentModelInput(ctx context.Context, obj any) (model.AgentModelInput, error) {
 	var it model.AgentModelInput
 	if obj == nil {
@@ -36186,6 +39141,295 @@ func (ec *executionContext) unmarshalInputAgentModelInput(ctx context.Context, o
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalAgentModelInput unmarshals raw into the AgentModelInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalAgentModelInput(ctx context.Context, raw any) (model.AgentModelInput, error) {
+	var out model.AgentModelInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "AgentModelInput", raw, &out)
+	return out, err
+}
+
+func (ec *executionContext) unmarshalInputAgentTriggerInput(ctx context.Context, obj any) (model.AgentTriggerInput, error) {
+	var it model.AgentTriggerInput
+	if obj == nil {
+		return it, nil
+	}
+
+	asMap := map[string]any{}
+	for k, v := range obj.(map[string]any) {
+		asMap[k] = v
+	}
+
+	fieldsInOrder := [...]string{"name", "source", "schedule", "timeZone", "key", "repository", "events", "branches", "onlyFailures", "instructions"}
+	for _, k := range fieldsInOrder {
+		v, ok := asMap[k]
+		if !ok {
+			continue
+		}
+		switch k {
+		case "name":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("name"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "min=1,max=64")
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Name = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "source":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("source"))
+			data, err := ec.unmarshalNAgentTriggerSource2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerSource(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.Source = data
+		case "schedule":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("schedule"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "max=128")
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.Schedule = data
+			} else if tmp == nil {
+				it.Schedule = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "timeZone":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("timeZone"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "max=64")
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.TimeZone = data
+			} else if tmp == nil {
+				it.TimeZone = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "key":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("key"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "max=128")
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.Key = data
+			} else if tmp == nil {
+				it.Key = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "repository":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("repository"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚖstring(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "max=200")
+				if err != nil {
+					var zeroVal *string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal *string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(*string); ok {
+				it.Repository = data
+			} else if tmp == nil {
+				it.Repository = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be *string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "events":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("events"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚕstringᚄ(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "max=16,dive,min=1,max=64")
+				if err != nil {
+					var zeroVal []string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal []string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.([]string); ok {
+				it.Events = data
+			} else if tmp == nil {
+				it.Events = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be []string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "branches":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("branches"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalOString2ᚕstringᚄ(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "max=16,dive,min=1,max=255")
+				if err != nil {
+					var zeroVal []string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal []string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.([]string); ok {
+				it.Branches = data
+			} else if tmp == nil {
+				it.Branches = nil
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be []string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		case "onlyFailures":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("onlyFailures"))
+			data, err := ec.unmarshalOBoolean2ᚖbool(ctx, v)
+			if err != nil {
+				return it, err
+			}
+			it.OnlyFailures = data
+		case "instructions":
+			ctx := graphql.WithPathContext(ctx, graphql.NewPathWithField("instructions"))
+			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNString2string(ctx, v) }
+
+			directive1 := func(ctx context.Context) (any, error) {
+				constraint, err := ec.unmarshalNString2string(ctx, "min=1,max=65536")
+				if err != nil {
+					var zeroVal string
+					return zeroVal, err
+				}
+				if ec.Directives.Constraint == nil {
+					var zeroVal string
+					return zeroVal, errors.New("directive constraint is not implemented")
+				}
+				return ec.Directives.Constraint(ctx, obj, directive0, constraint)
+			}
+
+			tmp, err := directive1(ctx)
+			if err != nil {
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+			if data, ok := tmp.(string); ok {
+				it.Instructions = data
+			} else {
+				err := fmt.Errorf(`unexpected type %T from directive, should be string`, tmp)
+				return it, graphql.ErrorOnPath(ctx, err)
+			}
+		}
+	}
+	return it, nil
+}
+
+// UnmarshalAgentTriggerInput unmarshals raw into the AgentTriggerInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalAgentTriggerInput(ctx context.Context, raw any) (model.AgentTriggerInput, error) {
+	var out model.AgentTriggerInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "AgentTriggerInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputAutoscalingInput(ctx context.Context, obj any) (model.AutoscalingInput, error) {
@@ -36299,6 +39543,18 @@ func (ec *executionContext) unmarshalInputAutoscalingInput(ctx context.Context, 
 	return it, nil
 }
 
+// UnmarshalAutoscalingInput unmarshals raw into the AutoscalingInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalAutoscalingInput(ctx context.Context, raw any) (model.AutoscalingInput, error) {
+	var out model.AutoscalingInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "AutoscalingInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputCreateApiTokenInput(ctx context.Context, obj any) (model.CreateAPITokenInput, error) {
 	var it model.CreateAPITokenInput
 	if obj == nil {
@@ -36354,6 +39610,18 @@ func (ec *executionContext) unmarshalInputCreateApiTokenInput(ctx context.Contex
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalCreateApiTokenInput unmarshals raw into the CreateApiTokenInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateApiTokenInput(ctx context.Context, raw any) (model.CreateAPITokenInput, error) {
+	var out model.CreateAPITokenInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateApiTokenInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputCreateBucketInput(ctx context.Context, obj any) (model.CreateBucketInput, error) {
@@ -36440,6 +39708,18 @@ func (ec *executionContext) unmarshalInputCreateBucketInput(ctx context.Context,
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalCreateBucketInput unmarshals raw into the CreateBucketInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateBucketInput(ctx context.Context, raw any) (model.CreateBucketInput, error) {
+	var out model.CreateBucketInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateBucketInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputCreateDatabaseInput(ctx context.Context, obj any) (model.CreateDatabaseInput, error) {
@@ -36542,6 +39822,18 @@ func (ec *executionContext) unmarshalInputCreateDatabaseInput(ctx context.Contex
 	return it, nil
 }
 
+// UnmarshalCreateDatabaseInput unmarshals raw into the CreateDatabaseInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateDatabaseInput(ctx context.Context, raw any) (model.CreateDatabaseInput, error) {
+	var out model.CreateDatabaseInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateDatabaseInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputCreateEnvironmentInput(ctx context.Context, obj any) (model.CreateEnvironmentInput, error) {
 	var it model.CreateEnvironmentInput
 	if obj == nil {
@@ -36633,6 +39925,18 @@ func (ec *executionContext) unmarshalInputCreateEnvironmentInput(ctx context.Con
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalCreateEnvironmentInput unmarshals raw into the CreateEnvironmentInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateEnvironmentInput(ctx context.Context, raw any) (model.CreateEnvironmentInput, error) {
+	var out model.CreateEnvironmentInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateEnvironmentInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputCreateKeyValueStoreInput(ctx context.Context, obj any) (model.CreateKeyValueStoreInput, error) {
@@ -36728,6 +40032,18 @@ func (ec *executionContext) unmarshalInputCreateKeyValueStoreInput(ctx context.C
 	return it, nil
 }
 
+// UnmarshalCreateKeyValueStoreInput unmarshals raw into the CreateKeyValueStoreInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateKeyValueStoreInput(ctx context.Context, raw any) (model.CreateKeyValueStoreInput, error) {
+	var out model.CreateKeyValueStoreInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateKeyValueStoreInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputCreateProjectInput(ctx context.Context, obj any) (model.CreateProjectInput, error) {
 	var it model.CreateProjectInput
 	if obj == nil {
@@ -36805,6 +40121,18 @@ func (ec *executionContext) unmarshalInputCreateProjectInput(ctx context.Context
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalCreateProjectInput unmarshals raw into the CreateProjectInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateProjectInput(ctx context.Context, raw any) (model.CreateProjectInput, error) {
+	var out model.CreateProjectInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateProjectInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputCreateWorkspaceCheckoutInput(ctx context.Context, obj any) (model.CreateWorkspaceCheckoutInput, error) {
@@ -36891,6 +40219,18 @@ func (ec *executionContext) unmarshalInputCreateWorkspaceCheckoutInput(ctx conte
 	return it, nil
 }
 
+// UnmarshalCreateWorkspaceCheckoutInput unmarshals raw into the CreateWorkspaceCheckoutInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalCreateWorkspaceCheckoutInput(ctx context.Context, raw any) (model.CreateWorkspaceCheckoutInput, error) {
+	var out model.CreateWorkspaceCheckoutInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "CreateWorkspaceCheckoutInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputDatabaseAllowRuleInput(ctx context.Context, obj any) (model.DatabaseAllowRuleInput, error) {
 	var it model.DatabaseAllowRuleInput
 	if obj == nil {
@@ -36966,6 +40306,18 @@ func (ec *executionContext) unmarshalInputDatabaseAllowRuleInput(ctx context.Con
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalDatabaseAllowRuleInput unmarshals raw into the DatabaseAllowRuleInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalDatabaseAllowRuleInput(ctx context.Context, raw any) (model.DatabaseAllowRuleInput, error) {
+	var out model.DatabaseAllowRuleInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "DatabaseAllowRuleInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputHealthCheckInput(ctx context.Context, obj any) (model.HealthCheckInput, error) {
@@ -37192,6 +40544,18 @@ func (ec *executionContext) unmarshalInputHealthCheckInput(ctx context.Context, 
 	return it, nil
 }
 
+// UnmarshalHealthCheckInput unmarshals raw into the HealthCheckInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalHealthCheckInput(ctx context.Context, raw any) (model.HealthCheckInput, error) {
+	var out model.HealthCheckInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "HealthCheckInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputInviteMemberInput(ctx context.Context, obj any) (model.InviteMemberInput, error) {
 	var it model.InviteMemberInput
 	if obj == nil {
@@ -37229,6 +40593,18 @@ func (ec *executionContext) unmarshalInputInviteMemberInput(ctx context.Context,
 	return it, nil
 }
 
+// UnmarshalInviteMemberInput unmarshals raw into the InviteMemberInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalInviteMemberInput(ctx context.Context, raw any) (model.InviteMemberInput, error) {
+	var out model.InviteMemberInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "InviteMemberInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputMetricsRange(ctx context.Context, obj any) (model.MetricsRange, error) {
 	var it model.MetricsRange
 	if obj == nil {
@@ -37257,6 +40633,18 @@ func (ec *executionContext) unmarshalInputMetricsRange(ctx context.Context, obj 
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalMetricsRange unmarshals raw into the MetricsRange input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalMetricsRange(ctx context.Context, raw any) (model.MetricsRange, error) {
+	var out model.MetricsRange
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "MetricsRange", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputResourcesInput(ctx context.Context, obj any) (model.ResourcesInput, error) {
@@ -37294,6 +40682,18 @@ func (ec *executionContext) unmarshalInputResourcesInput(ctx context.Context, ob
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalResourcesInput unmarshals raw into the ResourcesInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalResourcesInput(ctx context.Context, raw any) (model.ResourcesInput, error) {
+	var out model.ResourcesInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "ResourcesInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputRestoreDatabaseInput(ctx context.Context, obj any) (model.RestoreDatabaseInput, error) {
@@ -37389,6 +40789,18 @@ func (ec *executionContext) unmarshalInputRestoreDatabaseInput(ctx context.Conte
 	return it, nil
 }
 
+// UnmarshalRestoreDatabaseInput unmarshals raw into the RestoreDatabaseInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalRestoreDatabaseInput(ctx context.Context, raw any) (model.RestoreDatabaseInput, error) {
+	var out model.RestoreDatabaseInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "RestoreDatabaseInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputServiceLogFilter(ctx context.Context, obj any) (model.ServiceLogFilter, error) {
 	var it model.ServiceLogFilter
 	if obj == nil {
@@ -37470,6 +40882,18 @@ func (ec *executionContext) unmarshalInputServiceLogFilter(ctx context.Context, 
 	return it, nil
 }
 
+// UnmarshalServiceLogFilter unmarshals raw into the ServiceLogFilter input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalServiceLogFilter(ctx context.Context, raw any) (model.ServiceLogFilter, error) {
+	var out model.ServiceLogFilter
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "ServiceLogFilter", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputServiceVariableInput(ctx context.Context, obj any) (model.ServiceVariableInput, error) {
 	var it model.ServiceVariableInput
 	if obj == nil {
@@ -37534,6 +40958,18 @@ func (ec *executionContext) unmarshalInputServiceVariableInput(ctx context.Conte
 	return it, nil
 }
 
+// UnmarshalServiceVariableInput unmarshals raw into the ServiceVariableInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalServiceVariableInput(ctx context.Context, raw any) (model.ServiceVariableInput, error) {
+	var out model.ServiceVariableInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "ServiceVariableInput", raw, &out)
+	return out, err
+}
+
 func (ec *executionContext) unmarshalInputSetServiceScalingInput(ctx context.Context, obj any) (model.SetServiceScalingInput, error) {
 	var it model.SetServiceScalingInput
 	if obj == nil {
@@ -37564,7 +41000,7 @@ func (ec *executionContext) unmarshalInputSetServiceScalingInput(ctx context.Con
 			directive0 := func(ctx context.Context) (any, error) { return ec.unmarshalNInt2int(ctx, v) }
 
 			directive1 := func(ctx context.Context) (any, error) {
-				constraint, err := ec.unmarshalNString2string(ctx, "min=1,max=20")
+				constraint, err := ec.unmarshalNString2string(ctx, "min=0,max=20")
 				if err != nil {
 					var zeroVal int
 					return zeroVal, err
@@ -37596,6 +41032,18 @@ func (ec *executionContext) unmarshalInputSetServiceScalingInput(ctx context.Con
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalSetServiceScalingInput unmarshals raw into the SetServiceScalingInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalSetServiceScalingInput(ctx context.Context, raw any) (model.SetServiceScalingInput, error) {
+	var out model.SetServiceScalingInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "SetServiceScalingInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputUpdateMemberRoleInput(ctx context.Context, obj any) (model.UpdateMemberRoleInput, error) {
@@ -37633,6 +41081,18 @@ func (ec *executionContext) unmarshalInputUpdateMemberRoleInput(ctx context.Cont
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalUpdateMemberRoleInput unmarshals raw into the UpdateMemberRoleInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalUpdateMemberRoleInput(ctx context.Context, raw any) (model.UpdateMemberRoleInput, error) {
+	var out model.UpdateMemberRoleInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "UpdateMemberRoleInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputUpdateWorkspaceInput(ctx context.Context, obj any) (model.UpdateWorkspaceInput, error) {
@@ -37683,6 +41143,18 @@ func (ec *executionContext) unmarshalInputUpdateWorkspaceInput(ctx context.Conte
 		}
 	}
 	return it, nil
+}
+
+// UnmarshalUpdateWorkspaceInput unmarshals raw into the UpdateWorkspaceInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalUpdateWorkspaceInput(ctx context.Context, raw any) (model.UpdateWorkspaceInput, error) {
+	var out model.UpdateWorkspaceInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "UpdateWorkspaceInput", raw, &out)
+	return out, err
 }
 
 func (ec *executionContext) unmarshalInputVariableInput(ctx context.Context, obj any) (model.VariableInput, error) {
@@ -37742,9 +41214,48 @@ func (ec *executionContext) unmarshalInputVariableInput(ctx context.Context, obj
 	return it, nil
 }
 
+// UnmarshalVariableInput unmarshals raw into the VariableInput input type, using the
+// unmarshaler bound to ctx's request. Call it from a resolver to decode an input
+// object that was not passed as a field argument.
+//
+// ctx must come from a gqlgen request; outside one there is no unmarshaler to use
+// and the returned error says so.
+func UnmarshalVariableInput(ctx context.Context, raw any) (model.VariableInput, error) {
+	var out model.VariableInput
+	err := graphql.UnmarshalNamedInputFromContext(ctx, "VariableInput", raw, &out)
+	return out, err
+}
+
 // endregion **************************** input.gotpl *****************************
 
 // region    ************************** interface.gotpl ***************************
+
+func (ec *executionContext) _AgentActor(ctx context.Context, sel ast.SelectionSet, obj model.AgentActor) graphql.Marshaler {
+	switch obj := (obj).(type) {
+	case nil:
+		return graphql.Null
+	case model.WorkspaceMember:
+		return ec._WorkspaceMember(ctx, sel, &obj)
+	case *model.WorkspaceMember:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._WorkspaceMember(ctx, sel, obj)
+	case model.AgentTrigger:
+		return ec._AgentTrigger(ctx, sel, &obj)
+	case *model.AgentTrigger:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentTrigger(ctx, sel, obj)
+	default:
+		if typedObj, ok := obj.(graphql.Marshaler); ok {
+			return typedObj
+		} else {
+			panic(fmt.Errorf("unexpected type %T; non-generated variants of AgentActor must implement graphql.Marshaler", obj))
+		}
+	}
+}
 
 func (ec *executionContext) _AgentSessionEvent(ctx context.Context, sel ast.SelectionSet, obj model.AgentSessionEvent) graphql.Marshaler {
 	switch obj := (obj).(type) {
@@ -37797,6 +41308,68 @@ func (ec *executionContext) _AgentSessionEvent(ctx context.Context, sel ast.Sele
 			return typedObj
 		} else {
 			panic(fmt.Errorf("unexpected type %T; non-generated variants of AgentSessionEvent must implement graphql.Marshaler", obj))
+		}
+	}
+}
+
+func (ec *executionContext) _AgentSessionUpdate(ctx context.Context, sel ast.SelectionSet, obj model.AgentSessionUpdate) graphql.Marshaler {
+	switch obj := (obj).(type) {
+	case nil:
+		return graphql.Null
+	case model.AgentUserMessage:
+		return ec._AgentUserMessage(ctx, sel, &obj)
+	case *model.AgentUserMessage:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentUserMessage(ctx, sel, obj)
+	case model.AgentTurnEnd:
+		return ec._AgentTurnEnd(ctx, sel, &obj)
+	case *model.AgentTurnEnd:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentTurnEnd(ctx, sel, obj)
+	case model.AgentToolCall:
+		return ec._AgentToolCall(ctx, sel, &obj)
+	case *model.AgentToolCall:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentToolCall(ctx, sel, obj)
+	case model.AgentNotice:
+		return ec._AgentNotice(ctx, sel, &obj)
+	case *model.AgentNotice:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentNotice(ctx, sel, obj)
+	case model.AgentMessageDraft:
+		return ec._AgentMessageDraft(ctx, sel, &obj)
+	case *model.AgentMessageDraft:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentMessageDraft(ctx, sel, obj)
+	case model.AgentMessage:
+		return ec._AgentMessage(ctx, sel, &obj)
+	case *model.AgentMessage:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentMessage(ctx, sel, obj)
+	case model.AgentApproval:
+		return ec._AgentApproval(ctx, sel, &obj)
+	case *model.AgentApproval:
+		if obj == nil {
+			return graphql.Null
+		}
+		return ec._AgentApproval(ctx, sel, obj)
+	default:
+		if typedObj, ok := obj.(graphql.Marshaler); ok {
+			return typedObj
+		} else {
+			panic(fmt.Errorf("unexpected type %T; non-generated variants of AgentSessionUpdate must implement graphql.Marshaler", obj))
 		}
 	}
 }
@@ -37900,8 +41473,7 @@ func (ec *executionContext) _Agent(ctx context.Context, sel ast.SelectionSet, ob
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -37927,50 +41499,23 @@ func (ec *executionContext) _Agent(ctx context.Context, sel ast.SelectionSet, ob
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "status":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Agent_status(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Agent_status(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "connectors":
 			out.Values[i] = ec._Agent_connectors(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "channels":
-			out.Values[i] = ec._Agent_channels(ctx, field, obj)
+		case "chat":
+			out.Values[i] = ec._Agent_chat(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "triggers":
+			out.Values[i] = ec._Agent_triggers(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
@@ -37985,43 +41530,11 @@ func (ec *executionContext) _Agent(ctx context.Context, sel ast.SelectionSet, ob
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "sessions":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Agent_sessions(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Agent_sessions(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -38031,26 +41544,21 @@ func (ec *executionContext) _Agent(ctx context.Context, sel ast.SelectionSet, ob
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var agentApprovalImplementors = []string{"AgentApproval", "AgentSessionEvent"}
+var agentApprovalImplementors = []string{"AgentApproval", "AgentSessionEvent", "AgentSessionUpdate"}
 
 func (ec *executionContext) _AgentApproval(ctx context.Context, sel ast.SelectionSet, obj *model.AgentApproval) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentApprovalImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38099,14 +41607,10 @@ func (ec *executionContext) _AgentApproval(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38117,8 +41621,7 @@ func (ec *executionContext) _AgentAuditEntry(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentAuditEntryImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38172,37 +41675,32 @@ func (ec *executionContext) _AgentAuditEntry(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var agentChannelImplementors = []string{"AgentChannel"}
+var agentChatImplementors = []string{"AgentChat"}
 
-func (ec *executionContext) _AgentChannel(ctx context.Context, sel ast.SelectionSet, obj *model.AgentChannel) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, agentChannelImplementors)
+func (ec *executionContext) _AgentChat(ctx context.Context, sel ast.SelectionSet, obj *model.AgentChat) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, agentChatImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
-			out.Values[i] = graphql.MarshalString("AgentChannel")
+			out.Values[i] = graphql.MarshalString("AgentChat")
 		case "chatApp":
-			out.Values[i] = ec._AgentChannel_chatApp(ctx, field, obj)
+			out.Values[i] = ec._AgentChat_chatApp(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
 		case "channel":
-			out.Values[i] = ec._AgentChannel_channel(ctx, field, obj)
+			out.Values[i] = ec._AgentChat_channel(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
@@ -38215,14 +41713,53 @@ func (ec *executionContext) _AgentChannel(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var agentChatLinkImplementors = []string{"AgentChatLink"}
+
+func (ec *executionContext) _AgentChatLink(ctx context.Context, sel ast.SelectionSet, obj *model.AgentChatLink) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, agentChatLinkImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AgentChatLink")
+		case "chatApp":
+			out.Values[i] = ec._AgentChatLink_chatApp(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "channel":
+			out.Values[i] = ec._AgentChatLink_channel(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "url":
+			out.Values[i] = ec._AgentChatLink_url(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38233,8 +41770,7 @@ func (ec *executionContext) _AgentConnector(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentConnectorImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38263,26 +41799,21 @@ func (ec *executionContext) _AgentConnector(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var agentMessageImplementors = []string{"AgentMessage", "AgentSessionEvent"}
+var agentMessageImplementors = []string{"AgentMessage", "AgentSessionEvent", "AgentSessionUpdate"}
 
 func (ec *executionContext) _AgentMessage(ctx context.Context, sel ast.SelectionSet, obj *model.AgentMessage) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentMessageImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38311,14 +41842,43 @@ func (ec *executionContext) _AgentMessage(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var agentMessageDraftImplementors = []string{"AgentMessageDraft", "AgentSessionUpdate"}
+
+func (ec *executionContext) _AgentMessageDraft(ctx context.Context, sel ast.SelectionSet, obj *model.AgentMessageDraft) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, agentMessageDraftImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AgentMessageDraft")
+		case "text":
+			out.Values[i] = ec._AgentMessageDraft_text(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38329,8 +41889,7 @@ func (ec *executionContext) _AgentModel(ctx context.Context, sel ast.SelectionSe
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentModelImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38354,26 +41913,21 @@ func (ec *executionContext) _AgentModel(ctx context.Context, sel ast.SelectionSe
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var agentNoticeImplementors = []string{"AgentNotice", "AgentSessionEvent"}
+var agentNoticeImplementors = []string{"AgentNotice", "AgentSessionEvent", "AgentSessionUpdate"}
 
 func (ec *executionContext) _AgentNotice(ctx context.Context, sel ast.SelectionSet, obj *model.AgentNotice) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentNoticeImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38412,62 +41966,10 @@ func (ec *executionContext) _AgentNotice(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
-
-	return out
-}
-
-var agentOriginImplementors = []string{"AgentOrigin"}
-
-func (ec *executionContext) _AgentOrigin(ctx context.Context, sel ast.SelectionSet, obj *model.AgentOrigin) graphql.Marshaler {
-	fields := graphql.CollectFields(ec.OperationContext, sel, agentOriginImplementors)
-
-	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
-	for i, field := range fields {
-		switch field.Name {
-		case "__typename":
-			out.Values[i] = graphql.MarshalString("AgentOrigin")
-		case "chatApp":
-			out.Values[i] = ec._AgentOrigin_chatApp(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "channel":
-			out.Values[i] = ec._AgentOrigin_channel(ctx, field, obj)
-			if out.Values[i] == graphql.Null {
-				out.Invalids++
-			}
-		case "url":
-			out.Values[i] = ec._AgentOrigin_url(ctx, field, obj)
-			if out.Values[i] == graphql.RequiredNull {
-				out.Invalids++
-			}
-		default:
-			panic("unknown field " + strconv.Quote(field.Name))
-		}
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
 	}
-	out.Dispatch(ctx)
-	if out.Invalids > 0 {
-		return graphql.Null
-	}
-
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
 
 	return out
 }
@@ -38478,8 +41980,7 @@ func (ec *executionContext) _AgentSession(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentSessionImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38519,49 +42020,17 @@ func (ec *executionContext) _AgentSession(ctx context.Context, sel ast.Selection
 			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
-		case "origin":
-			out.Values[i] = ec._AgentSession_origin(ctx, field, obj)
+		case "chat":
+			out.Values[i] = ec._AgentSession_chat(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "events":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._AgentSession_events(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._AgentSession_events(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -38571,26 +42040,21 @@ func (ec *executionContext) _AgentSession(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var agentToolCallImplementors = []string{"AgentToolCall", "AgentSessionEvent"}
+var agentToolCallImplementors = []string{"AgentToolCall", "AgentSessionEvent", "AgentSessionUpdate"}
 
 func (ec *executionContext) _AgentToolCall(ctx context.Context, sel ast.SelectionSet, obj *model.AgentToolCall) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentToolCallImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38649,26 +42113,159 @@ func (ec *executionContext) _AgentToolCall(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var agentTurnEndImplementors = []string{"AgentTurnEnd", "AgentSessionEvent"}
+var agentTriggerImplementors = []string{"AgentTrigger", "AgentActor"}
+
+func (ec *executionContext) _AgentTrigger(ctx context.Context, sel ast.SelectionSet, obj *model.AgentTrigger) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, agentTriggerImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AgentTrigger")
+		case "id":
+			out.Values[i] = ec._AgentTrigger_id(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "name":
+			out.Values[i] = ec._AgentTrigger_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "source":
+			out.Values[i] = ec._AgentTrigger_source(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "schedule":
+			out.Values[i] = ec._AgentTrigger_schedule(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "timeZone":
+			out.Values[i] = ec._AgentTrigger_timeZone(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "key":
+			out.Values[i] = ec._AgentTrigger_key(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "repository":
+			out.Values[i] = ec._AgentTrigger_repository(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "events":
+			out.Values[i] = ec._AgentTrigger_events(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "branches":
+			out.Values[i] = ec._AgentTrigger_branches(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "onlyFailures":
+			out.Values[i] = ec._AgentTrigger_onlyFailures(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "instructions":
+			out.Values[i] = ec._AgentTrigger_instructions(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "enabled":
+			out.Values[i] = ec._AgentTrigger_enabled(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				atomic.AddUint32(&out.Invalids, 1)
+			}
+		case "url":
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._AgentTrigger_url(ctx, field, obj)
+				})
+		case "lastRunAt":
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._AgentTrigger_lastRunAt(ctx, field, obj)
+				})
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var agentTriggerWithTokenImplementors = []string{"AgentTriggerWithToken"}
+
+func (ec *executionContext) _AgentTriggerWithToken(ctx context.Context, sel ast.SelectionSet, obj *model.AgentTriggerWithToken) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, agentTriggerWithTokenImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("AgentTriggerWithToken")
+		case "trigger":
+			out.Values[i] = ec._AgentTriggerWithToken_trigger(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "token":
+			out.Values[i] = ec._AgentTriggerWithToken_token(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var agentTurnEndImplementors = []string{"AgentTurnEnd", "AgentSessionEvent", "AgentSessionUpdate"}
 
 func (ec *executionContext) _AgentTurnEnd(ctx context.Context, sel ast.SelectionSet, obj *model.AgentTurnEnd) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentTurnEndImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38702,26 +42299,21 @@ func (ec *executionContext) _AgentTurnEnd(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var agentUserMessageImplementors = []string{"AgentUserMessage", "AgentSessionEvent"}
+var agentUserMessageImplementors = []string{"AgentUserMessage", "AgentSessionEvent", "AgentSessionUpdate"}
 
 func (ec *executionContext) _AgentUserMessage(ctx context.Context, sel ast.SelectionSet, obj *model.AgentUserMessage) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, agentUserMessageImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38760,14 +42352,10 @@ func (ec *executionContext) _AgentUserMessage(ctx context.Context, sel ast.Selec
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38778,8 +42366,7 @@ func (ec *executionContext) _ApiToken(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, apiTokenImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38813,14 +42400,10 @@ func (ec *executionContext) _ApiToken(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38831,8 +42414,7 @@ func (ec *executionContext) _AutoscalingSettings(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, autoscalingSettingsImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38861,14 +42443,10 @@ func (ec *executionContext) _AutoscalingSettings(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38879,8 +42457,7 @@ func (ec *executionContext) _BasicCapability(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, basicCapabilityImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38904,14 +42481,53 @@ func (ec *executionContext) _BasicCapability(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var billingPeriodImplementors = []string{"BillingPeriod"}
+
+func (ec *executionContext) _BillingPeriod(ctx context.Context, sel ast.SelectionSet, obj *model.BillingPeriod) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, billingPeriodImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("BillingPeriod")
+		case "start":
+			out.Values[i] = ec._BillingPeriod_start(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "end":
+			out.Values[i] = ec._BillingPeriod_end(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "current":
+			out.Values[i] = ec._BillingPeriod_current(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38922,8 +42538,7 @@ func (ec *executionContext) _BillingPortalUrl(ctx context.Context, sel ast.Selec
 	fields := graphql.CollectFields(ec.OperationContext, sel, billingPortalUrlImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -38942,14 +42557,10 @@ func (ec *executionContext) _BillingPortalUrl(ctx context.Context, sel ast.Selec
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -38960,8 +42571,7 @@ func (ec *executionContext) _BillingSubscription(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, billingSubscriptionImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39005,14 +42615,10 @@ func (ec *executionContext) _BillingSubscription(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39023,8 +42629,7 @@ func (ec *executionContext) _Bucket(ctx context.Context, sel ast.SelectionSet, o
 	fields := graphql.CollectFields(ec.OperationContext, sel, bucketImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39088,14 +42693,10 @@ func (ec *executionContext) _Bucket(ctx context.Context, sel ast.SelectionSet, o
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39106,8 +42707,7 @@ func (ec *executionContext) _BucketCredentials(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, bucketCredentialsImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39146,14 +42746,10 @@ func (ec *executionContext) _BucketCredentials(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39164,8 +42760,7 @@ func (ec *executionContext) _BucketFolder(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, bucketFolderImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39184,14 +42779,10 @@ func (ec *executionContext) _BucketFolder(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39202,8 +42793,7 @@ func (ec *executionContext) _BucketObject(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, bucketObjectImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39232,14 +42822,10 @@ func (ec *executionContext) _BucketObject(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39250,8 +42836,7 @@ func (ec *executionContext) _BucketObjectListing(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, bucketObjectListingImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39280,14 +42865,10 @@ func (ec *executionContext) _BucketObjectListing(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39298,8 +42879,7 @@ func (ec *executionContext) _BucketSource(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, bucketSourceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39323,14 +42903,10 @@ func (ec *executionContext) _BucketSource(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39341,8 +42917,7 @@ func (ec *executionContext) _Build(ctx context.Context, sel ast.SelectionSet, ob
 	fields := graphql.CollectFields(ec.OperationContext, sel, buildImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39376,14 +42951,10 @@ func (ec *executionContext) _Build(ctx context.Context, sel ast.SelectionSet, ob
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39394,8 +42965,7 @@ func (ec *executionContext) _Capabilities(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, capabilitiesImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39449,14 +43019,10 @@ func (ec *executionContext) _Capabilities(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39467,8 +43033,7 @@ func (ec *executionContext) _ChatAccount(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, chatAccountImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39497,14 +43062,10 @@ func (ec *executionContext) _ChatAccount(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39515,8 +43076,7 @@ func (ec *executionContext) _ChatAccountLink(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, chatAccountLinkImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39545,14 +43105,10 @@ func (ec *executionContext) _ChatAccountLink(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39563,8 +43119,7 @@ func (ec *executionContext) _ChatApp(ctx context.Context, sel ast.SelectionSet, 
 	fields := graphql.CollectFields(ec.OperationContext, sel, chatAppImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39610,81 +43165,17 @@ func (ec *executionContext) _ChatApp(ctx context.Context, sel ast.SelectionSet, 
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "channels":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._ChatApp_channels(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._ChatApp_channels(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "agents":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._ChatApp_agents(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._ChatApp_agents(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -39694,14 +43185,10 @@ func (ec *executionContext) _ChatApp(ctx context.Context, sel ast.SelectionSet, 
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39712,8 +43199,7 @@ func (ec *executionContext) _ChatChannel(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, chatChannelImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39737,14 +43223,10 @@ func (ec *executionContext) _ChatChannel(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39755,8 +43237,7 @@ func (ec *executionContext) _CheckoutSession(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, checkoutSessionImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39775,14 +43256,10 @@ func (ec *executionContext) _CheckoutSession(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39793,8 +43270,7 @@ func (ec *executionContext) _Commit(ctx context.Context, sel ast.SelectionSet, o
 	fields := graphql.CollectFields(ec.OperationContext, sel, commitImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39823,14 +43299,10 @@ func (ec *executionContext) _Commit(ctx context.Context, sel ast.SelectionSet, o
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39841,8 +43313,7 @@ func (ec *executionContext) _ComputeCapability(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, computeCapabilityImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39881,14 +43352,10 @@ func (ec *executionContext) _ComputeCapability(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -39899,8 +43366,7 @@ func (ec *executionContext) _Connector(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, connectorImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -39941,43 +43407,11 @@ func (ec *executionContext) _Connector(ctx context.Context, sel ast.SelectionSet
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "agents":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Connector_agents(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Connector_agents(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -39987,14 +43421,10 @@ func (ec *executionContext) _Connector(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40005,8 +43435,7 @@ func (ec *executionContext) _ConnectorTool(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, connectorToolImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40030,14 +43459,10 @@ func (ec *executionContext) _ConnectorTool(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40048,8 +43473,7 @@ func (ec *executionContext) _CountCapability(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, countCapabilityImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40083,14 +43507,10 @@ func (ec *executionContext) _CountCapability(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40101,8 +43521,7 @@ func (ec *executionContext) _CountUpgrade(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, countUpgradeImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40126,14 +43545,10 @@ func (ec *executionContext) _CountUpgrade(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40144,8 +43559,7 @@ func (ec *executionContext) _CreatedApiToken(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, createdApiTokenImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40169,14 +43583,10 @@ func (ec *executionContext) _CreatedApiToken(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40187,8 +43597,7 @@ func (ec *executionContext) _Database(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40244,195 +43653,35 @@ func (ec *executionContext) _Database(ctx context.Context, sel ast.SelectionSet,
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "allowRules":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Database_allowRules(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Database_allowRules(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "backups":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Database_backups(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Database_backups(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "metrics":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Database_metrics(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Database_metrics(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "connectionLimit":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Database_connectionLimit(ctx, field, obj)
-				if res == graphql.RequiredNull {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Database_connectionLimit(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "queryStatistics":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Database_queryStatistics(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Database_queryStatistics(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -40442,14 +43691,10 @@ func (ec *executionContext) _Database(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40460,8 +43705,7 @@ func (ec *executionContext) _DatabaseAllowRule(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseAllowRuleImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40485,14 +43729,10 @@ func (ec *executionContext) _DatabaseAllowRule(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40503,8 +43743,7 @@ func (ec *executionContext) _DatabaseBackup(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseBackupImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40553,14 +43792,10 @@ func (ec *executionContext) _DatabaseBackup(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40571,8 +43806,7 @@ func (ec *executionContext) _DatabaseBackups(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseBackupsImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40621,14 +43855,10 @@ func (ec *executionContext) _DatabaseBackups(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40639,8 +43869,7 @@ func (ec *executionContext) _DatabaseCapability(ctx context.Context, sel ast.Sel
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseCapabilityImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40679,14 +43908,10 @@ func (ec *executionContext) _DatabaseCapability(ctx context.Context, sel ast.Sel
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40697,8 +43922,7 @@ func (ec *executionContext) _DatabaseColumn(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseColumnImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40732,14 +43956,10 @@ func (ec *executionContext) _DatabaseColumn(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40750,8 +43970,7 @@ func (ec *executionContext) _DatabaseCredentials(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseCredentialsImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40800,14 +44019,10 @@ func (ec *executionContext) _DatabaseCredentials(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40818,8 +44033,7 @@ func (ec *executionContext) _DatabaseMetricSeries(ctx context.Context, sel ast.S
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseMetricSeriesImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40858,14 +44072,10 @@ func (ec *executionContext) _DatabaseMetricSeries(ctx context.Context, sel ast.S
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40876,8 +44086,7 @@ func (ec *executionContext) _DatabaseQueryStatistic(ctx context.Context, sel ast
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseQueryStatisticImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40921,14 +44130,10 @@ func (ec *executionContext) _DatabaseQueryStatistic(ctx context.Context, sel ast
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40939,8 +44144,7 @@ func (ec *executionContext) _DatabaseQueryStatistics(ctx context.Context, sel as
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseQueryStatisticsImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -40969,14 +44173,10 @@ func (ec *executionContext) _DatabaseQueryStatistics(ctx context.Context, sel as
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -40987,8 +44187,7 @@ func (ec *executionContext) _DatabaseSource(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseSourceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41012,14 +44211,10 @@ func (ec *executionContext) _DatabaseSource(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41030,8 +44225,7 @@ func (ec *executionContext) _DatabaseTable(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseTableImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41065,14 +44259,10 @@ func (ec *executionContext) _DatabaseTable(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41083,8 +44273,7 @@ func (ec *executionContext) _DatabaseTableData(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, databaseTableDataImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41113,14 +44302,10 @@ func (ec *executionContext) _DatabaseTableData(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41131,8 +44316,7 @@ func (ec *executionContext) _Deploy(ctx context.Context, sel ast.SelectionSet, o
 	fields := graphql.CollectFields(ec.OperationContext, sel, deployImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41166,14 +44350,10 @@ func (ec *executionContext) _Deploy(ctx context.Context, sel ast.SelectionSet, o
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41184,8 +44364,7 @@ func (ec *executionContext) _Deployment(ctx context.Context, sel ast.SelectionSe
 	fields := graphql.CollectFields(ec.OperationContext, sel, deploymentImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41274,14 +44453,10 @@ func (ec *executionContext) _Deployment(ctx context.Context, sel ast.SelectionSe
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41292,8 +44467,7 @@ func (ec *executionContext) _DetectedService(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, detectedServiceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41337,14 +44511,10 @@ func (ec *executionContext) _DetectedService(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41355,8 +44525,7 @@ func (ec *executionContext) _DnsRecord(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, dnsRecordImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41385,14 +44554,10 @@ func (ec *executionContext) _DnsRecord(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41403,8 +44568,7 @@ func (ec *executionContext) _DnsState(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, dnsStateImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41428,14 +44592,10 @@ func (ec *executionContext) _DnsState(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41446,8 +44606,7 @@ func (ec *executionContext) _EjectArtifact(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, ejectArtifactImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41476,14 +44635,10 @@ func (ec *executionContext) _EjectArtifact(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41494,8 +44649,7 @@ func (ec *executionContext) _Endpoint(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, endpointImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41544,14 +44698,10 @@ func (ec *executionContext) _Endpoint(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41562,8 +44712,7 @@ func (ec *executionContext) _Environment(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, environmentImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41584,233 +44733,41 @@ func (ec *executionContext) _Environment(ctx context.Context, sel ast.SelectionS
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "services":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Environment_services(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Environment_services(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "databases":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Environment_databases(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Environment_databases(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "volumes":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Environment_volumes(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Environment_volumes(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "agents":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Environment_agents(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Environment_agents(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "keyValueStores":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Environment_keyValueStores(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Environment_keyValueStores(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "buckets":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Environment_buckets(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Environment_buckets(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -41820,14 +44777,68 @@ func (ec *executionContext) _Environment(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var environmentUsageImplementors = []string{"EnvironmentUsage"}
+
+func (ec *executionContext) _EnvironmentUsage(ctx context.Context, sel ast.SelectionSet, obj *model.EnvironmentUsage) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, environmentUsageImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("EnvironmentUsage")
+		case "environmentId":
+			out.Values[i] = ec._EnvironmentUsage_environmentId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._EnvironmentUsage_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deletedAt":
+			out.Values[i] = ec._EnvironmentUsage_deletedAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "amountCents":
+			out.Values[i] = ec._EnvironmentUsage_amountCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "daily":
+			out.Values[i] = ec._EnvironmentUsage_daily(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "resources":
+			out.Values[i] = ec._EnvironmentUsage_resources(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41838,8 +44849,7 @@ func (ec *executionContext) _GitHubInstallation(ctx context.Context, sel ast.Sel
 	fields := graphql.CollectFields(ec.OperationContext, sel, gitHubInstallationImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41868,14 +44878,10 @@ func (ec *executionContext) _GitHubInstallation(ctx context.Context, sel ast.Sel
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41886,8 +44892,7 @@ func (ec *executionContext) _GitHubRepository(ctx context.Context, sel ast.Selec
 	fields := graphql.CollectFields(ec.OperationContext, sel, gitHubRepositoryImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41931,14 +44936,10 @@ func (ec *executionContext) _GitHubRepository(ctx context.Context, sel ast.Selec
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -41949,8 +44950,7 @@ func (ec *executionContext) _GitSource(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, gitSourceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -41994,14 +44994,10 @@ func (ec *executionContext) _GitSource(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42012,8 +45008,7 @@ func (ec *executionContext) _HealthCheck(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, healthCheckImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42062,14 +45057,10 @@ func (ec *executionContext) _HealthCheck(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42080,8 +45071,7 @@ func (ec *executionContext) _ImageSearchResult(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, imageSearchResultImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42120,14 +45110,156 @@ func (ec *executionContext) _ImageSearchResult(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var invoiceImplementors = []string{"Invoice"}
+
+func (ec *executionContext) _Invoice(ctx context.Context, sel ast.SelectionSet, obj *model.Invoice) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, invoiceImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Invoice")
+		case "number":
+			out.Values[i] = ec._Invoice_number(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "status":
+			out.Values[i] = ec._Invoice_status(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "issuedAt":
+			out.Values[i] = ec._Invoice_issuedAt(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "paidAt":
+			out.Values[i] = ec._Invoice_paidAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "pdfUrl":
+			out.Values[i] = ec._Invoice_pdfUrl(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "lines":
+			out.Values[i] = ec._Invoice_lines(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "subtotalCents":
+			out.Values[i] = ec._Invoice_subtotalCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "creditCents":
+			out.Values[i] = ec._Invoice_creditCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "totalCents":
+			out.Values[i] = ec._Invoice_totalCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
+var invoiceLineImplementors = []string{"InvoiceLine"}
+
+func (ec *executionContext) _InvoiceLine(ctx context.Context, sel ast.SelectionSet, obj *model.InvoiceLine) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, invoiceLineImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("InvoiceLine")
+		case "kind":
+			out.Values[i] = ec._InvoiceLine_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "plan":
+			out.Values[i] = ec._InvoiceLine_plan(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "proration":
+			out.Values[i] = ec._InvoiceLine_proration(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "periodStart":
+			out.Values[i] = ec._InvoiceLine_periodStart(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "periodEnd":
+			out.Values[i] = ec._InvoiceLine_periodEnd(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "quantity":
+			out.Values[i] = ec._InvoiceLine_quantity(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unit":
+			out.Values[i] = ec._InvoiceLine_unit(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "unitAmountCents":
+			out.Values[i] = ec._InvoiceLine_unitAmountCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amountCents":
+			out.Values[i] = ec._InvoiceLine_amountCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42138,8 +45270,7 @@ func (ec *executionContext) _KeyValueStore(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, keyValueStoreImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42183,14 +45314,10 @@ func (ec *executionContext) _KeyValueStore(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42201,8 +45328,7 @@ func (ec *executionContext) _KeyValueStoreCredentials(ctx context.Context, sel a
 	fields := graphql.CollectFields(ec.OperationContext, sel, keyValueStoreCredentialsImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42241,14 +45367,10 @@ func (ec *executionContext) _KeyValueStoreCredentials(ctx context.Context, sel a
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42259,8 +45381,7 @@ func (ec *executionContext) _KeyValueStoreSource(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, keyValueStoreSourceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42284,14 +45405,10 @@ func (ec *executionContext) _KeyValueStoreSource(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42302,8 +45419,7 @@ func (ec *executionContext) _MetricPoint(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, metricPointImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42327,14 +45443,10 @@ func (ec *executionContext) _MetricPoint(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42345,8 +45457,7 @@ func (ec *executionContext) _MetricSeries(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, metricSeriesImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42380,14 +45491,10 @@ func (ec *executionContext) _MetricSeries(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42398,8 +45505,7 @@ func (ec *executionContext) _ModelProvider(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, modelProviderImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42445,43 +45551,11 @@ func (ec *executionContext) _ModelProvider(ctx context.Context, sel ast.Selectio
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "agents":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._ModelProvider_agents(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._ModelProvider_agents(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -42491,14 +45565,10 @@ func (ec *executionContext) _ModelProvider(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42509,8 +45579,7 @@ func (ec *executionContext) _Mount(ctx context.Context, sel ast.SelectionSet, ob
 	fields := graphql.CollectFields(ec.OperationContext, sel, mountImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -42534,14 +45603,10 @@ func (ec *executionContext) _Mount(ctx context.Context, sel ast.SelectionSet, ob
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -42555,8 +45620,7 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 	})
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		innerCtx := graphql.WithRootFieldContext(ctx, &graphql.RootFieldContext{
 			Object: field.Name,
@@ -42587,9 +45651,16 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
-		case "setAgentChannels":
+		case "setAgentChat":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
-				return ec._Mutation_setAgentChannels(ctx, field)
+				return ec._Mutation_setAgentChat(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "removeAgentChat":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_removeAgentChat(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -42639,6 +45710,41 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		case "stopAgentSession":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_stopAgentSession(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "createAgentTrigger":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_createAgentTrigger(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "updateAgentTrigger":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_updateAgentTrigger(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "setAgentTriggerEnabled":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_setAgentTriggerEnabled(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "replaceAgentTriggerToken":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_replaceAgentTriggerToken(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deleteAgentTrigger":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_deleteAgentTrigger(ctx, field)
 			})
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
@@ -42993,6 +46099,13 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 			if out.Values[i] == graphql.Null {
 				out.Invalids++
 			}
+		case "detectServices":
+			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
+				return ec._Mutation_detectServices(ctx, field)
+			})
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
 		case "addService":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Mutation_addService(ctx, field)
@@ -43247,14 +46360,10 @@ func (ec *executionContext) _Mutation(ctx context.Context, sel ast.SelectionSet)
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -43265,8 +46374,7 @@ func (ec *executionContext) _PlanLimits(ctx context.Context, sel ast.SelectionSe
 	fields := graphql.CollectFields(ec.OperationContext, sel, planLimitsImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -43325,14 +46433,10 @@ func (ec *executionContext) _PlanLimits(ctx context.Context, sel ast.SelectionSe
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -43343,8 +46447,7 @@ func (ec *executionContext) _PlanOffer(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, planOfferImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -43378,14 +46481,10 @@ func (ec *executionContext) _PlanOffer(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -43396,8 +46495,7 @@ func (ec *executionContext) _PlanSelection(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, planSelectionImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -43421,14 +46519,10 @@ func (ec *executionContext) _PlanSelection(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -43439,8 +46533,7 @@ func (ec *executionContext) _Project(ctx context.Context, sel ast.SelectionSet, 
 	fields := graphql.CollectFields(ec.OperationContext, sel, projectImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -43469,14 +46562,68 @@ func (ec *executionContext) _Project(ctx context.Context, sel ast.SelectionSet, 
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var projectUsageImplementors = []string{"ProjectUsage"}
+
+func (ec *executionContext) _ProjectUsage(ctx context.Context, sel ast.SelectionSet, obj *model.ProjectUsage) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, projectUsageImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ProjectUsage")
+		case "projectId":
+			out.Values[i] = ec._ProjectUsage_projectId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._ProjectUsage_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "deletedAt":
+			out.Values[i] = ec._ProjectUsage_deletedAt(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		case "amountCents":
+			out.Values[i] = ec._ProjectUsage_amountCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "daily":
+			out.Values[i] = ec._ProjectUsage_daily(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "environments":
+			out.Values[i] = ec._ProjectUsage_environments(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -43487,8 +46634,7 @@ func (ec *executionContext) _QuantityLimit(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, quantityLimitImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -43517,14 +46663,10 @@ func (ec *executionContext) _QuantityLimit(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -43535,8 +46677,7 @@ func (ec *executionContext) _QuantityUpgrade(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, quantityUpgradeImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -43560,14 +46701,10 @@ func (ec *executionContext) _QuantityUpgrade(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -43581,8 +46718,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 	})
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		innerCtx := graphql.WithRootFieldContext(ctx, &graphql.RootFieldContext{
 			Object: field.Name,
@@ -43593,1105 +46729,317 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		case "__typename":
 			out.Values[i] = graphql.MarshalString("Query")
 		case "agent":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_agent(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_agent(ctx, field)
+				})
 		case "agentModels":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_agentModels(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_agentModels(ctx, field)
+				})
 		case "agentAudit":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_agentAudit(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_agentAudit(ctx, field)
+				})
 		case "agentSession":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_agentSession(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_agentSession(ctx, field)
+				})
 		case "apiTokens":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_apiTokens(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_apiTokens(ctx, field)
+				})
 		case "me":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_me(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_me(ctx, field)
+				})
 		case "subscription":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_subscription(ctx, field)
-				if res == graphql.RequiredNull {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_subscription(ctx, field)
+				})
 		case "usageSummary":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_usageSummary(ctx, field)
-				if res == graphql.RequiredNull {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_usageSummary(ctx, field)
+				})
 		case "plans":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_plans(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_plans(ctx, field)
+				})
+		case "billingPeriods":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_billingPeriods(ctx, field)
+				})
+		case "usage":
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_usage(ctx, field)
+				})
 		case "chatApps":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_chatApps(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_chatApps(ctx, field)
+				})
 		case "chatApp":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_chatApp(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_chatApp(ctx, field)
+				})
 		case "chatChannel":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_chatChannel(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_chatChannel(ctx, field)
+				})
 		case "connectors":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_connectors(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_connectors(ctx, field)
+				})
 		case "connector":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_connector(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_connector(ctx, field)
+				})
 		case "database":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_database(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_database(ctx, field)
+				})
 		case "databaseTables":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_databaseTables(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_databaseTables(ctx, field)
+				})
 		case "databaseTableData":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_databaseTableData(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_databaseTableData(ctx, field)
+				})
 		case "databaseCredentials":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_databaseCredentials(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_databaseCredentials(ctx, field)
+				})
 		case "clientAddress":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_clientAddress(ctx, field)
-				if res == graphql.RequiredNull {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_clientAddress(ctx, field)
+				})
 		case "ejectProject":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_ejectProject(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_ejectProject(ctx, field)
+				})
 		case "environments":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_environments(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_environments(ctx, field)
+				})
 		case "environment":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_environment(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_environment(ctx, field)
+				})
 		case "githubSources":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_githubSources(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_githubSources(ctx, field)
+				})
 		case "githubRepositories":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_githubRepositories(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_githubRepositories(ctx, field)
+				})
 		case "githubConnected":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_githubConnected(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_githubConnected(ctx, field)
+				})
 		case "keyValueStore":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_keyValueStore(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_keyValueStore(ctx, field)
+				})
 		case "keyValueStoreCredentials":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_keyValueStoreCredentials(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_keyValueStoreCredentials(ctx, field)
+				})
 		case "serviceLogs":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_serviceLogs(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_serviceLogs(ctx, field)
+				})
 		case "serviceLogInstances":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_serviceLogInstances(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_serviceLogInstances(ctx, field)
+				})
 		case "serviceLogVolume":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_serviceLogVolume(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_serviceLogVolume(ctx, field)
+				})
 		case "modelProviders":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_modelProviders(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_modelProviders(ctx, field)
+				})
 		case "modelProvider":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_modelProvider(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_modelProvider(ctx, field)
+				})
 		case "bucket":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_bucket(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_bucket(ctx, field)
+				})
 		case "bucketCredentials":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_bucketCredentials(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_bucketCredentials(ctx, field)
+				})
 		case "bucketObjects":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_bucketObjects(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_bucketObjects(ctx, field)
+				})
 		case "bucketObjectDownloadUrl":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_bucketObjectDownloadUrl(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_bucketObjectDownloadUrl(ctx, field)
+				})
 		case "projects":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_projects(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_projects(ctx, field)
+				})
 		case "project":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_project(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_project(ctx, field)
+				})
 		case "searchImages":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_searchImages(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_searchImages(ctx, field)
+				})
 		case "build":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_build(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_build(ctx, field)
+				})
 		case "deployment":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_deployment(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_deployment(ctx, field)
+				})
 		case "service":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_service(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_service(ctx, field)
+				})
 		case "detectServices":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_detectServices(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_detectServices(ctx, field)
+				})
 		case "repositoryBranches":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_repositoryBranches(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_repositoryBranches(ctx, field)
+				})
 		case "availableVariables":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_availableVariables(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_availableVariables(ctx, field)
+				})
 		case "sharedVariables":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_sharedVariables(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_sharedVariables(ctx, field)
+				})
 		case "serviceVariables":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_serviceVariables(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_serviceVariables(ctx, field)
+				})
 		case "volume":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_volume(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_volume(ctx, field)
+				})
 		case "workspace":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_workspace(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_workspace(ctx, field)
+				})
 		case "workspaces":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Query_workspaces(ctx, field)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			rrm := func(ctx context.Context) graphql.Marshaler {
-				return ec.OperationContext.RootResolverMiddleware(ctx,
-					func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return rrm(innerCtx) })
+			out.ResolveRootConcurrently(innerCtx, ec.OperationContext, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Query_workspaces(ctx, field)
+				})
 		case "__type":
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___type(ctx, field)
@@ -44703,7 +47051,7 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 			out.Values[i] = ec.OperationContext.RootResolverMiddleware(innerCtx, func(ctx context.Context) (res graphql.Marshaler) {
 				return ec._Query___schema(ctx, field)
 			})
-			if out.Values[i] == graphql.RequiredNull {
+			if out.Values[i] == graphql.Null {
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		default:
@@ -44715,14 +47063,10 @@ func (ec *executionContext) _Query(ctx context.Context, sel ast.SelectionSet) gr
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -44733,8 +47077,7 @@ func (ec *executionContext) _QueryResult(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, queryResultImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -44763,14 +47106,10 @@ func (ec *executionContext) _QueryResult(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -44781,8 +47120,7 @@ func (ec *executionContext) _Release(ctx context.Context, sel ast.SelectionSet, 
 	fields := graphql.CollectFields(ec.OperationContext, sel, releaseImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -44841,14 +47179,10 @@ func (ec *executionContext) _Release(ctx context.Context, sel ast.SelectionSet, 
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -44859,8 +47193,7 @@ func (ec *executionContext) _ReleaseTrigger(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, releaseTriggerImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -44884,14 +47217,10 @@ func (ec *executionContext) _ReleaseTrigger(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -44902,8 +47231,7 @@ func (ec *executionContext) _ReplicaCount(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, replicaCountImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -44927,14 +47255,63 @@ func (ec *executionContext) _ReplicaCount(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	return out
+}
+
+var resourceUsageImplementors = []string{"ResourceUsage"}
+
+func (ec *executionContext) _ResourceUsage(ctx context.Context, sel ast.SelectionSet, obj *model.ResourceUsage) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, resourceUsageImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("ResourceUsage")
+		case "resourceId":
+			out.Values[i] = ec._ResourceUsage_resourceId(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "name":
+			out.Values[i] = ec._ResourceUsage_name(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "kind":
+			out.Values[i] = ec._ResourceUsage_kind(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "amountCents":
+			out.Values[i] = ec._ResourceUsage_amountCents(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "daily":
+			out.Values[i] = ec._ResourceUsage_daily(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -44945,8 +47322,7 @@ func (ec *executionContext) _Resources(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, resourcesImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -44970,14 +47346,10 @@ func (ec *executionContext) _Resources(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -44988,8 +47360,7 @@ func (ec *executionContext) _RestoreDatabaseResult(ctx context.Context, sel ast.
 	fields := graphql.CollectFields(ec.OperationContext, sel, restoreDatabaseResultImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45013,14 +47384,10 @@ func (ec *executionContext) _RestoreDatabaseResult(ctx context.Context, sel ast.
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45031,8 +47398,7 @@ func (ec *executionContext) _Rollout(ctx context.Context, sel ast.SelectionSet, 
 	fields := graphql.CollectFields(ec.OperationContext, sel, rolloutImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45071,14 +47437,10 @@ func (ec *executionContext) _Rollout(ctx context.Context, sel ast.SelectionSet, 
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45089,8 +47451,7 @@ func (ec *executionContext) _Scan(ctx context.Context, sel ast.SelectionSet, obj
 	fields := graphql.CollectFields(ec.OperationContext, sel, scanImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45134,14 +47495,10 @@ func (ec *executionContext) _Scan(ctx context.Context, sel ast.SelectionSet, obj
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45152,8 +47509,7 @@ func (ec *executionContext) _SecretFinding(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, secretFindingImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45207,14 +47563,10 @@ func (ec *executionContext) _SecretFinding(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45225,8 +47577,7 @@ func (ec *executionContext) _SecretScanReport(ctx context.Context, sel ast.Selec
 	fields := graphql.CollectFields(ec.OperationContext, sel, secretScanReportImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45255,14 +47606,10 @@ func (ec *executionContext) _SecretScanReport(ctx context.Context, sel ast.Selec
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45273,8 +47620,7 @@ func (ec *executionContext) _Service(ctx context.Context, sel ast.SelectionSet, 
 	fields := graphql.CollectFields(ec.OperationContext, sel, serviceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45310,43 +47656,11 @@ func (ec *executionContext) _Service(ctx context.Context, sel ast.SelectionSet, 
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "endpoints":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_endpoints(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_endpoints(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "sourceUrl":
 			out.Values[i] = ec._Service_sourceUrl(ctx, field, obj)
 			if out.Values[i] == graphql.Null {
@@ -45383,43 +47697,11 @@ func (ec *executionContext) _Service(ctx context.Context, sel ast.SelectionSet, 
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "defaultCommand":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_defaultCommand(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_defaultCommand(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "healthCheck":
 			out.Values[i] = ec._Service_healthCheck(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -45436,195 +47718,35 @@ func (ec *executionContext) _Service(ctx context.Context, sel ast.SelectionSet, 
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "deployments":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_deployments(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_deployments(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "builds":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_builds(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_builds(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "releases":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_releases(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_releases(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "latestRelease":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_latestRelease(ctx, field, obj)
-				if res == graphql.RequiredNull {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_latestRelease(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "metrics":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_metrics(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_metrics(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "lastDeployedAt":
 			out.Values[i] = ec._Service_lastDeployedAt(ctx, field, obj)
 			if out.Values[i] == graphql.RequiredNull {
@@ -45636,81 +47758,17 @@ func (ec *executionContext) _Service(ctx context.Context, sel ast.SelectionSet, 
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "secretScanReport":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_secretScanReport(ctx, field, obj)
-				if res == graphql.RequiredNull {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_secretScanReport(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		case "vulnerabilityReport":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Service_vulnerabilityReport(ctx, field, obj)
-				if res == graphql.RequiredNull {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, false,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Service_vulnerabilityReport(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -45720,14 +47778,10 @@ func (ec *executionContext) _Service(ctx context.Context, sel ast.SelectionSet, 
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45738,8 +47792,7 @@ func (ec *executionContext) _ServiceLogEntry(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, serviceLogEntryImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45778,14 +47831,10 @@ func (ec *executionContext) _ServiceLogEntry(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45796,8 +47845,7 @@ func (ec *executionContext) _ServiceLogInstance(ctx context.Context, sel ast.Sel
 	fields := graphql.CollectFields(ec.OperationContext, sel, serviceLogInstanceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45836,14 +47884,10 @@ func (ec *executionContext) _ServiceLogInstance(ctx context.Context, sel ast.Sel
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45854,8 +47898,7 @@ func (ec *executionContext) _ServiceLogVolume(ctx context.Context, sel ast.Selec
 	fields := graphql.CollectFields(ec.OperationContext, sel, serviceLogVolumeImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45884,14 +47927,10 @@ func (ec *executionContext) _ServiceLogVolume(ctx context.Context, sel ast.Selec
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45902,8 +47941,7 @@ func (ec *executionContext) _ServiceVariable(ctx context.Context, sel ast.Select
 	fields := graphql.CollectFields(ec.OperationContext, sel, serviceVariableImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45932,14 +47970,10 @@ func (ec *executionContext) _ServiceVariable(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45950,8 +47984,7 @@ func (ec *executionContext) _SharedSource(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, sharedSourceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -45970,14 +48003,10 @@ func (ec *executionContext) _SharedSource(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -45988,8 +48017,7 @@ func (ec *executionContext) _SharedVariable(ctx context.Context, sel ast.Selecti
 	fields := graphql.CollectFields(ec.OperationContext, sel, sharedVariableImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46013,14 +48041,10 @@ func (ec *executionContext) _SharedVariable(ctx context.Context, sel ast.Selecti
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46031,8 +48055,7 @@ func (ec *executionContext) _StorageCapability(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, storageCapabilityImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46061,14 +48084,10 @@ func (ec *executionContext) _StorageCapability(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46103,14 +48122,61 @@ func (ec *executionContext) _Subscription(ctx context.Context, sel ast.Selection
 	}
 }
 
+var usageImplementors = []string{"Usage"}
+
+func (ec *executionContext) _Usage(ctx context.Context, sel ast.SelectionSet, obj *model.Usage) graphql.Marshaler {
+	fields := graphql.CollectFields(ec.OperationContext, sel, usageImplementors)
+
+	out := graphql.NewFieldSet(fields)
+	deferred := graphql.NewDeferredGroup(ctx)
+	for i, field := range fields {
+		switch field.Name {
+		case "__typename":
+			out.Values[i] = graphql.MarshalString("Usage")
+		case "period":
+			out.Values[i] = ec._Usage_period(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "measuredUntil":
+			out.Values[i] = ec._Usage_measuredUntil(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "projects":
+			out.Values[i] = ec._Usage_projects(ctx, field, obj)
+			if out.Values[i] == graphql.Null {
+				out.Invalids++
+			}
+		case "invoice":
+			out.Values[i] = ec._Usage_invoice(ctx, field, obj)
+			if out.Values[i] == graphql.RequiredNull {
+				out.Invalids++
+			}
+		default:
+			panic("unknown field " + strconv.Quote(field.Name))
+		}
+	}
+	out.Dispatch(ctx)
+	if out.Invalids > 0 {
+		return graphql.Null
+	}
+
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
+
+	return out
+}
+
 var usageSummaryImplementors = []string{"UsageSummary"}
 
 func (ec *executionContext) _UsageSummary(ctx context.Context, sel ast.SelectionSet, obj *model.UsageSummary) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, usageSummaryImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46139,14 +48205,10 @@ func (ec *executionContext) _UsageSummary(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46157,8 +48219,7 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 	fields := graphql.CollectFields(ec.OperationContext, sel, userImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46184,43 +48245,11 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "chatAccounts":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._User_chatAccounts(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._User_chatAccounts(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -46230,14 +48259,10 @@ func (ec *executionContext) _User(ctx context.Context, sel ast.SelectionSet, obj
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46248,8 +48273,7 @@ func (ec *executionContext) _Variable(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, variableImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46283,14 +48307,10 @@ func (ec *executionContext) _Variable(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46301,8 +48321,7 @@ func (ec *executionContext) _Volume(ctx context.Context, sel ast.SelectionSet, o
 	fields := graphql.CollectFields(ec.OperationContext, sel, volumeImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46328,43 +48347,11 @@ func (ec *executionContext) _Volume(ctx context.Context, sel ast.SelectionSet, o
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "metrics":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Volume_metrics(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Volume_metrics(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -46374,14 +48361,10 @@ func (ec *executionContext) _Volume(ctx context.Context, sel ast.SelectionSet, o
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46392,8 +48375,7 @@ func (ec *executionContext) _Vulnerability(ctx context.Context, sel ast.Selectio
 	fields := graphql.CollectFields(ec.OperationContext, sel, vulnerabilityImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46442,14 +48424,10 @@ func (ec *executionContext) _Vulnerability(ctx context.Context, sel ast.Selectio
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46460,8 +48438,7 @@ func (ec *executionContext) _VulnerabilityReport(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, vulnerabilityReportImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46490,14 +48467,10 @@ func (ec *executionContext) _VulnerabilityReport(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46508,8 +48481,7 @@ func (ec *executionContext) _VulnerabilitySummary(ctx context.Context, sel ast.S
 	fields := graphql.CollectFields(ec.OperationContext, sel, vulnerabilitySummaryImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46553,14 +48525,10 @@ func (ec *executionContext) _VulnerabilitySummary(ctx context.Context, sel ast.S
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46571,8 +48539,7 @@ func (ec *executionContext) _VulnerablePackage(ctx context.Context, sel ast.Sele
 	fields := graphql.CollectFields(ec.OperationContext, sel, vulnerablePackageImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46606,14 +48573,10 @@ func (ec *executionContext) _VulnerablePackage(ctx context.Context, sel ast.Sele
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46624,8 +48587,7 @@ func (ec *executionContext) _Workspace(ctx context.Context, sel ast.SelectionSet
 	fields := graphql.CollectFields(ec.OperationContext, sel, workspaceImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46656,43 +48618,11 @@ func (ec *executionContext) _Workspace(ctx context.Context, sel ast.SelectionSet
 				atomic.AddUint32(&out.Invalids, 1)
 			}
 		case "capabilities":
-			field := field
-
-			innerFunc := func(ctx context.Context, fs *graphql.FieldSet) (res graphql.Marshaler) {
-				defer func() {
-					if r := recover(); r != nil {
-						ec.Error(ctx, ec.Recover(ctx, r))
-					}
-				}()
-				res = ec._Workspace_capabilities(ctx, field, obj)
-				if res == graphql.Null {
-					atomic.AddUint32(&fs.Invalids, 1)
-				}
-				return res
-			}
-
-			if field.IsDeferred() {
-				deferredFieldSet.AddField(field)
-				fieldIndex := len(deferredFieldSet.Values) - 1
-				deferredFieldSet.Concurrently(fieldIndex, func(ctx context.Context) graphql.Marshaler {
-					return innerFunc(ctx, deferredFieldSet)
+			out.ResolveConcurrently(ec.OperationContext, &deferred, i,
+				true, true,
+				func(ctx context.Context) graphql.Marshaler {
+					return ec._Workspace_capabilities(ctx, field, obj)
 				})
-
-				for _, deferrable := range field.Deferrables {
-					view, ok := deferLabelToView[deferrable.Label]
-					if !ok {
-						view = deferredFieldSet.NewView()
-						deferLabelToView[deferrable.Label] = view
-					}
-					view.AddIndices(fieldIndex)
-				}
-
-				// don't run the out.Concurrently() call below
-				out.Values[i] = graphql.Null
-				continue
-			}
-
-			out.Concurrently(i, func(ctx context.Context) graphql.Marshaler { return innerFunc(ctx, out) })
 		default:
 			panic("unknown field " + strconv.Quote(field.Name))
 		}
@@ -46702,26 +48632,21 @@ func (ec *executionContext) _Workspace(ctx context.Context, sel ast.SelectionSet
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
 
-var workspaceMemberImplementors = []string{"WorkspaceMember"}
+var workspaceMemberImplementors = []string{"WorkspaceMember", "AgentActor"}
 
 func (ec *executionContext) _WorkspaceMember(ctx context.Context, sel ast.SelectionSet, obj *model.WorkspaceMember) graphql.Marshaler {
 	fields := graphql.CollectFields(ec.OperationContext, sel, workspaceMemberImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46755,14 +48680,10 @@ func (ec *executionContext) _WorkspaceMember(ctx context.Context, sel ast.Select
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46773,8 +48694,7 @@ func (ec *executionContext) _WorkspaceMembership(ctx context.Context, sel ast.Se
 	fields := graphql.CollectFields(ec.OperationContext, sel, workspaceMembershipImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46798,14 +48718,10 @@ func (ec *executionContext) _WorkspaceMembership(ctx context.Context, sel ast.Se
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46816,8 +48732,7 @@ func (ec *executionContext) ___Directive(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, __DirectiveImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46856,14 +48771,10 @@ func (ec *executionContext) ___Directive(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46874,8 +48785,7 @@ func (ec *executionContext) ___EnumValue(ctx context.Context, sel ast.SelectionS
 	fields := graphql.CollectFields(ec.OperationContext, sel, __EnumValueImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46909,14 +48819,10 @@ func (ec *executionContext) ___EnumValue(ctx context.Context, sel ast.SelectionS
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46927,8 +48833,7 @@ func (ec *executionContext) ___Field(ctx context.Context, sel ast.SelectionSet, 
 	fields := graphql.CollectFields(ec.OperationContext, sel, __FieldImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -46972,14 +48877,10 @@ func (ec *executionContext) ___Field(ctx context.Context, sel ast.SelectionSet, 
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -46990,8 +48891,7 @@ func (ec *executionContext) ___InputValue(ctx context.Context, sel ast.Selection
 	fields := graphql.CollectFields(ec.OperationContext, sel, __InputValueImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -47035,14 +48935,10 @@ func (ec *executionContext) ___InputValue(ctx context.Context, sel ast.Selection
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -47053,8 +48949,7 @@ func (ec *executionContext) ___Schema(ctx context.Context, sel ast.SelectionSet,
 	fields := graphql.CollectFields(ec.OperationContext, sel, __SchemaImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -47098,14 +48993,10 @@ func (ec *executionContext) ___Schema(ctx context.Context, sel ast.SelectionSet,
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -47116,8 +49007,7 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 	fields := graphql.CollectFields(ec.OperationContext, sel, __TypeImplementors)
 
 	out := graphql.NewFieldSet(fields)
-	deferredFieldSet := graphql.NewFieldSet(nil)
-	deferLabelToView := make(map[string]*graphql.FieldSetView)
+	deferred := graphql.NewDeferredGroup(ctx)
 	for i, field := range fields {
 		switch field.Name {
 		case "__typename":
@@ -47186,14 +49076,10 @@ func (ec *executionContext) ___Type(ctx context.Context, sel ast.SelectionSet, o
 		return graphql.Null
 	}
 
-	atomic.AddInt32(&ec.Deferred, int32(min(len(deferLabelToView), math.MaxInt32)))
-
-	ec.ProcessDeferredGroup(graphql.DeferredGroup{
-		Defers:   deferLabelToView,
-		Path:     graphql.GetPath(ctx),
-		FieldSet: deferredFieldSet,
-		Context:  ctx,
-	})
+	if n := len(deferred.Defers); n > 0 {
+		atomic.AddInt32(&ec.Deferred, int32(min(n, math.MaxInt32)))
+		ec.ProcessDeferredGroup(deferred)
+	}
 
 	return out
 }
@@ -47229,9 +49115,7 @@ func (ec *executionContext) marshalNAgent2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋs
 
 func (ec *executionContext) marshalNAgent2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgent(ctx context.Context, sel ast.SelectionSet, v *model.Agent) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Agent!")
 		return graphql.Null
 	}
 	return ec._Agent(ctx, sel, v)
@@ -47295,45 +49179,6 @@ func (ec *executionContext) unmarshalNAgentAuditResult2githubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNAgentAuditResult2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentAuditResult(ctx context.Context, sel ast.SelectionSet, v model.AgentAuditResult) graphql.Marshaler {
 	return v
-}
-
-func (ec *executionContext) marshalNAgentChannel2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannel(ctx context.Context, sel ast.SelectionSet, v model.AgentChannel) graphql.Marshaler {
-	return ec._AgentChannel(ctx, sel, &v)
-}
-
-func (ec *executionContext) marshalNAgentChannel2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannelᚄ(ctx context.Context, sel ast.SelectionSet, v []model.AgentChannel) graphql.Marshaler {
-	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
-		fc := graphql.GetFieldContext(ctx)
-		fc.Result = &v[i]
-		return ec.marshalNAgentChannel2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannel(ctx, sel, v[i])
-	})
-
-	for _, e := range ret {
-		if e == graphql.Null {
-			return graphql.Null
-		}
-	}
-
-	return ret
-}
-
-func (ec *executionContext) unmarshalNAgentChannelInput2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannelInput(ctx context.Context, v any) (model.AgentChannelInput, error) {
-	res, err := ec.unmarshalInputAgentChannelInput(ctx, v)
-	return res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) unmarshalNAgentChannelInput2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannelInputᚄ(ctx context.Context, v any) ([]model.AgentChannelInput, error) {
-	vSlice := graphql.CoerceList(v)
-	var err error
-	res := make([]model.AgentChannelInput, len(vSlice))
-	for i := range vSlice {
-		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
-		res[i], err = ec.unmarshalNAgentChannelInput2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChannelInput(ctx, vSlice[i])
-		if err != nil {
-			return nil, err
-		}
-	}
-	return res, nil
 }
 
 func (ec *executionContext) marshalNAgentConnector2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentConnector(ctx context.Context, sel ast.SelectionSet, v model.AgentConnector) graphql.Marshaler {
@@ -47407,9 +49252,7 @@ func (ec *executionContext) marshalNAgentModel2ᚕgithubᚗcomᚋzeitlosᚋlucit
 
 func (ec *executionContext) marshalNAgentModel2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentModel(ctx context.Context, sel ast.SelectionSet, v *model.AgentModel) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "AgentModel!")
 		return graphql.Null
 	}
 	return ec._AgentModel(ctx, sel, v)
@@ -47452,9 +49295,7 @@ func (ec *executionContext) marshalNAgentSession2ᚕgithubᚗcomᚋzeitlosᚋluc
 
 func (ec *executionContext) marshalNAgentSession2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentSession(ctx context.Context, sel ast.SelectionSet, v *model.AgentSession) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "AgentSession!")
 		return graphql.Null
 	}
 	return ec._AgentSession(ctx, sel, v)
@@ -47462,9 +49303,7 @@ func (ec *executionContext) marshalNAgentSession2ᚖgithubᚗcomᚋzeitlosᚋluc
 
 func (ec *executionContext) marshalNAgentSessionEvent2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentSessionEvent(ctx context.Context, sel ast.SelectionSet, v model.AgentSessionEvent) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "AgentSessionEvent!")
 		return graphql.Null
 	}
 	return ec._AgentSessionEvent(ctx, sel, v)
@@ -47506,6 +49345,14 @@ func (ec *executionContext) marshalNAgentSessionStatus2githubᚗcomᚋzeitlosᚋ
 	return v
 }
 
+func (ec *executionContext) marshalNAgentSessionUpdate2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentSessionUpdate(ctx context.Context, sel ast.SelectionSet, v model.AgentSessionUpdate) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "AgentSessionUpdate!")
+		return graphql.Null
+	}
+	return ec._AgentSessionUpdate(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalNAgentStatus2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentStatus(ctx context.Context, v any) (model.AgentStatus, error) {
 	var res model.AgentStatus
 	err := res.UnmarshalGQL(v)
@@ -47524,6 +49371,67 @@ func (ec *executionContext) unmarshalNAgentToolCallStatus2githubᚗcomᚋzeitlos
 
 func (ec *executionContext) marshalNAgentToolCallStatus2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentToolCallStatus(ctx context.Context, sel ast.SelectionSet, v model.AgentToolCallStatus) graphql.Marshaler {
 	return v
+}
+
+func (ec *executionContext) marshalNAgentTrigger2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTrigger(ctx context.Context, sel ast.SelectionSet, v model.AgentTrigger) graphql.Marshaler {
+	return ec._AgentTrigger(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNAgentTrigger2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerᚄ(ctx context.Context, sel ast.SelectionSet, v []model.AgentTrigger) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNAgentTrigger2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTrigger(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNAgentTrigger2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTrigger(ctx context.Context, sel ast.SelectionSet, v *model.AgentTrigger) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "AgentTrigger!")
+		return graphql.Null
+	}
+	return ec._AgentTrigger(ctx, sel, v)
+}
+
+func (ec *executionContext) unmarshalNAgentTriggerID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentTriggerID(ctx context.Context, v any) (platform.AgentTriggerID, error) {
+	var res platform.AgentTriggerID
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNAgentTriggerID2githubᚗcomᚋzeitlosᚋlucityᚋpkgᚋplatformᚐAgentTriggerID(ctx context.Context, sel ast.SelectionSet, v platform.AgentTriggerID) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNAgentTriggerInput2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerInput(ctx context.Context, v any) (model.AgentTriggerInput, error) {
+	res, err := ec.unmarshalInputAgentTriggerInput(ctx, v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) unmarshalNAgentTriggerSource2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerSource(ctx context.Context, v any) (model.AgentTriggerSource, error) {
+	var res model.AgentTriggerSource
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNAgentTriggerSource2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerSource(ctx context.Context, sel ast.SelectionSet, v model.AgentTriggerSource) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) marshalNAgentTriggerWithToken2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTriggerWithToken(ctx context.Context, sel ast.SelectionSet, v *model.AgentTriggerWithToken) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "AgentTriggerWithToken!")
+		return graphql.Null
+	}
+	return ec._AgentTriggerWithToken(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalNAgentTurnEndReason2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentTurnEndReason(ctx context.Context, v any) (model.AgentTurnEndReason, error) {
@@ -47558,9 +49466,7 @@ func (ec *executionContext) marshalNApiToken2ᚕgithubᚗcomᚋzeitlosᚋlucity�
 
 func (ec *executionContext) marshalNApiToken2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAPIToken(ctx context.Context, sel ast.SelectionSet, v *model.APIToken) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ApiToken!")
 		return graphql.Null
 	}
 	return ec._ApiToken(ctx, sel, v)
@@ -47608,19 +49514,43 @@ func (ec *executionContext) marshalNBackupTrigger2githubᚗcomᚋzeitlosᚋlucit
 
 func (ec *executionContext) marshalNBasicCapability2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBasicCapability(ctx context.Context, sel ast.SelectionSet, v *model.BasicCapability) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "BasicCapability!")
 		return graphql.Null
 	}
 	return ec._BasicCapability(ctx, sel, v)
 }
 
+func (ec *executionContext) marshalNBillingPeriod2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingPeriod(ctx context.Context, sel ast.SelectionSet, v model.BillingPeriod) graphql.Marshaler {
+	return ec._BillingPeriod(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNBillingPeriod2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingPeriodᚄ(ctx context.Context, sel ast.SelectionSet, v []model.BillingPeriod) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNBillingPeriod2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingPeriod(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) marshalNBillingPeriod2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingPeriod(ctx context.Context, sel ast.SelectionSet, v *model.BillingPeriod) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "BillingPeriod!")
+		return graphql.Null
+	}
+	return ec._BillingPeriod(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalNBillingPortalUrl2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingPortalURL(ctx context.Context, sel ast.SelectionSet, v *model.BillingPortalURL) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "BillingPortalUrl!")
 		return graphql.Null
 	}
 	return ec._BillingPortalUrl(ctx, sel, v)
@@ -47628,9 +49558,7 @@ func (ec *executionContext) marshalNBillingPortalUrl2ᚖgithubᚗcomᚋzeitlos�
 
 func (ec *executionContext) marshalNBillingSubscription2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBillingSubscription(ctx context.Context, sel ast.SelectionSet, v *model.BillingSubscription) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "BillingSubscription!")
 		return graphql.Null
 	}
 	return ec._BillingSubscription(ctx, sel, v)
@@ -47645,9 +49573,7 @@ func (ec *executionContext) marshalNBoolean2bool(ctx context.Context, sel ast.Se
 	_ = sel
 	res := graphql.MarshalBoolean(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "Boolean!")
 	}
 	return res
 }
@@ -47674,9 +49600,7 @@ func (ec *executionContext) marshalNBucket2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋ
 
 func (ec *executionContext) marshalNBucket2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBucket(ctx context.Context, sel ast.SelectionSet, v *model.Bucket) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Bucket!")
 		return graphql.Null
 	}
 	return ec._Bucket(ctx, sel, v)
@@ -47684,9 +49608,7 @@ func (ec *executionContext) marshalNBucket2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋ
 
 func (ec *executionContext) marshalNBucketCredentials2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBucketCredentials(ctx context.Context, sel ast.SelectionSet, v *model.BucketCredentials) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "BucketCredentials!")
 		return graphql.Null
 	}
 	return ec._BucketCredentials(ctx, sel, v)
@@ -47744,9 +49666,7 @@ func (ec *executionContext) marshalNBucketObject2ᚕgithubᚗcomᚋzeitlosᚋluc
 
 func (ec *executionContext) marshalNBucketObjectListing2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBucketObjectListing(ctx context.Context, sel ast.SelectionSet, v *model.BucketObjectListing) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "BucketObjectListing!")
 		return graphql.Null
 	}
 	return ec._BucketObjectListing(ctx, sel, v)
@@ -47784,9 +49704,7 @@ func (ec *executionContext) marshalNBuild2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋs
 
 func (ec *executionContext) marshalNBuild2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐBuild(ctx context.Context, sel ast.SelectionSet, v *model.Build) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Build!")
 		return graphql.Null
 	}
 	return ec._Build(ctx, sel, v)
@@ -47814,9 +49732,7 @@ func (ec *executionContext) marshalNBuildStatus2githubᚗcomᚋzeitlosᚋlucity�
 
 func (ec *executionContext) marshalNCapabilities2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐCapabilities(ctx context.Context, sel ast.SelectionSet, v *model.Capabilities) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Capabilities!")
 		return graphql.Null
 	}
 	return ec._Capabilities(ctx, sel, v)
@@ -47844,9 +49760,7 @@ func (ec *executionContext) marshalNChatAccount2ᚕgithubᚗcomᚋzeitlosᚋluci
 
 func (ec *executionContext) marshalNChatAccountLink2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐChatAccountLink(ctx context.Context, sel ast.SelectionSet, v *model.ChatAccountLink) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ChatAccountLink!")
 		return graphql.Null
 	}
 	return ec._ChatAccountLink(ctx, sel, v)
@@ -47874,9 +49788,7 @@ func (ec *executionContext) marshalNChatApp2ᚕgithubᚗcomᚋzeitlosᚋlucity�
 
 func (ec *executionContext) marshalNChatApp2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐChatApp(ctx context.Context, sel ast.SelectionSet, v *model.ChatApp) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ChatApp!")
 		return graphql.Null
 	}
 	return ec._ChatApp(ctx, sel, v)
@@ -47924,9 +49836,7 @@ func (ec *executionContext) marshalNChatChannel2ᚕgithubᚗcomᚋzeitlosᚋluci
 
 func (ec *executionContext) marshalNChatChannel2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐChatChannel(ctx context.Context, sel ast.SelectionSet, v *model.ChatChannel) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ChatChannel!")
 		return graphql.Null
 	}
 	return ec._ChatChannel(ctx, sel, v)
@@ -47934,9 +49844,7 @@ func (ec *executionContext) marshalNChatChannel2ᚖgithubᚗcomᚋzeitlosᚋluci
 
 func (ec *executionContext) marshalNCheckoutSession2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐCheckoutSession(ctx context.Context, sel ast.SelectionSet, v *model.CheckoutSession) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "CheckoutSession!")
 		return graphql.Null
 	}
 	return ec._CheckoutSession(ctx, sel, v)
@@ -47944,9 +49852,7 @@ func (ec *executionContext) marshalNCheckoutSession2ᚖgithubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNCommit2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐCommit(ctx context.Context, sel ast.SelectionSet, v *model.Commit) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Commit!")
 		return graphql.Null
 	}
 	return ec._Commit(ctx, sel, v)
@@ -47954,9 +49860,7 @@ func (ec *executionContext) marshalNCommit2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋ
 
 func (ec *executionContext) marshalNComputeCapability2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐComputeCapability(ctx context.Context, sel ast.SelectionSet, v *model.ComputeCapability) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ComputeCapability!")
 		return graphql.Null
 	}
 	return ec._ComputeCapability(ctx, sel, v)
@@ -47984,9 +49888,7 @@ func (ec *executionContext) marshalNConnector2ᚕgithubᚗcomᚋzeitlosᚋlucity
 
 func (ec *executionContext) marshalNConnector2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐConnector(ctx context.Context, sel ast.SelectionSet, v *model.Connector) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Connector!")
 		return graphql.Null
 	}
 	return ec._Connector(ctx, sel, v)
@@ -48024,9 +49926,7 @@ func (ec *executionContext) marshalNConnectorTool2ᚕgithubᚗcomᚋzeitlosᚋlu
 
 func (ec *executionContext) marshalNCountCapability2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐCountCapability(ctx context.Context, sel ast.SelectionSet, v *model.CountCapability) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "CountCapability!")
 		return graphql.Null
 	}
 	return ec._CountCapability(ctx, sel, v)
@@ -48089,9 +49989,7 @@ func (ec *executionContext) unmarshalNCreateWorkspaceCheckoutInput2githubᚗcom�
 
 func (ec *executionContext) marshalNCreatedApiToken2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐCreatedAPIToken(ctx context.Context, sel ast.SelectionSet, v *model.CreatedAPIToken) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "CreatedApiToken!")
 		return graphql.Null
 	}
 	return ec._CreatedApiToken(ctx, sel, v)
@@ -48129,9 +50027,7 @@ func (ec *executionContext) marshalNDatabase2ᚕgithubᚗcomᚋzeitlosᚋlucity�
 
 func (ec *executionContext) marshalNDatabase2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDatabase(ctx context.Context, sel ast.SelectionSet, v *model.Database) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Database!")
 		return graphql.Null
 	}
 	return ec._Database(ctx, sel, v)
@@ -48184,9 +50080,7 @@ func (ec *executionContext) marshalNDatabaseBackup2ᚕgithubᚗcomᚋzeitlosᚋl
 
 func (ec *executionContext) marshalNDatabaseBackup2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDatabaseBackup(ctx context.Context, sel ast.SelectionSet, v *model.DatabaseBackup) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "DatabaseBackup!")
 		return graphql.Null
 	}
 	return ec._DatabaseBackup(ctx, sel, v)
@@ -48194,9 +50088,7 @@ func (ec *executionContext) marshalNDatabaseBackup2ᚖgithubᚗcomᚋzeitlosᚋl
 
 func (ec *executionContext) marshalNDatabaseBackups2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDatabaseBackups(ctx context.Context, sel ast.SelectionSet, v *model.DatabaseBackups) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "DatabaseBackups!")
 		return graphql.Null
 	}
 	return ec._DatabaseBackups(ctx, sel, v)
@@ -48204,9 +50096,7 @@ func (ec *executionContext) marshalNDatabaseBackups2ᚖgithubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNDatabaseCapability2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDatabaseCapability(ctx context.Context, sel ast.SelectionSet, v *model.DatabaseCapability) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "DatabaseCapability!")
 		return graphql.Null
 	}
 	return ec._DatabaseCapability(ctx, sel, v)
@@ -48344,9 +50234,7 @@ func (ec *executionContext) marshalNDatabaseQueryStatistic2ᚕgithubᚗcomᚋzei
 
 func (ec *executionContext) marshalNDatabaseQueryStatistics2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDatabaseQueryStatistics(ctx context.Context, sel ast.SelectionSet, v *model.DatabaseQueryStatistics) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "DatabaseQueryStatistics!")
 		return graphql.Null
 	}
 	return ec._DatabaseQueryStatistics(ctx, sel, v)
@@ -48384,9 +50272,7 @@ func (ec *executionContext) marshalNDatabaseTable2ᚕgithubᚗcomᚋzeitlosᚋlu
 
 func (ec *executionContext) marshalNDatabaseTableData2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDatabaseTableData(ctx context.Context, sel ast.SelectionSet, v *model.DatabaseTableData) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "DatabaseTableData!")
 		return graphql.Null
 	}
 	return ec._DatabaseTableData(ctx, sel, v)
@@ -48434,9 +50320,7 @@ func (ec *executionContext) marshalNDeployment2ᚕgithubᚗcomᚋzeitlosᚋlucit
 
 func (ec *executionContext) marshalNDeployment2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDeployment(ctx context.Context, sel ast.SelectionSet, v *model.Deployment) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Deployment!")
 		return graphql.Null
 	}
 	return ec._Deployment(ctx, sel, v)
@@ -48514,9 +50398,7 @@ func (ec *executionContext) marshalNDnsRecordType2githubᚗcomᚋzeitlosᚋlucit
 
 func (ec *executionContext) marshalNDnsState2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐDNSState(ctx context.Context, sel ast.SelectionSet, v *model.DNSState) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "DnsState!")
 		return graphql.Null
 	}
 	return ec._DnsState(ctx, sel, v)
@@ -48544,9 +50426,7 @@ func (ec *executionContext) marshalNEffort2githubᚗcomᚋzeitlosᚋlucityᚋser
 
 func (ec *executionContext) marshalNEjectArtifact2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐEjectArtifact(ctx context.Context, sel ast.SelectionSet, v *model.EjectArtifact) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "EjectArtifact!")
 		return graphql.Null
 	}
 	return ec._EjectArtifact(ctx, sel, v)
@@ -48604,9 +50484,7 @@ func (ec *executionContext) marshalNEnvironment2ᚕgithubᚗcomᚋzeitlosᚋluci
 
 func (ec *executionContext) marshalNEnvironment2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐEnvironment(ctx context.Context, sel ast.SelectionSet, v *model.Environment) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Environment!")
 		return graphql.Null
 	}
 	return ec._Environment(ctx, sel, v)
@@ -48622,6 +50500,26 @@ func (ec *executionContext) marshalNEnvironmentID2githubᚗcomᚋzeitlosᚋlucit
 	return v
 }
 
+func (ec *executionContext) marshalNEnvironmentUsage2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐEnvironmentUsage(ctx context.Context, sel ast.SelectionSet, v model.EnvironmentUsage) graphql.Marshaler {
+	return ec._EnvironmentUsage(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNEnvironmentUsage2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐEnvironmentUsageᚄ(ctx context.Context, sel ast.SelectionSet, v []model.EnvironmentUsage) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNEnvironmentUsage2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐEnvironmentUsage(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalNFloat2float64(ctx context.Context, v any) (float64, error) {
 	res, err := graphql.UnmarshalFloatContext(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
@@ -48631,11 +50529,38 @@ func (ec *executionContext) marshalNFloat2float64(ctx context.Context, sel ast.S
 	_ = sel
 	res := graphql.MarshalFloatContext(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "Float!")
 	}
 	return graphql.WrapContextMarshaler(ctx, res)
+}
+
+func (ec *executionContext) unmarshalNFloat2ᚕfloat64ᚄ(ctx context.Context, v any) ([]float64, error) {
+	vSlice := graphql.CoerceList(v)
+	var err error
+	res := make([]float64, len(vSlice))
+	for i := range vSlice {
+		ctx := graphql.WithPathContext(ctx, graphql.NewPathWithIndex(i))
+		res[i], err = ec.unmarshalNFloat2float64(ctx, vSlice[i])
+		if err != nil {
+			return nil, err
+		}
+	}
+	return res, nil
+}
+
+func (ec *executionContext) marshalNFloat2ᚕfloat64ᚄ(ctx context.Context, sel ast.SelectionSet, v []float64) graphql.Marshaler {
+	ret := make(graphql.Array, len(v))
+	for i := range v {
+		ret[i] = ec.marshalNFloat2float64(ctx, sel, v[i])
+	}
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
 }
 
 func (ec *executionContext) unmarshalNGitHubAccountType2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐGitHubAccountType(ctx context.Context, v any) (model.GitHubAccountType, error) {
@@ -48707,9 +50632,7 @@ func (ec *executionContext) marshalNID2string(ctx context.Context, sel ast.Selec
 	_ = sel
 	res := graphql.MarshalID(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "ID!")
 	}
 	return res
 }
@@ -48743,9 +50666,7 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 	_ = sel
 	res := graphql.MarshalInt(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "Int!")
 	}
 	return res
 }
@@ -48753,6 +50674,46 @@ func (ec *executionContext) marshalNInt2int(ctx context.Context, sel ast.Selecti
 func (ec *executionContext) unmarshalNInviteMemberInput2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInviteMemberInput(ctx context.Context, v any) (model.InviteMemberInput, error) {
 	res, err := ec.unmarshalInputInviteMemberInput(ctx, v)
 	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNInvoiceLine2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceLine(ctx context.Context, sel ast.SelectionSet, v model.InvoiceLine) graphql.Marshaler {
+	return ec._InvoiceLine(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNInvoiceLine2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceLineᚄ(ctx context.Context, sel ast.SelectionSet, v []model.InvoiceLine) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNInvoiceLine2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceLine(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
+func (ec *executionContext) unmarshalNInvoiceLineKind2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceLineKind(ctx context.Context, v any) (model.InvoiceLineKind, error) {
+	var res model.InvoiceLineKind
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNInvoiceLineKind2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceLineKind(ctx context.Context, sel ast.SelectionSet, v model.InvoiceLineKind) graphql.Marshaler {
+	return v
+}
+
+func (ec *executionContext) unmarshalNInvoiceStatus2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceStatus(ctx context.Context, v any) (model.InvoiceStatus, error) {
+	var res model.InvoiceStatus
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNInvoiceStatus2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoiceStatus(ctx context.Context, sel ast.SelectionSet, v model.InvoiceStatus) graphql.Marshaler {
+	return v
 }
 
 func (ec *executionContext) marshalNKeyValueStore2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐKeyValueStore(ctx context.Context, sel ast.SelectionSet, v model.KeyValueStore) graphql.Marshaler {
@@ -48777,9 +50738,7 @@ func (ec *executionContext) marshalNKeyValueStore2ᚕgithubᚗcomᚋzeitlosᚋlu
 
 func (ec *executionContext) marshalNKeyValueStore2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐKeyValueStore(ctx context.Context, sel ast.SelectionSet, v *model.KeyValueStore) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "KeyValueStore!")
 		return graphql.Null
 	}
 	return ec._KeyValueStore(ctx, sel, v)
@@ -48922,9 +50881,7 @@ func (ec *executionContext) marshalNModelProvider2ᚕgithubᚗcomᚋzeitlosᚋlu
 
 func (ec *executionContext) marshalNModelProvider2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐModelProvider(ctx context.Context, sel ast.SelectionSet, v *model.ModelProvider) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ModelProvider!")
 		return graphql.Null
 	}
 	return ec._ModelProvider(ctx, sel, v)
@@ -48952,9 +50909,7 @@ func (ec *executionContext) marshalNPlan2githubᚗcomᚋzeitlosᚋlucityᚋservi
 
 func (ec *executionContext) marshalNPlanLimits2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐPlanLimits(ctx context.Context, sel ast.SelectionSet, v *model.PlanLimits) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "PlanLimits!")
 		return graphql.Null
 	}
 	return ec._PlanLimits(ctx, sel, v)
@@ -48982,9 +50937,7 @@ func (ec *executionContext) marshalNPlanOffer2ᚕgithubᚗcomᚋzeitlosᚋlucity
 
 func (ec *executionContext) marshalNPlanSelection2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐPlanSelection(ctx context.Context, sel ast.SelectionSet, v *model.PlanSelection) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "PlanSelection!")
 		return graphql.Null
 	}
 	return ec._PlanSelection(ctx, sel, v)
@@ -49012,9 +50965,7 @@ func (ec *executionContext) marshalNProject2ᚕgithubᚗcomᚋzeitlosᚋlucity�
 
 func (ec *executionContext) marshalNProject2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐProject(ctx context.Context, sel ast.SelectionSet, v *model.Project) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Project!")
 		return graphql.Null
 	}
 	return ec._Project(ctx, sel, v)
@@ -49030,6 +50981,26 @@ func (ec *executionContext) marshalNProjectID2githubᚗcomᚋzeitlosᚋlucityᚋ
 	return v
 }
 
+func (ec *executionContext) marshalNProjectUsage2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐProjectUsage(ctx context.Context, sel ast.SelectionSet, v model.ProjectUsage) graphql.Marshaler {
+	return ec._ProjectUsage(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNProjectUsage2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐProjectUsageᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ProjectUsage) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNProjectUsage2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐProjectUsage(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) unmarshalNProtocol2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐProtocol(ctx context.Context, v any) (model.Protocol, error) {
 	var res model.Protocol
 	err := res.UnmarshalGQL(v)
@@ -49042,9 +51013,7 @@ func (ec *executionContext) marshalNProtocol2githubᚗcomᚋzeitlosᚋlucityᚋs
 
 func (ec *executionContext) marshalNQuantityLimit2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐQuantityLimit(ctx context.Context, sel ast.SelectionSet, v *model.QuantityLimit) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "QuantityLimit!")
 		return graphql.Null
 	}
 	return ec._QuantityLimit(ctx, sel, v)
@@ -49072,9 +51041,7 @@ func (ec *executionContext) marshalNQuantityUpgrade2ᚕgithubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNQueryResult2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐQueryResult(ctx context.Context, sel ast.SelectionSet, v *model.QueryResult) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "QueryResult!")
 		return graphql.Null
 	}
 	return ec._QueryResult(ctx, sel, v)
@@ -49102,9 +51069,7 @@ func (ec *executionContext) marshalNRelease2ᚕgithubᚗcomᚋzeitlosᚋlucity�
 
 func (ec *executionContext) marshalNRelease2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRelease(ctx context.Context, sel ast.SelectionSet, v *model.Release) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Release!")
 		return graphql.Null
 	}
 	return ec._Release(ctx, sel, v)
@@ -49132,9 +51097,7 @@ func (ec *executionContext) marshalNReleaseStatus2githubᚗcomᚋzeitlosᚋlucit
 
 func (ec *executionContext) marshalNReleaseTrigger2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐReleaseTrigger(ctx context.Context, sel ast.SelectionSet, v *model.ReleaseTrigger) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ReleaseTrigger!")
 		return graphql.Null
 	}
 	return ec._ReleaseTrigger(ctx, sel, v)
@@ -49152,9 +51115,7 @@ func (ec *executionContext) marshalNReleaseTriggerKind2githubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNReplicaCount2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐReplicaCount(ctx context.Context, sel ast.SelectionSet, v *model.ReplicaCount) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ReplicaCount!")
 		return graphql.Null
 	}
 	return ec._ReplicaCount(ctx, sel, v)
@@ -49210,11 +51171,29 @@ func (ec *executionContext) marshalNResourceTier2githubᚗcomᚋzeitlosᚋlucity
 	return v
 }
 
+func (ec *executionContext) marshalNResourceUsage2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐResourceUsage(ctx context.Context, sel ast.SelectionSet, v model.ResourceUsage) graphql.Marshaler {
+	return ec._ResourceUsage(ctx, sel, &v)
+}
+
+func (ec *executionContext) marshalNResourceUsage2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐResourceUsageᚄ(ctx context.Context, sel ast.SelectionSet, v []model.ResourceUsage) graphql.Marshaler {
+	ret := graphql.MarshalSliceConcurrently(ctx, len(v), 0, false, func(ctx context.Context, i int) graphql.Marshaler {
+		fc := graphql.GetFieldContext(ctx)
+		fc.Result = &v[i]
+		return ec.marshalNResourceUsage2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐResourceUsage(ctx, sel, v[i])
+	})
+
+	for _, e := range ret {
+		if e == graphql.Null {
+			return graphql.Null
+		}
+	}
+
+	return ret
+}
+
 func (ec *executionContext) marshalNResources2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐResources(ctx context.Context, sel ast.SelectionSet, v *model.Resources) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Resources!")
 		return graphql.Null
 	}
 	return ec._Resources(ctx, sel, v)
@@ -49232,9 +51211,7 @@ func (ec *executionContext) unmarshalNRestoreDatabaseInput2githubᚗcomᚋzeitlo
 
 func (ec *executionContext) marshalNRestoreDatabaseResult2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐRestoreDatabaseResult(ctx context.Context, sel ast.SelectionSet, v *model.RestoreDatabaseResult) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "RestoreDatabaseResult!")
 		return graphql.Null
 	}
 	return ec._RestoreDatabaseResult(ctx, sel, v)
@@ -49322,9 +51299,7 @@ func (ec *executionContext) marshalNService2ᚕgithubᚗcomᚋzeitlosᚋlucity�
 
 func (ec *executionContext) marshalNService2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐService(ctx context.Context, sel ast.SelectionSet, v *model.Service) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Service!")
 		return graphql.Null
 	}
 	return ec._Service(ctx, sel, v)
@@ -49372,9 +51347,7 @@ func (ec *executionContext) marshalNServiceLogEntry2ᚕgithubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNServiceLogEntry2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐServiceLogEntry(ctx context.Context, sel ast.SelectionSet, v *model.ServiceLogEntry) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "ServiceLogEntry!")
 		return graphql.Null
 	}
 	return ec._ServiceLogEntry(ctx, sel, v)
@@ -49506,9 +51479,7 @@ func (ec *executionContext) marshalNSourceProvider2githubᚗcomᚋzeitlosᚋluci
 
 func (ec *executionContext) marshalNStorageCapability2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐStorageCapability(ctx context.Context, sel ast.SelectionSet, v *model.StorageCapability) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "StorageCapability!")
 		return graphql.Null
 	}
 	return ec._StorageCapability(ctx, sel, v)
@@ -49523,9 +51494,7 @@ func (ec *executionContext) marshalNString2string(ctx context.Context, sel ast.S
 	_ = sel
 	res := graphql.MarshalString(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "String!")
 	}
 	return res
 }
@@ -49601,9 +51570,7 @@ func (ec *executionContext) marshalNTime2timeᚐTime(ctx context.Context, sel as
 	_ = sel
 	res := graphql.MarshalTime(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "Time!")
 	}
 	return res
 }
@@ -49657,11 +51624,19 @@ func (ec *executionContext) unmarshalNUpdateWorkspaceInput2githubᚗcomᚋzeitlo
 	return res, graphql.ErrorOnPath(ctx, err)
 }
 
+func (ec *executionContext) unmarshalNUsageResourceKind2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐUsageResourceKind(ctx context.Context, v any) (model.UsageResourceKind, error) {
+	var res model.UsageResourceKind
+	err := res.UnmarshalGQL(v)
+	return res, graphql.ErrorOnPath(ctx, err)
+}
+
+func (ec *executionContext) marshalNUsageResourceKind2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐUsageResourceKind(ctx context.Context, sel ast.SelectionSet, v model.UsageResourceKind) graphql.Marshaler {
+	return v
+}
+
 func (ec *executionContext) marshalNUser2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐUser(ctx context.Context, sel ast.SelectionSet, v *model.User) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "User!")
 		return graphql.Null
 	}
 	return ec._User(ctx, sel, v)
@@ -49718,9 +51693,7 @@ func (ec *executionContext) unmarshalNVariableInput2ᚕgithubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNVariableSource2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐVariableSource(ctx context.Context, sel ast.SelectionSet, v model.VariableSource) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "VariableSource!")
 		return graphql.Null
 	}
 	return ec._VariableSource(ctx, sel, v)
@@ -49748,9 +51721,7 @@ func (ec *executionContext) marshalNVolume2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋ
 
 func (ec *executionContext) marshalNVolume2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐVolume(ctx context.Context, sel ast.SelectionSet, v *model.Volume) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Volume!")
 		return graphql.Null
 	}
 	return ec._Volume(ctx, sel, v)
@@ -49808,9 +51779,7 @@ func (ec *executionContext) marshalNVulnerabilitySource2githubᚗcomᚋzeitlos�
 
 func (ec *executionContext) marshalNVulnerabilitySummary2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐVulnerabilitySummary(ctx context.Context, sel ast.SelectionSet, v *model.VulnerabilitySummary) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "VulnerabilitySummary!")
 		return graphql.Null
 	}
 	return ec._VulnerabilitySummary(ctx, sel, v)
@@ -49858,9 +51827,7 @@ func (ec *executionContext) marshalNWorkspace2ᚕgithubᚗcomᚋzeitlosᚋlucity
 
 func (ec *executionContext) marshalNWorkspace2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐWorkspace(ctx context.Context, sel ast.SelectionSet, v *model.Workspace) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "Workspace!")
 		return graphql.Null
 	}
 	return ec._Workspace(ctx, sel, v)
@@ -49888,9 +51855,7 @@ func (ec *executionContext) marshalNWorkspaceMember2ᚕgithubᚗcomᚋzeitlosᚋ
 
 func (ec *executionContext) marshalNWorkspaceMember2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐWorkspaceMember(ctx context.Context, sel ast.SelectionSet, v *model.WorkspaceMember) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "WorkspaceMember!")
 		return graphql.Null
 	}
 	return ec._WorkspaceMember(ctx, sel, v)
@@ -49955,9 +51920,7 @@ func (ec *executionContext) marshalN__DirectiveLocation2string(ctx context.Conte
 	_ = sel
 	res := graphql.MarshalString(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "__DirectiveLocation!")
 	}
 	return res
 }
@@ -50020,6 +51983,14 @@ func (ec *executionContext) marshalN__InputValue2ᚕgithubᚗcomᚋ99designsᚋg
 	return ret
 }
 
+func (ec *executionContext) marshalN__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema(ctx context.Context, sel ast.SelectionSet, v *introspection.Schema) graphql.Marshaler {
+	if v == nil {
+		graphql.AddInvalidNullError(ctx, "__Schema!")
+		return graphql.Null
+	}
+	return ec.___Schema(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalN__Type2githubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx context.Context, sel ast.SelectionSet, v introspection.Type) graphql.Marshaler {
 	return ec.___Type(ctx, sel, &v)
 }
@@ -50042,9 +52013,7 @@ func (ec *executionContext) marshalN__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgen�
 
 func (ec *executionContext) marshalN__Type2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐType(ctx context.Context, sel ast.SelectionSet, v *introspection.Type) graphql.Marshaler {
 	if v == nil {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullError(ctx, "__Type!")
 		return graphql.Null
 	}
 	return ec.___Type(ctx, sel, v)
@@ -50059,11 +52028,16 @@ func (ec *executionContext) marshalN__TypeKind2string(ctx context.Context, sel a
 	_ = sel
 	res := graphql.MarshalString(v)
 	if res == graphql.Null {
-		if !graphql.HasFieldError(ctx, graphql.GetFieldContext(ctx)) {
-			graphql.AddErrorf(ctx, "the requested element is null which the schema does not allow")
-		}
+		graphql.AddInvalidNullFromMarshaler(ctx, "__TypeKind!")
 	}
 	return res
+}
+
+func (ec *executionContext) marshalOAgentActor2githubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentActor(ctx context.Context, sel ast.SelectionSet, v model.AgentActor) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._AgentActor(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOAgentAuditKind2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentAuditKindᚄ(ctx context.Context, v any) ([]model.AgentAuditKind, error) {
@@ -50102,6 +52076,20 @@ func (ec *executionContext) marshalOAgentAuditKind2ᚕgithubᚗcomᚋzeitlosᚋl
 	return ret
 }
 
+func (ec *executionContext) marshalOAgentChat2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChat(ctx context.Context, sel ast.SelectionSet, v *model.AgentChat) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._AgentChat(ctx, sel, v)
+}
+
+func (ec *executionContext) marshalOAgentChatLink2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentChatLink(ctx context.Context, sel ast.SelectionSet, v *model.AgentChatLink) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._AgentChatLink(ctx, sel, v)
+}
+
 func (ec *executionContext) unmarshalOAgentConnectorInput2ᚕgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentConnectorInputᚄ(ctx context.Context, v any) ([]model.AgentConnectorInput, error) {
 	if v == nil {
 		return nil, nil
@@ -50125,13 +52113,6 @@ func (ec *executionContext) unmarshalOAgentModelInput2ᚖgithubᚗcomᚋzeitlos�
 	}
 	res, err := ec.unmarshalInputAgentModelInput(ctx, v)
 	return &res, graphql.ErrorOnPath(ctx, err)
-}
-
-func (ec *executionContext) marshalOAgentOrigin2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAgentOrigin(ctx context.Context, sel ast.SelectionSet, v *model.AgentOrigin) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return ec._AgentOrigin(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOAutoscalingInput2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐAutoscalingInput(ctx context.Context, v any) (*model.AutoscalingInput, error) {
@@ -50312,6 +52293,13 @@ func (ec *executionContext) marshalOInt2ᚖint(ctx context.Context, sel ast.Sele
 	_ = ctx
 	res := graphql.MarshalInt(*v)
 	return res
+}
+
+func (ec *executionContext) marshalOInvoice2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐInvoice(ctx context.Context, sel ast.SelectionSet, v *model.Invoice) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._Invoice(ctx, sel, v)
 }
 
 func (ec *executionContext) unmarshalOLogDirection2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐLogDirection(ctx context.Context, v any) (*model.LogDirection, error) {
@@ -50578,6 +52566,13 @@ func (ec *executionContext) marshalOTime2ᚖtimeᚐTime(ctx context.Context, sel
 	return res
 }
 
+func (ec *executionContext) marshalOUsage2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐUsage(ctx context.Context, sel ast.SelectionSet, v *model.Usage) graphql.Marshaler {
+	if v == nil {
+		return graphql.Null
+	}
+	return ec._Usage(ctx, sel, v)
+}
+
 func (ec *executionContext) marshalOUsageSummary2ᚖgithubᚗcomᚋzeitlosᚋlucityᚋservicesᚋconductorᚋinternalᚋapiᚋgraphqlᚋmodelᚐUsageSummary(ctx context.Context, sel ast.SelectionSet, v *model.UsageSummary) graphql.Marshaler {
 	if v == nil {
 		return graphql.Null
@@ -50670,13 +52665,6 @@ func (ec *executionContext) marshalO__InputValue2ᚕgithubᚗcomᚋ99designsᚋg
 	}
 
 	return ret
-}
-
-func (ec *executionContext) marshalO__Schema2ᚖgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐSchema(ctx context.Context, sel ast.SelectionSet, v *introspection.Schema) graphql.Marshaler {
-	if v == nil {
-		return graphql.Null
-	}
-	return ec.___Schema(ctx, sel, v)
 }
 
 func (ec *executionContext) marshalO__Type2ᚕgithubᚗcomᚋ99designsᚋgqlgenᚋgraphqlᚋintrospectionᚐTypeᚄ(ctx context.Context, sel ast.SelectionSet, v []introspection.Type) graphql.Marshaler {

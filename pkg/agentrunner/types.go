@@ -16,16 +16,17 @@ type Model struct {
 }
 
 type Status struct {
+	Harness    string `json:"harness"`
 	Status     string `json:"status"`
 	Error      string `json:"error,omitempty"`
 	LastModel  *Model `json:"lastModel,omitempty"`
 	LastEffort string `json:"lastEffort,omitempty"`
 }
 
-// Origin is the chat a session started in, or a message came through. ChatApp
+// Chat is the chat a session is mirrored to, or a message came through. ChatApp
 // is the chat app's name within the agent's workspace, never a workspace-qualified
 // ID: the runner is untrusted, so the workspace always comes from the agent.
-type Origin struct {
+type Chat struct {
 	ChatApp string `json:"chatApp"`
 	Channel string `json:"channel"`
 	Thread  string `json:"thread,omitempty"`
@@ -39,7 +40,9 @@ type Session struct {
 	Model     Model     `json:"model"`
 	Effort    string    `json:"effort"`
 	Status    string    `json:"status"`
-	Origin    *Origin   `json:"origin,omitempty"`
+	Chat      *Chat     `json:"chat,omitempty"`
+	Key       string    `json:"key,omitempty"`
+	LastEvent string    `json:"lastEvent,omitempty"`
 	Events    []Event   `json:"events,omitempty"`
 }
 
@@ -49,7 +52,7 @@ type Event struct {
 	Type     string    `json:"type"`
 	Text     string    `json:"text,omitempty"`
 	Author   string    `json:"author,omitempty"`
-	Via      *Origin   `json:"via,omitempty"`
+	Via      *Chat     `json:"via,omitempty"`
 	ToolCall *ToolCall `json:"toolCall,omitempty"`
 	Approval *Approval `json:"approval,omitempty"`
 	Notice   *Notice   `json:"notice,omitempty"`
@@ -98,6 +101,11 @@ const (
 	EventApproval    = "approval"
 	EventNotice      = "notice"
 	EventTurnEnd     = "turnEnd"
+
+	// EventMessageDraft comes only from Events and has no ID: the text so far
+	// of the message the agent is still writing. The EventMessage with the
+	// final text replaces it.
+	EventMessageDraft = "messageDraft"
 )
 
 const (
@@ -110,8 +118,13 @@ const (
 	maxNameLen    = 256
 	maxRefLen     = 128
 	maxUserIDLen  = 128
+	maxKeyLen     = 256
 	maxAPIMessage = 300
 )
+
+// DefaultEffort is the effort of a session nobody chose one for, on an agent
+// that has none it used last.
+const DefaultEffort = "medium"
 
 var (
 	sessionStatuses  = []string{StatusIdle, StatusWorking, StatusWaitingForApproval}
@@ -176,6 +189,10 @@ func sanitizeStatus(status *Status) bool {
 		return false
 	}
 
+	if !isRef(status.Harness, maxNameLen) {
+		status.Harness = ""
+	}
+
 	status.Error = cut(status.Error, maxErrorLen)
 
 	if status.LastModel != nil && !sanitizeModel(status.LastModel) {
@@ -193,16 +210,16 @@ func sanitizeModel(model *Model) bool {
 	return isRef(model.Provider, maxNameLen) && oneOf(model.API, modelAPIs) && isRef(model.Name, maxNameLen)
 }
 
-func sanitizeOrigin(origin *Origin) *Origin {
-	if origin == nil || !isRef(origin.ChatApp, maxNameLen) || !isRef(origin.Channel, maxRefLen) {
+func sanitizeChat(chat *Chat) *Chat {
+	if chat == nil || !isRef(chat.ChatApp, maxNameLen) || !isRef(chat.Channel, maxRefLen) {
 		return nil
 	}
 
-	if !isRef(origin.Thread, maxRefLen) {
-		origin.Thread = ""
+	if !isRef(chat.Thread, maxRefLen) {
+		chat.Thread = ""
 	}
 
-	return origin
+	return chat
 }
 
 func sanitizeSession(session *Session) bool {
@@ -216,7 +233,15 @@ func sanitizeSession(session *Session) bool {
 		session.StartedBy = ""
 	}
 
-	session.Origin = sanitizeOrigin(session.Origin)
+	session.Chat = sanitizeChat(session.Chat)
+
+	if !isRef(session.Key, maxKeyLen) {
+		session.Key = ""
+	}
+
+	if !platform.IsValidSessionName(session.LastEvent) {
+		session.LastEvent = ""
+	}
 
 	events := session.Events[:0]
 
@@ -236,6 +261,12 @@ func sanitizeSession(session *Session) bool {
 }
 
 func sanitizeEvent(event *Event) bool {
+	if event.Type == EventMessageDraft {
+		*event = Event{Type: EventMessageDraft, Text: cut(event.Text, maxTextLen)}
+
+		return event.Text != ""
+	}
+
 	if !platform.IsValidSessionName(event.ID) {
 		return false
 	}
@@ -245,7 +276,7 @@ func sanitizeEvent(event *Event) bool {
 	}
 
 	if event.Type == EventUserMessage {
-		event.Via = sanitizeOrigin(event.Via)
+		event.Via = sanitizeChat(event.Via)
 	} else {
 		event.Via = nil
 	}

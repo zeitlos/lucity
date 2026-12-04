@@ -77,12 +77,17 @@ zot:
 
 gateway:
   className: cilium
+  allowedListeners:
+    namespaces:
+      from: All
+      selector: null
   infrastructure:
     annotations:
       flexplane.io/provider: hetzner
       load-balancer.hetzner.cloud/location: nbg1
       load-balancer.hetzner.cloud/name: flexplane-lucity-dev-gateway
       load-balancer.hetzner.cloud/uses-proxyprotocol: "true"
+      load-balancer.hetzner.cloud/use-private-ip: "true"
       load-balancer.hetzner.cloud/ipv6-disabled: "true"
   listeners:
     - name: platform-http

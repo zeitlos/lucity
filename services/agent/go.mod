@@ -9,4 +9,4 @@ require (
 	github.com/zeitlos/lucity/pkg v0.0.0-00010101000000-000000000000
 )
 
-require github.com/lmittmann/tint v1.2.0 // indirect
+require github.com/lmittmann/tint v1.2.1 // indirect

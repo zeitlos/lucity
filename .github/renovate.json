@@ -1,0 +1,315 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "timezone": "Europe/Zurich",
+  "schedule": ["before 6am on monday"],
+  "branchPrefix": "feature/renovate/",
+  "labels": ["dependencies"],
+  "prHourlyLimit": 0,
+  "prConcurrentLimit": 20,
+  "configMigration": true,
+  "constraints": {
+    "npm": "^11"
+  },
+  "osvVulnerabilityAlerts": true,
+  "vulnerabilityAlerts": {
+    "groupName": "security fixes",
+    "additionalBranchPrefix": "{{manager}}-"
+  },
+  "postUpdateOptions": ["gomodTidyAll", "gomodUpdateImportPaths", "helmUpdateSubChartArchives"],
+  "lockFileMaintenance": {
+    "enabled": true
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "The go line of go.work, which the gomod manager does not read",
+      "managerFilePatterns": ["/(^|/)go\\.work$/"],
+      "matchStrings": ["(^|\\n)go (?<currentValue>\\d+\\.\\d+\\.\\d+)"],
+      "depNameTemplate": "go",
+      "depTypeTemplate": "golang",
+      "datasourceTemplate": "golang-version",
+      "versioningTemplate": "semver"
+    },
+    {
+      "customType": "regex",
+      "description": "Literal images in lucity-infra templates",
+      "managerFilePatterns": ["/^charts/lucity-infra/templates/.+\\.ya?ml$/"],
+      "matchStrings": ["image:\\s*\"?(?<depName>[a-z0-9][a-z0-9./_-]*):(?<currentValue>[A-Za-z0-9][A-Za-z0-9._-]*)\"?\\s*\\n"],
+      "datasourceTemplate": "docker"
+    },
+    {
+      "customType": "regex",
+      "description": "BuildKit image pinned in the eject build script",
+      "managerFilePatterns": ["/^services/conductor/internal/eject/build\\.sh$/"],
+      "matchStrings": ["buildkit_image=(?<depName>moby/buildkit):(?<currentValue>v[0-9.]+)"],
+      "datasourceTemplate": "docker"
+    }
+  ],
+  "packageRules": [
+    {
+      "matchDatasources": ["npm", "go"],
+      "minimumReleaseAge": "3 days"
+    },
+    {
+      "matchUpdateTypes": ["major", "replacement"],
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"]
+    },
+    {
+      "matchManagers": ["dockerfile"],
+      "pinDigests": true
+    },
+    {
+      "description": "Internal workspace modules resolve through local replace directives",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["github.com/zeitlos/lucity/**"],
+      "enabled": false
+    },
+    {
+      "description": "Moves only with the libraries that require it; newer pseudo-versions switch to structured-merge-diff v7 and break apimachinery",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["k8s.io/kube-openapi", "sigs.k8s.io/structured-merge-diff/**"],
+      "enabled": false
+    },
+    {
+      "description": "The release guard parses post-rendered manifests with kio exactly as Helm does; kyaml stays on the version Helm requires and moves with Helm",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["sigs.k8s.io/kustomize/kyaml"],
+      "enabled": false
+    },
+    {
+      "description": "Platform images are tagged per release by the release workflow",
+      "matchManagers": ["helm-values"],
+      "matchPackageNames": ["ghcr.io/zeitlos/lucity/**"],
+      "enabled": false
+    },
+    {
+      "matchManagers": ["gomod"],
+      "matchDepTypes": ["require"],
+      "matchUpdateTypes": ["minor", "patch", "digest"],
+      "groupName": "go modules non-major"
+    },
+    {
+      "description": "helm and cloudnative-pg require matching k8s.io versions",
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/**", "helm.sh/helm/**", "github.com/cloudnative-pg/**"],
+      "groupName": "kubernetes go libraries"
+    },
+    {
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["k8s.io/**", "sigs.k8s.io/**"],
+      "matchUpdateTypes": ["major", "minor"],
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"]
+    },
+    {
+      "matchManagers": ["gomod"],
+      "matchPackageNames": ["github.com/99designs/gqlgen", "github.com/vektah/gqlparser/**"],
+      "groupName": "gqlgen",
+      "prBodyNotes": [
+        "Generated code must be regenerated: run `go generate ./internal/api/graphql/resolver.go` in `services/conductor` and `services/cockpit` (workspace mode) and push the result. CI fails until it matches."
+      ]
+    },
+    {
+      "description": "railpack requires a specific buildkit and fsutil; buildkit pins docker/cli; the daemon image moves with its client",
+      "matchPackageNames": [
+        "github.com/railwayapp/railpack",
+        "github.com/moby/buildkit",
+        "github.com/tonistiigi/fsutil",
+        "github.com/docker/cli",
+        "moby/buildkit"
+      ],
+      "groupName": "build stack",
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned", "tier:workload"]
+    },
+    {
+      "matchDatasources": ["golang-version"],
+      "rangeStrategy": "bump"
+    },
+    {
+      "description": "The go line only moves with a new minor, so it never runs ahead of the golang image",
+      "matchDatasources": ["golang-version"],
+      "matchUpdateTypes": ["patch"],
+      "enabled": false
+    },
+    {
+      "description": "go.mod, go.work, the golang base image and setup-go move together",
+      "matchDepNames": ["go", "golang"],
+      "matchManagers": ["gomod", "custom.regex", "dockerfile", "github-actions"],
+      "matchUpdateTypes": ["major", "minor", "patch"],
+      "groupName": "go toolchain",
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"]
+    },
+    {
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["digest", "pinDigest"],
+      "groupName": "base image digests"
+    },
+    {
+      "matchManagers": ["github-actions"],
+      "matchDepTypes": ["action"],
+      "groupName": "github actions"
+    },
+    {
+      "description": "Harnesses run inside tenant agent pods",
+      "matchFileNames": ["services/agent/harnesses/package.json"],
+      "groupName": "agent harnesses",
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned", "tier:workload"]
+    },
+    {
+      "description": "Apollo Client 4 needs @vue/apollo-composable 5 (prerelease, peers @vueuse/core ^14); the 4.x composable breaks on Apollo 4",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@apollo/client"],
+      "allowedVersions": "<4"
+    },
+    {
+      "description": "Apollo Client 3 peers graphql ^15 || ^16; lift together with the Apollo cap",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["graphql"],
+      "allowedVersions": "<17"
+    },
+    {
+      "description": "TypeScript 7 ships no JS compiler API: vue-tsc, @vue/compiler-sfc and typescript-eslint break",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
+    },
+    {
+      "description": "npm 12 refuses Tailwind's oxide-wasm32-wasi tarball (EALLOWREMOTE) on a fresh resolve; move with the Node release that bundles npm 12",
+      "matchDepNames": ["npm"],
+      "allowedVersions": "<12"
+    },
+    {
+      "description": "The Node runtime and its tsconfig base move together",
+      "matchPackageNames": ["node", "actions/node-versions", "/^@tsconfig/node\\d+$/"],
+      "matchUpdateTypes": ["major", "replacement"],
+      "groupName": "node"
+    },
+    {
+      "description": "Generated types change with a codegen major",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["@graphql-codegen/**"],
+      "matchUpdateTypes": ["major"],
+      "prBodyNotes": [
+        "Generated types must be regenerated: run `npm run codegen` in `services/dashboard` and `services/cockpit/web` and push the result. CI fails until it matches."
+      ]
+    },
+    {
+      "description": "13.x runs node-gyp despite its bundled prebuilds (WiseLibs/better-sqlite3#1516) and the docs image has no compiler; docus reads content through node:sqlite, so the driver only satisfies a peer",
+      "matchFileNames": ["docs/package.json"],
+      "matchPackageNames": ["better-sqlite3"],
+      "allowedVersions": "<13"
+    },
+    {
+      "matchFileNames": ["services/dashboard/package.json"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "dashboard npm non-major"
+    },
+    {
+      "matchFileNames": ["services/cockpit/web/package.json"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "cockpit web npm non-major"
+    },
+    {
+      "matchFileNames": ["docs/package.json"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "docs npm non-major"
+    },
+    {
+      "description": "A fresh docs lockfile fails on an esbuild peer conflict and pulls a docus release that breaks prerendering",
+      "matchFileNames": ["docs/package.json"],
+      "matchUpdateTypes": ["lockFileMaintenance"],
+      "enabled": false
+    },
+    {
+      "description": "Everything in the infra chart ships in one infra release; the risky ones are split out below",
+      "matchFileNames": ["charts/lucity-infra/**"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "infra chart non-major"
+    },
+    {
+      "description": "Operator and backup plugin release together; a plugin bump rolls every Postgres pod",
+      "matchManagers": ["helmv3"],
+      "matchDepNames": ["cloudnative-pg", "plugin-barman-cloud"],
+      "groupName": "cloudnative-pg",
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"]
+    },
+    {
+      "description": "Same tag for both; CRDs first",
+      "matchManagers": ["helmv3"],
+      "matchDepNames": ["agentgateway", "agentgateway-crds"],
+      "groupName": "agentgateway"
+    },
+    {
+      "description": "traefik keeps its CRDs in crds/, which upgrades skip",
+      "matchManagers": ["helmv3"],
+      "matchDepNames": ["traefik"],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"],
+      "prBodyNotes": [
+        "Apply the CRDs on each cluster before the infra deploy, dev first: `helm show crds traefik --repo https://traefik.github.io/charts --version {{{newVersion}}} | kubectl --context <cluster> apply --server-side --force-conflicts -f -`"
+      ]
+    },
+    {
+      "description": "zot is a single-replica registry, so every bump is a registry outage",
+      "matchManagers": ["helmv3"],
+      "matchDepNames": ["zot"],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"],
+      "prBodyNotes": [
+        "Restarts the registry: deploy the infra release while no build Jobs run in `lucity-builds`, and check that zot passes its startup probe and logs no errors afterwards."
+      ]
+    },
+    {
+      "description": "Logto runs schema migrations on rollout; ClickHouse has no backup",
+      "matchPackageNames": ["ghcr.io/logto-io/logto", "clickhouse/clickhouse-server"],
+      "groupName": null,
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"]
+    },
+    {
+      "description": "Stays on the 26.3 LTS line Rybbit pins; a new line moves by hand once Rybbit moves, since ClickHouse has no backup",
+      "matchPackageNames": ["clickhouse/clickhouse-server"],
+      "allowedVersions": "/^26\\.3\\.\\d+\\.\\d+$/",
+      "schedule": ["before 6am on the first day of the month"]
+    },
+    {
+      "description": "Immutable CloudNativePG tags: the build timestamp counts as the patch, the flavor must stay the same",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql"],
+      "versioning": "regex:^(?<major>\\d+)\\.(?<minor>\\d+)-(?<patch>\\d{12})-(?<compatibility>[a-z]+-[a-z]+)$"
+    },
+    {
+      "description": "Each entry is pinned to the major a database was created with; a new major is a product decision",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "valkey/valkey"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Every tenant database and key-value store rolls on the next platform release",
+      "matchFileNames": ["charts/lucity-app/values.yaml"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "valkey/valkey"],
+      "groupName": "tenant engine images",
+      "schedule": ["before 6am on the first day of the month"],
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned", "tier:workload"]
+    },
+    {
+      "description": "Logto and Rybbit databases roll on the next infra release",
+      "matchFileNames": ["charts/lucity-infra/values.yaml"],
+      "matchPackageNames": ["ghcr.io/cloudnative-pg/postgresql", "valkey/valkey"],
+      "groupName": "platform engine images",
+      "schedule": ["before 6am on the first day of the month"],
+      "dependencyDashboardApproval": true,
+      "addLabels": ["planned"]
+    }
+  ]
+}

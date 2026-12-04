@@ -13,7 +13,10 @@ import (
 	"github.com/zeitlos/lucity/services/agent/internal/runner"
 )
 
-const maxBody = 1 << 20
+const (
+	maxBody       = 1 << 20
+	draftInterval = 150 * time.Millisecond
+)
 
 type Server struct {
 	runner *runner.Runner
@@ -34,6 +37,7 @@ func New(address string, r *runner.Runner) *Server {
 	mux.HandleFunc("GET /sessions/{id}/events", s.events)
 	mux.HandleFunc("POST /sessions/{id}/messages", s.send)
 	mux.HandleFunc("POST /sessions/{id}/model", s.model)
+	mux.HandleFunc("POST /sessions/{id}/chat", s.chat)
 	mux.HandleFunc("POST /sessions/{id}/approvals/{approvalID}", s.answer)
 	mux.HandleFunc("POST /sessions/{id}/stop", s.stop)
 
@@ -77,17 +81,11 @@ func (s *Server) session(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
-	var request struct {
-		Message   string         `json:"message"`
-		Model     *runner.Model  `json:"model"`
-		Effort    string         `json:"effort"`
-		StartedBy string         `json:"startedBy"`
-		Origin    *runner.Origin `json:"origin"`
-	}
+	var request runner.Start
 	if !decode(w, r, &request) {
 		return
 	}
-	session, err := s.runner.Create(r.Context(), request.Message, request.Model, request.Effort, request.StartedBy, request.Origin)
+	session, err := s.runner.Create(r.Context(), request)
 	if err != nil {
 		fail(w, err)
 		return
@@ -97,9 +95,9 @@ func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 
 func (s *Server) send(w http.ResponseWriter, r *http.Request) {
 	var request struct {
-		Message string         `json:"message"`
-		Author  string         `json:"author"`
-		Via     *runner.Origin `json:"via"`
+		Message string       `json:"message"`
+		Author  string       `json:"author"`
+		Via     *runner.Chat `json:"via"`
 	}
 	if !decode(w, r, &request) {
 		return
@@ -121,6 +119,19 @@ func (s *Server) model(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	session, err := s.runner.SetModel(r.Context(), r.PathValue("id"), request.Model, request.Effort)
+	if err != nil {
+		fail(w, err)
+		return
+	}
+	respond(w, http.StatusOK, session)
+}
+
+func (s *Server) chat(w http.ResponseWriter, r *http.Request) {
+	var request runner.Chat
+	if !decode(w, r, &request) {
+		return
+	}
+	session, err := s.runner.SetChat(r.PathValue("id"), request)
 	if err != nil {
 		fail(w, err)
 		return
@@ -175,6 +186,7 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 
 	keepalive := time.NewTicker(20 * time.Second)
 	defer keepalive.Stop()
+	sent := ""
 	for {
 		events, err := s.runner.Events(id, after)
 		if err != nil {
@@ -189,9 +201,35 @@ func (s *Server) events(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			after = event.ID
+			sent = ""
+		}
+		draft, err := s.runner.Draft(id)
+		if err != nil {
+			return
+		}
+		drafted := draft != "" && draft != sent
+		if drafted {
+			payload, err := json.Marshal(runner.Draft{Type: runner.EventMessageDraft, Text: draft})
+			if err != nil {
+				return
+			}
+			if _, err := fmt.Fprintf(w, "data: %s\n\n", payload); err != nil {
+				return
+			}
+			sent = draft
 		}
 		if err := controller.Flush(); err != nil {
 			return
+		}
+
+		if drafted {
+			select {
+			case <-time.After(draftInterval):
+			case <-r.Context().Done():
+				return
+			case <-s.ctx.Done():
+				return
+			}
 		}
 
 		select {

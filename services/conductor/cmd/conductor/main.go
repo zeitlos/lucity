@@ -13,6 +13,7 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/zeitlos/lucity/charts"
 	"github.com/zeitlos/lucity/pkg/agentrunner"
+	"github.com/zeitlos/lucity/pkg/agenttrigger"
 	helmDeployer "github.com/zeitlos/lucity/pkg/deployer/helm"
 	"github.com/zeitlos/lucity/pkg/deployer/values"
 	"github.com/zeitlos/lucity/pkg/domains"
@@ -41,13 +42,13 @@ import (
 	"github.com/zeitlos/lucity/services/conductor/internal/servicelogs"
 	sourceGH "github.com/zeitlos/lucity/services/conductor/internal/source/github"
 	"github.com/zeitlos/lucity/services/conductor/internal/upstream"
+	"github.com/zeitlos/lucity/services/conductor/internal/usage"
 	"github.com/zeitlos/lucity/services/conductor/internal/vulnerabilities"
 
 	"github.com/zeitlos/lucity/pkg/auth"
 	"github.com/zeitlos/lucity/pkg/bunny"
 	ghpkg "github.com/zeitlos/lucity/pkg/github"
 	"github.com/zeitlos/lucity/pkg/graceful"
-	"github.com/zeitlos/lucity/pkg/kvstore"
 	"github.com/zeitlos/lucity/pkg/logger"
 	"github.com/zeitlos/lucity/pkg/logto"
 	"github.com/zeitlos/lucity/pkg/oidc"
@@ -74,6 +75,7 @@ type Config struct {
 	OIDCIssuerURL    string `envconfig:"OIDC_ISSUER_URL" required:"true"`
 	OIDCDiscoveryURL string `envconfig:"OIDC_DISCOVERY_URL"`
 	OIDCClientID     string `envconfig:"OIDC_CLIENT_ID" required:"true"`
+	OIDCClientSecret string `envconfig:"OIDC_CLIENT_SECRET" required:"true"`
 	OIDCCallbackURL  string `envconfig:"OIDC_CALLBACK_URL" default:"http://localhost:8080/auth/callback"`
 	OIDCAudience     string `envconfig:"OIDC_AUDIENCE"`
 	OIDCCLIClientID  string `envconfig:"OIDC_CLI_CLIENT_ID"`
@@ -119,7 +121,6 @@ type Config struct {
 	RegistryPushURL    string         `envconfig:"REGISTRY_PUSH_URL" required:"true"`
 	RegistryAuthSecret string         `envconfig:"REGISTRY_AUTH_SECRET" required:"true"`
 	BuildImage         string         `envconfig:"BUILD_IMAGE"`
-	BuildkitAddr       string         `envconfig:"BUILDKIT_ADDR"`
 	BuildNamespace     string         `envconfig:"BUILD_NAMESPACE" default:"lucity-builds"`
 	BuildJobPlacement  jobs.Placement `envconfig:"BUILD_JOB_PLACEMENT"`
 	BuildkitTLSSecret  string         `envconfig:"BUILDKIT_TLS_SECRET"`
@@ -141,7 +142,6 @@ type Config struct {
 	ScanTrufflehogConcurrency int           `envconfig:"SCAN_TRUFFLEHOG_CONCURRENCY" default:"2"`
 
 	MaxConcurrentReleases int `envconfig:"MAX_CONCURRENT_RELEASES" default:"5"`
-	MaxConcurrentBuilds   int `envconfig:"MAX_CONCURRENT_BUILDS" default:"2"`
 	MaxQueuedReleases     int `envconfig:"MAX_QUEUED_RELEASES" default:"10"`
 
 	SystemNamespace string `envconfig:"SYSTEM_NAMESPACE" default:"lucity-system"`
@@ -250,6 +250,7 @@ func main() {
 	oidcProvider := &oidc.Provider{
 		Endpoint:     strings.TrimSuffix(config.OIDCIssuerURL, "/oidc"),
 		ClientID:     config.OIDCClientID,
+		ClientSecret: config.OIDCClientSecret,
 		Audience:     apiAudience,
 		DirectSignIn: directSignIn,
 		Scopes:       loginScopes,
@@ -286,7 +287,11 @@ func main() {
 		billingClient = billing.New(config.StripeSecretKey, billing.Prices{
 			Hobby:   config.StripeHobbyPriceID,
 			Pro:     config.StripeProPriceID,
-			Metered: metered,
+			CPU:     config.StripeEcoCPUPriceID,
+			Memory:  config.StripeEcoMemPriceID,
+			Disk:    config.StripeEcoDiskPriceID,
+			Storage: config.StripeStoragePriceID,
+			Egress:  config.StripeEgressPriceID,
 		})
 		slog.Info("billing enabled")
 	} else {
@@ -310,8 +315,8 @@ func main() {
 	loadBalancerHostname := "lb." + config.WorkloadDomain
 
 	secure := secureCookies(config.DashboardURL)
-	sessionStore := newSessionStore(kvstore.NewMemory[sessionValue](), oidcProvider, logtoClient)
-	sessionCodec := session.NewCodec(config.SessionSecret, sessionCookieName, secure, sessionCookieMaxAge)
+	sessionTokens := newSessionTokens(oidcProvider, logtoClient)
+	sessionCodec := session.NewCodec(config.SessionSecret, sessionCookieName, secure, int(sessionTTL.Seconds()))
 
 	platformClient := platformK8s.New(k8sClient, dynClient)
 
@@ -367,7 +372,7 @@ func main() {
 		WorkloadPlacement: config.WorkloadDefaultPlacement,
 	})
 
-	pipelineClient := pipeline.New(k8sClient, jobsCache, config.MaxConcurrentReleases, config.MaxConcurrentBuilds)
+	pipelineClient := pipeline.New(k8sClient, jobsCache, nil, config.MaxConcurrentReleases)
 
 	scanJobsClient := scanjobK8s.New(k8sClient, jobsCache, scanjobK8s.Config{
 		Namespace:             config.BuildNamespace,
@@ -512,6 +517,12 @@ func main() {
 		os.Exit(1)
 	}
 
+	usageClient, err := usage.New(config.VictoriaMetricsURL)
+	if err != nil {
+		slog.Error("failed to create usage client", "error", err)
+		os.Exit(1)
+	}
+
 	chartFS, err := fs.Sub(charts.LucityApp, "lucity-app")
 
 	if err != nil {
@@ -565,10 +576,11 @@ func main() {
 	}
 
 	agentAuditClient := agentaudit.New(config.VictoriaLogsURL, config.AgentsNamespace)
+	agentTriggerClient := agenttrigger.New(k8sClient, agentRunnerClient, deployerClient.Workspaces())
 
 	registry := prometheus.NewRegistry()
 
-	conductor := conductor.New(billingClient, githubApp, logtoClient, directoryClient, platformClient, cachedPlatform, changes, jobsClient, deployJobsClient, scanJobsClient, scanReportClient, vulnerabilitiesClient, pipelineClient, planner, source, hostnameClient, deployerClient, environmentClient, objectStorageClient, metricsProvider, domainsClient, upstream.New(), agentRunnerClient, agentAuditClient, servicelogs.New(config.VictoriaLogsURL), conductorConfig, registry)
+	conductor := conductor.New(billingClient, githubApp, logtoClient, directoryClient, platformClient, cachedPlatform, changes, jobsClient, deployJobsClient, scanJobsClient, scanReportClient, vulnerabilitiesClient, pipelineClient, planner, source, hostnameClient, deployerClient, environmentClient, objectStorageClient, metricsProvider, usageClient, domainsClient, upstream.New(), agentRunnerClient, agentTriggerClient, agentAuditClient, servicelogs.New(config.VictoriaLogsURL), conductorConfig, registry)
 
 	platformClient.Start(ctx)
 	cachedClients.Start(ctx)
@@ -583,7 +595,7 @@ func main() {
 		githubActionsAudience = originFromURL(config.OIDCCallbackURL)
 	}
 
-	graphqlServer := NewGraphQLServer(config.Port, conductor, oidcProvider, sessionStore, sessionCodec, verifier, logtoClient, config.OIDCCallbackURL, config.DashboardURL, config.GitHubAppSlug, githubActionsAudience, config.OIDCIssuerURL, apiAudience, config.OIDCCLIClientID)
+	graphqlServer := NewGraphQLServer(config.Port, conductor, oidcProvider, sessionTokens, sessionCodec, verifier, logtoClient, config.OIDCCallbackURL, config.DashboardURL, config.GitHubAppSlug, githubActionsAudience, config.OIDCIssuerURL, apiAudience, config.OIDCCLIClientID)
 
 	servers := []graceful.Server{graphqlServer, metricsHTTP.NewServer(config.MetricsPort, registry)}
 

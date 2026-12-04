@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue';
 import { Handle, Position } from '@vue-flow/core';
-import { Bot, CircleAlert } from '@lucide/vue';
-import { AgentStatus, type Harness } from '@/gql/graphql';
+import { Bot, CircleAlert, Shield, Zap } from '@lucide/vue';
+import { AgentStatus, type ChatAppKind, type Harness } from '@/gql/graphql';
 import { agentStatus } from '@/lib/status';
-import { harnessLabel } from '@/lib/agents';
+import { chatAppKindLabel, harnessLabel } from '@/lib/agents';
+import { brandMark } from '@/lib/brandMarks';
 import { darkTooltipClass } from '@/lib/tooltip';
 import BrandTile from '@/components/BrandTile.vue';
 import { Status } from '@/components/ui/status';
@@ -16,7 +17,11 @@ const props = defineProps<{
     name: string;
     harness: Harness;
     status: AgentStatus;
-    connectors: string[];
+    connectors: { name: string; brand: string | null }[];
+    chat: { kind: ChatAppKind; channel: string } | null;
+    triggers: string[];
+    allowedHosts: number;
+    privateNetwork: boolean;
   };
   selected?: boolean;
 }>();
@@ -29,6 +34,15 @@ useGridHeight(useTemplateRef<HTMLElement>('card'));
 
 const status = computed(() => agentStatus(props.data.status));
 const waiting = computed(() => props.data.status === AgentStatus.WaitingForApproval);
+const harnessMark = computed(() => brandMark(harnessLabel(props.data.harness)));
+const chatMark = computed(() => (props.data.chat ? brandMark(chatAppKindLabel(props.data.chat.kind)) : null));
+
+const network = computed(() => {
+  const hosts = props.data.allowedHosts;
+  if (hosts === 0) return props.data.privateNetwork ? 'Private network' : null;
+  const allowed = `${hosts} allowed ${hosts === 1 ? 'host' : 'hosts'}`;
+  return props.data.privateNetwork ? `${allowed}, private network` : allowed;
+});
 </script>
 
 <template>
@@ -62,25 +76,59 @@ const waiting = computed(() => props.data.status === AgentStatus.WaitingForAppro
       </div>
 
       <div class="flex items-center gap-3">
-        <Bot :size="28" class="shrink-0 text-foreground" />
+        <svg
+          v-if="harnessMark"
+          :viewBox="harnessMark.viewBox ?? '0 0 24 24'"
+          class="size-7 shrink-0"
+          :style="{ color: harnessMark.background }"
+          fill="currentColor"
+          role="img"
+          :aria-label="harnessLabel(data.harness)"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path :d="harnessMark.path" />
+        </svg>
+        <Bot v-else :size="28" class="shrink-0 text-foreground" />
         <span class="truncate font-semibold text-foreground">{{ data.name }}</span>
       </div>
 
-      <div class="mt-3 text-xs text-muted-foreground">
-        {{ harnessLabel(data.harness) }}
+      <div v-if="data.chat || data.triggers.length || network" class="mt-3 space-y-1 text-xs text-muted-foreground">
+        <div v-if="data.chat" class="flex items-center gap-1.5">
+          <svg
+            v-if="chatMark"
+            :viewBox="chatMark.viewBox ?? '0 0 24 24'"
+            class="size-3 shrink-0"
+            fill="currentColor"
+            role="img"
+            :aria-label="chatAppKindLabel(data.chat.kind)"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path :d="chatMark.path" />
+          </svg>
+          <span class="truncate">{{ data.chat.channel }}</span>
+        </div>
+        <div v-if="data.triggers.length" class="flex items-center gap-1.5">
+          <Zap :size="12" class="shrink-0" />
+          <span class="truncate">{{ data.triggers[0] }}</span>
+          <span v-if="data.triggers.length > 1" class="shrink-0 rounded-full bg-muted px-1.5 py-0.5 text-xs leading-none text-muted-foreground">+{{ data.triggers.length - 1 }}</span>
+        </div>
+        <div v-if="network" class="flex items-center gap-1.5">
+          <Shield :size="12" class="shrink-0" />
+          <span class="truncate">{{ network }}</span>
+        </div>
       </div>
 
       <div class="grow basis-3" />
       <div class="mt-1 flex items-center justify-between gap-3 border-t border-border/50 pt-4">
-        <Status :tone="status.tone" size="sm">{{ status.label }}</Status>
+        <Status :tone="status.tone" :glyph="status.glyph" size="sm">{{ status.label }}</Status>
         <div v-if="data.connectors.length" class="flex min-w-0 items-center -space-x-1">
-          <Tooltip v-for="connector in data.connectors" :key="connector">
+          <Tooltip v-for="connector in data.connectors" :key="connector.name">
             <TooltipTrigger as-child>
               <span class="rounded-sm ring-2 ring-card">
-                <BrandTile :name="connector" size="sm" />
+                <BrandTile :name="connector.name" :brand="connector.brand" size="sm" />
               </span>
             </TooltipTrigger>
-            <TooltipContent side="top" :class="darkTooltipClass">{{ connector }}</TooltipContent>
+            <TooltipContent side="top" :class="darkTooltipClass">{{ connector.name }}</TooltipContent>
           </Tooltip>
         </div>
       </div>

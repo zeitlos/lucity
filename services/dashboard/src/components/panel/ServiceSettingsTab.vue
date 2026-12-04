@@ -800,6 +800,7 @@ const scalingSummary = computed(() => {
     return `${svc.autoscaling.minReplicas}–${svc.autoscaling.maxReplicas} replicas · autoscaling`;
   }
   const r = svc.replicas.desired ?? 1;
+  if (r === 0) return 'Stopped';
   return `${r} replica${r !== 1 ? 's' : ''} · manual`;
 });
 
@@ -874,7 +875,32 @@ const cpuAboveLimit = computed(() => aboveLimit(capabilities.value?.services.cpu
 const memoryAboveLimit = computed(() => aboveLimit(capabilities.value?.services.memory, resources.value?.memory));
 
 const newDomainGated = computed(() => capabilities.value?.customDomains.availability === Availability.PlanRequired);
-const domainGated = computed(() => !isDomainUpdate.value && newDomainGated.value);
+type CustomDomain = { host: string; redirectTo?: string | null };
+
+function countedDomains(domains: CustomDomain[]): number {
+  const served = new Set(domains.filter(d => !d.redirectTo).map(d => d.host));
+  const redirected = new Set<string>();
+  let count = 0;
+  for (const domain of domains) {
+    if (domain.redirectTo && served.has(domain.redirectTo) && !redirected.has(domain.redirectTo)) {
+      redirected.add(domain.redirectTo);
+      continue;
+    }
+    count++;
+  }
+  return count;
+}
+
+const addsCountedDomain = computed(() => {
+  const host = normalizedHostname.value;
+  const redirectTo = requestedRedirect.value || null;
+  const updated: CustomDomain[] = existingEndpoint.value
+    ? customEndpoints.value.map(d => (d.host === host ? { host, redirectTo } : d))
+    : [...customEndpoints.value, { host, redirectTo }];
+  return countedDomains(updated) > countedDomains(customEndpoints.value);
+});
+
+const domainGated = computed(() => addsCountedDomain.value && newDomainGated.value);
 
 function addDomainClicked() {
   const gate = capabilities.value?.customDomains;
@@ -1745,8 +1771,8 @@ async function handleRemoveService() {
                       label="Fewer replicas"
                       variant="outline"
                       class="shrink-0"
-                      :disabled="autoscalingEnabled || scalingReplicas <= 1"
-                      @click="scalingReplicas = clamp(scalingReplicas - 1, 1, replicaMax)"
+                      :disabled="autoscalingEnabled || scalingReplicas <= 0"
+                      @click="scalingReplicas = clamp(scalingReplicas - 1, 0, replicaMax)"
                     >
                       <Minus />
                     </IconButton>
@@ -1754,17 +1780,17 @@ async function handleRemoveService() {
                       v-model.number="scalingReplicas"
                       type="number"
                       class="h-8 w-16 text-center text-sm [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-                      :min="1"
+                      :min="0"
                       :max="replicaMax"
-                      :disabled="autoscalingEnabled || !!mountedVolume"
-                      @blur="scalingReplicas = clamp(scalingReplicas, 1, replicaMax)"
+                      :disabled="autoscalingEnabled"
+                      @blur="scalingReplicas = clamp(scalingReplicas, 0, replicaMax)"
                     />
                     <IconButton
                       label="More replicas"
                       variant="outline"
                       class="shrink-0"
                       :disabled="autoscalingEnabled || scalingReplicas >= replicaMax"
-                      @click="scalingReplicas = clamp(scalingReplicas + 1, 1, replicaMax)"
+                      @click="scalingReplicas = clamp(scalingReplicas + 1, 0, replicaMax)"
                     >
                       <Plus />
                     </IconButton>
@@ -1772,8 +1798,11 @@ async function handleRemoveService() {
                   <p v-if="autoscalingEnabled" class="text-xs text-muted-foreground">
                     Managed by autoscaler.
                   </p>
+                  <p v-else-if="scalingReplicas === 0" class="text-xs text-muted-foreground">
+                    Stops the service. Its volumes, variables and domains stay.
+                  </p>
                   <p v-else-if="mountedVolume" class="text-xs text-muted-foreground">
-                    Runs a single replica while volume "{{ mountedVolume.name }}" is mounted.
+                    Runs at most one replica while volume "{{ mountedVolume.name }}" is mounted.
                   </p>
                 </div>
 

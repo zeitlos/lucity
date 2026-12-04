@@ -11,6 +11,7 @@ import (
 
 	pkgbilling "github.com/zeitlos/lucity/pkg/billing"
 	"github.com/zeitlos/lucity/pkg/logto"
+	"github.com/zeitlos/lucity/pkg/platform"
 	"github.com/zeitlos/lucity/pkg/usererror"
 	"github.com/zeitlos/lucity/services/conductor/internal/billing"
 )
@@ -306,17 +307,44 @@ func (c *Client) countCustomDomains(ctx context.Context, workspaceID string, dom
 		}
 
 		for _, service := range services {
-			for _, endpoint := range service.Endpoints {
-				if c.customHost(endpoint.Host) {
-					count++
-				}
-			}
+			count += c.countedDomains(service.Endpoints)
 		}
 	}
 
 	domains.Gate = countGate(count, domains.Limit, domains.Upgrades)
 
 	return nil
+}
+
+// countedDomains counts the custom domains of one service that count against
+// the plan's limit: every served custom domain, and every redirect except the
+// first one to each served custom domain.
+func (c *Client) countedDomains(endpoints []platform.Endpoint) int {
+	served := make(map[string]bool)
+
+	for _, endpoint := range endpoints {
+		if c.customHost(endpoint.Host) && endpoint.RedirectTo == "" {
+			served[endpoint.Host] = true
+		}
+	}
+
+	redirected := make(map[string]bool)
+	count := 0
+
+	for _, endpoint := range endpoints {
+		if !c.customHost(endpoint.Host) {
+			continue
+		}
+
+		if served[endpoint.RedirectTo] && !redirected[endpoint.RedirectTo] {
+			redirected[endpoint.RedirectTo] = true
+			continue
+		}
+
+		count++
+	}
+
+	return count
 }
 
 func (c *Client) customHost(host string) bool {

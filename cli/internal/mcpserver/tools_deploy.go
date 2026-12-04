@@ -18,7 +18,7 @@ func (s *server) registerDeploy(m *mcp.Server) {
 
 	mcp.AddTool(m, &mcp.Tool{
 		Name:        "get_deploy_status",
-		Description: "Get the status of a service and one of its releases (build, deploy, security scan, and rollout phases) plus its endpoints, and whether a push to its branch deploys on its own (autoDeploy; branch null means the repository's default branch). When the scan found committed credentials, secretScan lists where. Without release_id the newest release is used, which can be newer than the one serving traffic: liveRelease then names the one that serves. Pass wait to block until the release settles instead of polling. Read get_logs for a failed phase.",
+		Description: "Get the status of a service and one of its releases (build, deploy, security scan, and rollout phases) plus its endpoints, and whether a push to its branch deploys on its own (autoDeploy; branch null means the repository's default branch). When the scan found committed credentials, secretScan lists where. Without release_id the newest release is used, which can be newer than the one serving traffic: liveRelease then names the one that serves. After a config change the newest release is a settings-only one that can read SUPERSEDED with no build info while the service is healthy, which is not a failure, so pass the release_id you are tracking (add_service and deploy return it). Releases run one at a time per environment, so a queued build is waiting its turn; a newer deploy of the same service supersedes it before it starts, and the newer release is the one to track. Pass wait to block until the release settles instead of polling. Read get_logs for a failed phase. A config change made while a rollout runs can fail with 'another operation ... is in progress'; retry it after a few seconds.",
 		Annotations: &mcp.ToolAnnotations{ReadOnlyHint: true, DestructiveHint: ptr(false)},
 	}, s.getDeployStatus)
 
@@ -42,7 +42,7 @@ func (s *server) registerDeploy(m *mcp.Server) {
 
 	mcp.AddTool(m, &mcp.Tool{
 		Name:        "add_domain",
-		Description: "Add a domain to a service. Without hostname a platform subdomain is generated. With hostname a custom domain is added; the response includes the DNS records to create and the TLS provisioning status. An apex domain (example.com) either redirects to a subdomain via redirect_to (usually www.example.com, which must be added first) or is served directly, which needs an ALIAS record and therefore a DNS provider with ALIAS, ANAME or CNAME flattening support.",
+		Description: "Add a domain to a service. Without hostname a platform subdomain is generated; until the service's first rollout has succeeded the reply lists only the internal endpoint, and the public domain then appears in get_deploy_status's endpoints. With hostname a custom domain is added; the response includes the DNS records to create and the TLS provisioning status. An apex domain (example.com) either redirects to a subdomain via redirect_to (usually www.example.com, which must be added first) or is served directly, which needs an ALIAS record and therefore a DNS provider with ALIAS, ANAME or CNAME flattening support.",
 		Annotations: &mcp.ToolAnnotations{DestructiveHint: ptr(false)},
 	}, s.addDomain)
 }
@@ -297,10 +297,21 @@ func actionHints(release map[string]any, port int) []string {
 			if status == "DEGRADED" || status == "FAILED" {
 				hints = append(hints, rolloutHint(reason, serviceID, port)...)
 			}
+			if status == "PROGRESSING" && reason == "NOT_READY" {
+				hints = append(hints, notReadyYetHint(serviceID))
+			}
 		}
 	}
 
 	return hints
+}
+
+func notReadyYetHint(serviceID string) string {
+	hint := "rollout still PROGRESSING but not ready yet, rollout.message says what the readiness check sees. A slow-booting app looks the same, so read the runtime logs first"
+	if serviceID != "" {
+		hint += fmt.Sprintf(" (get_logs with kind=\"runtime\" service=%q)", serviceID)
+	}
+	return hint + ": if the app listens on a port other than the one in rollout.message, make it listen on $PORT or set its port with configure_service; if it is still starting, poll get_deploy_status again"
 }
 
 func deploymentServiceID(deployment map[string]any) string {
@@ -333,7 +344,7 @@ func rolloutHint(reason, serviceID string, port int) []string {
 	case "DEADLINE_EXCEEDED":
 		return []string{"rollout DEGRADED: the rollout timed out becoming ready — check get_logs (kind=runtime) and readiness of the service"}
 	case "NOT_READY":
-		hint := fmt.Sprintf("rollout FAILED: the container runs but never became ready. The platform checks port %d and passes it to the app as PORT; an app listening on another port never gets ready, so make it listen on $PORT or set its port with configure_service", port)
+		hint := fmt.Sprintf("rollout FAILED: the container runs but never became ready, rollout.message says what the readiness check saw. The platform checks port %d and passes it to the app as PORT; an app listening on another port never gets ready, so make it listen on $PORT or set its port with configure_service", port)
 		if serviceID != "" {
 			hint += fmt.Sprintf(". get_logs with kind=\"runtime\" service=%q shows what it listens on", serviceID)
 		}

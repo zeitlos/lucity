@@ -2,7 +2,9 @@ package http
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -40,6 +42,7 @@ func NewServer(port, webhookSecret string, handler *Handler, registry prometheus
 	registry.MustRegister(events)
 
 	mux.HandleFunc("/webhooks/github", handleGitHub(secret, handler, events))
+	mux.HandleFunc("POST /webhooks/triggers/{id}", handleTrigger(handler))
 
 	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
 		w.WriteHeader(http.StatusOK)
@@ -79,9 +82,12 @@ func handleGitHub(secret []byte, h *Handler, events *prometheus.CounterVec) http
 			"sender", event.Sender,
 		)
 
-		if event.Type == "push" && h != nil {
+		switch {
+		case event.Type == "push" && h != nil:
 			go func() { events.WithLabelValues("push", h.handlePush(event)).Inc() }()
-		} else {
+		case triggerEvents[event.Type] && h != nil:
+			go func() { events.WithLabelValues(event.Type, h.handleTriggerEvent(event)).Inc() }()
+		default:
 			events.WithLabelValues(eventLabel(event.Type), "ignored").Inc()
 		}
 
@@ -186,9 +192,57 @@ func (h *Handler) handlePush(event *github.Event) string {
 	return "deployed"
 }
 
+var triggerEvents = map[string]bool{
+	"pull_request":  true,
+	"workflow_run":  true,
+	"issues":        true,
+	"issue_comment": true,
+	"release":       true,
+}
+
+// handleTriggerEvent hands a repository event to the agent triggers that
+// listen for it.
+func (h *Handler) handleTriggerEvent(event *github.Event) string {
+	if event.InstallationID == 0 {
+		return "ignored"
+	}
+
+	fired, err := h.Conductor.FireGitHub(context.Background(), conductor.GitHubTriggerEvent{
+		Type:           event.Type,
+		Action:         event.Action,
+		Repository:     event.RepoFullName,
+		InstallationID: event.InstallationID,
+		HeadRepository: event.HeadRepo,
+		Branch:         event.Ref,
+		Commit:         event.CommitSHA,
+		PullRequest:    event.PRNumber,
+		Issue:          event.IssueNumber,
+		Title:          event.Title,
+		Association:    event.Association,
+		Comment:        event.Comment,
+		Tag:            event.Tag,
+		Workflow:       event.WorkflowName,
+		Conclusion:     event.Conclusion,
+		URL:            event.HTMLURL,
+		Sender:         event.Sender,
+	})
+
+	switch {
+	case err != nil:
+		slog.Error("trigger event failed", "type", event.Type, "repo", event.RepoFullName, "error", err)
+		return "failed"
+	case fired == 0:
+		return "ignored"
+	}
+
+	slog.Info("trigger event fired", "type", event.Type, "action", event.Action, "repo", event.RepoFullName, "triggers", fired)
+
+	return "triggered"
+}
+
 func eventLabel(eventType string) string {
 	switch eventType {
-	case "push", "pull_request", "installation", "installation_repositories":
+	case "push", "pull_request", "workflow_run", "issues", "issue_comment", "release", "installation", "installation_repositories":
 		return eventType
 	}
 
@@ -225,4 +279,50 @@ func (h *Handler) suspended(ctx context.Context, workspace string) bool {
 	}
 
 	return details.Suspended
+}
+
+const maxTriggerBody = 256 << 10
+
+// handleTrigger hands a call to an agent's webhook trigger. The token comes as
+// a bearer token, and the body must be a JSON object.
+func handleTrigger(h *Handler) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		token, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer ")
+
+		if !ok || token == "" {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+
+		body, err := io.ReadAll(io.LimitReader(r.Body, maxTriggerBody+1))
+
+		if err != nil {
+			http.Error(w, "unreadable body", http.StatusBadRequest)
+			return
+		}
+
+		if len(body) > maxTriggerBody {
+			http.Error(w, "body too large", http.StatusRequestEntityTooLarge)
+			return
+		}
+
+		err = h.Conductor.FireWebhook(r.Context(), r.PathValue("id"), token, body)
+
+		switch {
+		case err == nil:
+			w.WriteHeader(http.StatusAccepted)
+		case errors.Is(err, conductor.ErrTriggerNotFound):
+			http.Error(w, "not found", http.StatusNotFound)
+		case errors.Is(err, conductor.ErrTriggerUnauthorized):
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+		case errors.Is(err, conductor.ErrTriggerInvalid):
+			http.Error(w, err.Error(), http.StatusBadRequest)
+		case errors.Is(err, conductor.ErrTriggerBusy):
+			w.Header().Set("Retry-After", "60")
+			http.Error(w, err.Error(), http.StatusServiceUnavailable)
+		default:
+			slog.Warn("trigger webhook failed", "trigger", r.PathValue("id"), "error", err)
+			http.Error(w, "the agent couldn't take the event", http.StatusBadGateway)
+		}
+	}
 }

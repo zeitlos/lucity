@@ -13,9 +13,12 @@ import (
 	"k8s.io/client-go/dynamic"
 	"k8s.io/client-go/kubernetes"
 	"k8s.io/client-go/metadata"
+	"k8s.io/client-go/rest"
 	"k8s.io/client-go/tools/clientcmd"
 
 	"github.com/zeitlos/lucity/charts"
+	"github.com/zeitlos/lucity/pkg/agentrunner"
+	"github.com/zeitlos/lucity/pkg/agenttrigger"
 	"github.com/zeitlos/lucity/pkg/billing"
 	"github.com/zeitlos/lucity/pkg/bunny"
 	"github.com/zeitlos/lucity/pkg/deployer"
@@ -36,6 +39,7 @@ import (
 	"github.com/zeitlos/lucity/services/stagehand/backups"
 	"github.com/zeitlos/lucity/services/stagehand/customdomains"
 	"github.com/zeitlos/lucity/services/stagehand/releases"
+	"github.com/zeitlos/lucity/services/stagehand/triggers"
 	"github.com/zeitlos/lucity/services/stagehand/workspaces"
 )
 
@@ -49,6 +53,7 @@ const (
 	pendingDomainInterval = 15 * time.Second
 	domainSyncInterval    = 2 * time.Minute
 	backupInterval        = 10 * time.Minute
+	agentTriggerInterval  = time.Minute
 )
 
 type Config struct {
@@ -61,7 +66,6 @@ type Config struct {
 	BuildNamespace  string `envconfig:"BUILD_NAMESPACE" default:"lucity-builds"`
 
 	MaxConcurrentReleases int `envconfig:"MAX_CONCURRENT_RELEASES" default:"5"`
-	MaxConcurrentBuilds   int `envconfig:"MAX_CONCURRENT_BUILDS" default:"2"`
 
 	LogtoEndpoint     string `envconfig:"LOGTO_ENDPOINT" required:"true"`
 	LogtoM2MAppID     string `envconfig:"LOGTO_M2M_APP_ID" required:"true"`
@@ -128,7 +132,7 @@ func main() {
 		os.Exit(1)
 	}
 
-	k8sClient, dynClient, metadataClient, err := buildKubeClients()
+	restConfig, k8sClient, dynClient, metadataClient, err := buildKubeClients()
 
 	if err != nil {
 		slog.Error("failed to build kube clients", "error", err)
@@ -253,8 +257,10 @@ func main() {
 		os.Exit(1)
 	}
 
-	pipelineClient := pipeline.New(k8sClient, jobsCache, config.MaxConcurrentReleases, config.MaxConcurrentBuilds)
-	admissionWorker, err := admission.New(jobsCache, pipelineClient, loops)
+	builders := jobs.NewBuilders(k8sClient, config.BuildNamespace)
+
+	pipelineClient := pipeline.New(k8sClient, jobsCache, builders, config.MaxConcurrentReleases)
+	admissionWorker, err := admission.New(jobsCache, builders, pipelineClient, loops)
 
 	if err != nil {
 		slog.Error("failed to create admission worker", "error", err)
@@ -269,6 +275,7 @@ func main() {
 	registry.MustRegister(&collector{appReleases: releaseCache, workspaceReleases: workspaceStatuses, pipeline: pipelineClient})
 
 	jobsCache.Start(ctx)
+	builders.Start(ctx.Done())
 
 	directory := workspaces.New(logto.New(config.LogtoEndpoint, config.LogtoM2MAppID, config.LogtoM2MAppSecret), platformClient, workspaceMaxAge)
 
@@ -281,7 +288,7 @@ func main() {
 	releaseWorker := releases.New(environmentClient, deployerClient.Environments(), workspaceReleases, directory, billingClient, config.WorkloadDefaultPlacement, config.WorkloadPaidPlacement, config.Interval, config.DryRun, loops, registry)
 	domainWorker := customdomains.New(domainsClient, directory, loops, pendingDomainInterval, domainSyncInterval)
 
-	slog.Info("stagehand started", "version", Version, "interval", config.Interval, "dry_run", config.DryRun, "max_concurrent_releases", config.MaxConcurrentReleases, "max_concurrent_builds", config.MaxConcurrentBuilds)
+	slog.Info("stagehand started", "version", Version, "interval", config.Interval, "dry_run", config.DryRun, "max_concurrent_releases", config.MaxConcurrentReleases)
 
 	var workers sync.WaitGroup
 
@@ -289,6 +296,18 @@ func main() {
 	workers.Go(func() { releaseWorker.Run(ctx) })
 	workers.Go(func() { domainWorker.Run(ctx) })
 	workers.Go(func() { graceful.Serve(ctx, metrics.NewServer(config.MetricsPort, registry)) })
+
+	if config.AgentsEnabled {
+		runner, err := agentrunner.New(restConfig, k8sClient)
+
+		if err != nil {
+			slog.Error("failed to create agent runner client", "error", err)
+			os.Exit(1)
+		}
+
+		triggerWorker := triggers.New(agenttrigger.New(k8sClient, runner, workspaceReleases), runner, loops, agentTriggerInterval)
+		workers.Go(func() { triggerWorker.Run(ctx) })
+	}
 
 	if config.DatabaseBackupEnabled {
 		backupWorker := backups.New(platformClient, directory, loops, backupInterval)
@@ -298,13 +317,13 @@ func main() {
 	workers.Wait()
 }
 
-func buildKubeClients() (kubernetes.Interface, dynamic.Interface, metadata.Interface, error) {
+func buildKubeClients() (*rest.Config, kubernetes.Interface, dynamic.Interface, metadata.Interface, error) {
 	loadingRules := clientcmd.NewDefaultClientConfigLoadingRules()
 
 	cfg, err := clientcmd.NewNonInteractiveDeferredLoadingClientConfig(loadingRules, &clientcmd.ConfigOverrides{}).ClientConfig()
 
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
 	cfg.QPS = 50
@@ -313,20 +332,20 @@ func buildKubeClients() (kubernetes.Interface, dynamic.Interface, metadata.Inter
 	k8s, err := kubernetes.NewForConfig(cfg)
 
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
 	dyn, err := dynamic.NewForConfig(cfg)
 
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
 	meta, err := metadata.NewForConfig(cfg)
 
 	if err != nil {
-		return nil, nil, nil, err
+		return nil, nil, nil, nil, err
 	}
 
-	return k8s, dyn, meta, nil
+	return cfg, k8s, dyn, meta, nil
 }

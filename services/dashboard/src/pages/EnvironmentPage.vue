@@ -277,9 +277,10 @@ const EnvironmentAgentsDocument = graphql(`
           connector {
             id
             name
+            url
           }
         }
-        channels {
+        chat {
           chatApp {
             id
             name
@@ -291,6 +292,21 @@ const EnvironmentAgentsDocument = graphql(`
             id
             name
           }
+        }
+        triggers {
+          id
+          name
+          source
+          schedule
+          timeZone
+          key
+          repository
+          events
+          branches
+          onlyFailures
+          instructions
+          enabled
+          url
         }
       }
     }
