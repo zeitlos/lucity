@@ -6,7 +6,7 @@ export const coolify: Comparison = {
   name: 'Coolify',
   icon: 'i-simple-icons-coolify',
   checked: '2026-11-12',
-  description: "How Lucity and Coolify differ, with features, screenshots and prices side by side, checked against Coolify's own docs. Including where Coolify is ahead.",
+  description: "How Lucity and Coolify differ, with features and prices side by side, checked against Coolify's own docs. Including where Coolify is ahead.",
   intro: 'Coolify and Lucity are both open source, and both turn a repository into a running app. Coolify runs it on servers you bring; Lucity runs it for you, or on a Kubernetes cluster of your own. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Coolify is a popular, fast-moving project with a big community, and the right tool for a lot of people.',
   sources: "Coolify's docs, pricing and releases",
@@ -342,7 +342,7 @@ export const coolify: Comparison = {
   history: [
     {
       date: '2026-11-12',
-      text: 'Rewritten: one table built from both feature lists, side-by-side screenshots, prices worked out from the published rates.',
+      text: 'Rewritten: one table built from both feature lists, prices worked out from the published rates.',
     },
   ],
 };

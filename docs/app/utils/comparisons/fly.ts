@@ -6,7 +6,7 @@ export const fly: Comparison = {
   name: 'Fly.io',
   icon: 'i-simple-icons-flydotio',
   checked: '2026-11-12',
-  description: "How Lucity and Fly.io differ, with features, screenshots and prices side by side, checked against Fly's own docs. Including where Fly.io is ahead.",
+  description: "How Lucity and Fly.io differ, with features and prices side by side, checked against Fly's own docs. Including where Fly.io is ahead.",
   intro: 'Fly.io and Lucity both run your app as containers with databases and storage next to it. Fly is built around machines you place anywhere in the world; Lucity around a project you run from a dashboard. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Fly.io is remarkable infrastructure, and its engineering blog is one of the best in the business.',
   sources: "Fly's docs, pricing, changelog and security questionnaire",
@@ -305,7 +305,7 @@ export const fly: Comparison = {
   history: [
     {
       date: '2026-11-12',
-      text: 'Rewritten: one table built from both feature lists, side-by-side screenshots, prices worked out from the published rates.',
+      text: 'Rewritten: one table built from both feature lists, prices worked out from the published rates.',
     },
   ],
 };
