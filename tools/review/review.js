@@ -8,8 +8,12 @@ const css = `
 .pin { position: fixed; pointer-events: auto; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; border: 0; background: #7c3aed; color: #fff; font-weight: 600; font-size: 11px; cursor: pointer; box-shadow: 0 2px 6px rgb(0 0 0 / 0.25); }
 .bubble { position: fixed; pointer-events: auto; display: none; border: 0; border-radius: 6px; padding: 5px 10px; background: #1c1917; color: #fff; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgb(0 0 0 / 0.3); }
 .bar { position: fixed; right: 16px; bottom: 16px; display: flex; gap: 6px; align-items: center; pointer-events: auto; }
-.bar button, .panel button, .composer button { border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 6px 11px; cursor: pointer; font-weight: 600; }
+.bar button, .panel button, .composer button { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); border-radius: 8px; padding: 6px 11px; cursor: pointer; font-weight: 600; }
 .bar button.on { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+kbd { font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 3px 5px; border-radius: 4px; border: 1px solid currentColor; opacity: 0.6; }
+.badge { min-width: 18px; padding: 1px 5px; border-radius: 9px; background: #7c3aed; color: #fff; font-size: 11px; text-align: center; }
+.panel header > div { font-weight: 700; font-size: 14px; }
+.panel header .summary { display: block; color: var(--muted); font-weight: 400; font-size: 12px; }
 .bar button.primary, .panel button.primary, .composer button.primary { background: var(--fg); color: var(--bg); border-color: var(--fg); }
 .toast { color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; display: none; max-width: 320px; }
 .card { pointer-events: auto; position: fixed; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 32px rgb(0 0 0 / 0.25); }
@@ -186,19 +190,22 @@ export function mountReview(options = {}) {
   const quote = h('p', { class: 'quote' });
   const field = h('textarea', { placeholder: 'What should change?', onkeydown: composerKeys });
   const remove = h('button', { class: 'left', onclick: deleteEditing }, 'Delete');
-  const composer = h('div', { class: 'card composer' }, quote, field, h('div', { class: 'row' }, remove, h('button', { onclick: closeComposer }, 'Cancel'), h('button', { class: 'primary', onclick: saveComposer }, 'Save')));
+  const composer = h('div', { class: 'card composer' }, quote, field, h('div', { class: 'row' }, remove, h('button', { onclick: closeComposer }, 'Cancel', h('kbd', {}, 'Esc')), h('button', { class: 'primary', onclick: saveComposer }, 'Save', h('kbd', {}, '⌘↵'))));
   const list = h('div', { class: 'list' });
   const note = h('textarea', { placeholder: 'General note for the whole review (optional)', oninput: () => save({ note: note.value }) });
-  const panel = h('div', { class: 'card panel' },
-    h('header', {}, 'Review', h('button', { onclick: () => togglePanel(false) }, 'Close')),
+  const summary = h('span', { class: 'summary' });
+  const panel = h('div', { class: 'card panel', onkeydown: panelKeys },
+    h('header', {}, h('div', {}, 'Send review', summary), h('button', { onclick: () => togglePanel(false) }, 'Close', h('kbd', {}, 'Esc'))),
     list,
     h('div', { class: 'foot' }, note,
-      h('div', { class: 'row' }, h('button', { class: 'left', onclick: clearAll }, 'Clear'), h('button', { onclick: copyReview }, 'Copy'), h('button', { class: 'primary', onclick: sendReview }, 'Send to Claude')),
-      h('div', { class: 'hint' }, 'Send opens a new Claude Code session with the review filled in. Copy it to paste into a session that is already running.')));
+      h('div', { class: 'row' }, h('button', { class: 'left', onclick: clearAll }, 'Clear'), h('button', { onclick: copyReview }, 'Copy'), h('button', { class: 'primary', onclick: sendReview }, 'Send to Claude', h('kbd', {}, '⌘↵'))),
+      h('div', { class: 'hint' }, 'Send to Claude opens a new Claude Code session with the review filled in, ready for you to send. Copy is for pasting into a session that is already running.')));
   const toast = h('div', { class: 'toast' });
-  const modeButton = h('button', { onclick: () => setReviewing(!reviewing), title: 'Comment on text or, with ⌥ held, on any element (⌥R)' }, 'Review');
-  const countButton = h('button', { onclick: () => togglePanel() });
-  const bar = h('div', { class: 'bar' }, toast, modeButton, countButton);
+  const modeLabel = h('span', {}, 'Review');
+  const modeButton = h('button', { onclick: () => setReviewing(!reviewing), title: 'Select text, or hold ⌥ and click an element, to comment' }, modeLabel, h('kbd', {}, '⌥R'));
+  const countBadge = h('span', { class: 'badge' });
+  const sendButton = h('button', { class: 'primary', onclick: () => togglePanel(), title: 'Look over your comments and send them to Claude' }, 'Send review', countBadge, h('kbd', {}, '⌥S'));
+  const bar = h('div', { class: 'bar' }, toast, modeButton, sendButton);
   const layer = h('div', { class: 'layer' }, outline, pins, bubble, composer, panel, bar);
   shadow.append(h('style', {}, css), layer);
   document.documentElement.append(host);
@@ -236,8 +243,11 @@ export function mountReview(options = {}) {
   function setReviewing(value) {
     reviewing = value;
     modeButton.classList.toggle('on', reviewing);
-    modeButton.textContent = reviewing ? 'Reviewing' : 'Review';
-    if (!reviewing) {
+    modeLabel.textContent = reviewing ? 'Reviewing' : 'Review';
+    if (reviewing) {
+      flash('Select text, or hold ⌥ and click an element, to comment.');
+    }
+    else {
       outline.style.display = 'none';
       bubble.style.display = 'none';
     }
@@ -246,7 +256,19 @@ export function mountReview(options = {}) {
   function togglePanel(open = panel.style.display !== 'flex') {
     panel.style.display = open ? 'flex' : 'none';
     if (open) {
+      closeComposer();
       renderPanel();
+      panel.querySelector('button.primary')?.focus();
+    }
+  }
+
+  function panelKeys(event) {
+    if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
+      event.preventDefault();
+      sendReview();
+    }
+    if (event.key === 'Escape') {
+      togglePanel(false);
     }
   }
 
@@ -329,6 +351,7 @@ export function mountReview(options = {}) {
       const { rect, ...anchor } = pending;
       save({ comments: [...state.comments, { id: crypto.randomUUID(), path: location.pathname, title: document.title, ...anchor, text }] });
       window.getSelection()?.removeAllRanges();
+      flash(`Saved. Click Send review when you're done.`);
     }
     closeComposer();
     render();
@@ -377,10 +400,16 @@ export function mountReview(options = {}) {
     }));
   }
 
+  function plural(count, word) {
+    return `${count} ${word}${count === 1 ? '' : 's'}`;
+  }
+
   function renderCount() {
     const count = state.comments.length;
-    countButton.textContent = count === 1 ? '1 comment' : `${count} comments`;
-    countButton.classList.toggle('primary', count > 0);
+    const pages = new Set(state.comments.map(comment => comment.path)).size;
+    countBadge.textContent = String(count);
+    sendButton.style.display = count > 0 ? '' : 'none';
+    summary.textContent = count > 0 ? `${plural(count, 'comment')} on ${plural(pages, 'page')}` : 'No comments yet';
   }
 
   function renderPanel() {
@@ -513,11 +542,18 @@ export function mountReview(options = {}) {
   }, true);
 
   document.addEventListener('keydown', (event) => {
+    if (insideOverlay(event)) {
+      return;
+    }
     if (event.altKey && event.code === 'KeyR') {
       event.preventDefault();
       setReviewing(!reviewing);
     }
-    if (event.key === 'Escape' && !insideOverlay(event)) {
+    if (event.altKey && event.code === 'KeyS' && state.comments.length > 0) {
+      event.preventDefault();
+      togglePanel();
+    }
+    if (event.key === 'Escape') {
       bubble.style.display = 'none';
       outline.style.display = 'none';
     }
