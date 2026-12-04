@@ -57,7 +57,7 @@ export default defineNuxtConfig({
   llms: {
     domain: 'https://lucity.cloud',
     title: 'Lucity',
-    description: 'Open-source PaaS on Kubernetes with full ejectability. Git push to deploy, environments out of the box, and a real exit door.',
+    description: 'The European open source alternative to Vercel, Heroku and Railway. Connect a repo and Lucity runs it, with databases, domains, backups and scaling built in. Made in Switzerland, hosted in the EU, and your whole stack stays yours to move anywhere.',
     full: {
       title: 'Lucity',
       description: 'The complete Lucity documentation, use cases, comparisons, blog and legal pages in one file.'
