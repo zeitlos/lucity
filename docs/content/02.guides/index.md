@@ -1,6 +1,6 @@
 ---
 title: Deploy your framework
-description: "Deploy guides for the frameworks people actually ship: Next.js, Nuxt, SvelteKit, Astro, Express, FastAPI, Django, Laravel, and Go."
+description: "Deploy guides for the frameworks people actually ship, hosted in the EU: Next.js, Nuxt, SvelteKit, Astro, Express, FastAPI, Django, Laravel, and Go."
 navigation:
   title: Guides
 ---

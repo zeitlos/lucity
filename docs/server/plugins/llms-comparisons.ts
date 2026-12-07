@@ -1,4 +1,4 @@
-import { comparisonGroups, comparisons, formatComparisonDate } from '../../app/utils/comparisons';
+import { comparisonDescription, comparisonGroups, comparisons, formatComparisonDate } from '../../app/utils/comparisons';
 import type { Cell, Comparison, Point } from '../../app/utils/comparisons/types';
 
 const labels = { yes: 'Yes', partly: 'Partly', no: 'No', info: '' };
@@ -62,7 +62,8 @@ function markdown(comparison: Comparison, domain: string) {
     '',
     points('Where they simply differ', comparison.differ),
     '',
-    '## What the same app costs',
+    ...(comparison.europe ? [`## Does ${name} host in the EU?`, '', comparison.europe, ''] : []),
+    `## Is Lucity cheaper than ${name}?`,
     '',
     comparison.priceIntro,
     '',
@@ -97,7 +98,7 @@ export default defineNitroPlugin((nitroApp) => {
         },
         ...comparisons.map(comparison => ({
           title: `Lucity and ${comparison.name}`,
-          description: comparison.description,
+          description: comparisonDescription(comparison),
           href: `${options.domain}/comparisons/${comparison.slug}`,
         })),
       ],

@@ -29,6 +29,12 @@ export function findComparison(slug: string) {
   return comparisons.find(comparison => comparison.slug === slug);
 }
 
+export function comparisonDescription(comparison: Comparison) {
+  const small = comparison.prices.find(price => price.setup === 'Small production app');
+  const cost = small ? ` A small production app costs ${small.other} a month on ${comparison.name} and ${small.lucity} on Lucity.` : '';
+  return `${comparison.pitch}${cost} Features and prices side by side, including where ${comparison.name} is ahead.`;
+}
+
 export function comparisonGroups(comparison: Comparison): CompareGroup[] {
   return lucityGroups.map(group => ({
     title: group.title,

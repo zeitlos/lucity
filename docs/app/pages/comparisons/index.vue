@@ -6,8 +6,8 @@ definePageMeta({
 });
 
 useSeo({
-  title: 'How Lucity compares',
-  description: 'Lucity next to Railway, Heroku, Render, Fly.io, Vercel, Deploio and Coolify, checked against each platform\'s own docs. Every comparison says where the other platform is ahead.',
+  title: 'PaaS comparison: Lucity vs Railway, Heroku, Render, Fly.io, Vercel',
+  description: 'A PaaS comparison of Lucity, Railway, Heroku, Render, Fly.io, Vercel, Deploio and Coolify, checked against each platform\'s own docs. Every comparison says where the other platform is ahead.',
   type: 'website',
 });
 

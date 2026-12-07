@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import manifest from '~~/public/img/compare/manifest.json';
-import { comparisonGroups, formatComparisonDate } from '~/utils/comparisons';
+import { comparisonDescription, comparisonGroups, formatComparisonDate } from '~/utils/comparisons';
 import type { Comparison } from '~/utils/comparisons/types';
 
 const props = defineProps<{
@@ -16,6 +16,17 @@ const issueUrl = `${repository}/issues/new`;
 const captured = computed(() => props.comparison.key in manifest);
 const smallApp = computed(() => props.comparison.prices.find(price => price.setup === 'Small production app'));
 const lucityHosting = 'Germany';
+const guides = [
+  { title: 'Next.js', to: '/docs/guides/nextjs' },
+  { title: 'Nuxt', to: '/docs/guides/nuxt' },
+  { title: 'SvelteKit', to: '/docs/guides/sveltekit' },
+  { title: 'Astro', to: '/docs/guides/astro' },
+  { title: 'Express', to: '/docs/guides/express' },
+  { title: 'FastAPI', to: '/docs/guides/fastapi' },
+  { title: 'Django', to: '/docs/guides/django' },
+  { title: 'Laravel', to: '/docs/guides/laravel' },
+  { title: 'Go', to: '/docs/guides/go' },
+];
 
 const contents = computed(() => [
   { id: 'short', text: 'In short' },
@@ -23,6 +34,7 @@ const contents = computed(() => [
   ...(captured.value ? [{ id: 'screens', text: 'Side by side' }] : []),
   { id: 'features', text: 'Feature by feature' },
   { id: 'ahead', text: 'Where each is ahead' },
+  ...(props.comparison.europe ? [{ id: 'europe', text: 'Hosting in the EU' }] : []),
   { id: 'cost', text: 'What it costs' },
   { id: 'move', text: `Moving from ${props.comparison.name}` },
   { id: 'history', text: 'Page history' },
@@ -40,8 +52,8 @@ function jump(event: MouseEvent) {
 }
 
 useSeo({
-  title: `${props.comparison.name} alternative: Lucity and ${props.comparison.name} compared`,
-  description: props.comparison.description,
+  title: props.comparison.title,
+  description: comparisonDescription(props.comparison),
   type: 'article',
   modifiedAt: props.comparison.checked,
   breadcrumbs: [
@@ -66,8 +78,8 @@ useSeo({
         <span class="flex size-14 items-center justify-center rounded-2xl border border-default bg-white/60 text-[30px] text-neutral-900 dark:bg-white/5 dark:text-neutral-100"><ComparePlatformIcon :name="comparison.name" :icon="comparison.icon" /></span>
       </div>
 
-      <h1 class="mt-7 font-display text-4xl/[1.15] text-neutral-800 sm:text-5xl/[1.1] md:text-6xl/[1.1] lg:text-7xl/22 dark:text-neutral-100">
-        Lucity and {{ comparison.name }}
+      <h1 class="mt-7 font-display text-4xl/[1.15] text-neutral-800 sm:text-5xl/[1.1] md:text-6xl/[1.1] lg:text-7xl/22 dark:text-neutral-100" :class="{ 'min-[90rem]:max-w-180': comparison.take }">
+        {{ comparison.heading }}
       </h1>
       <p class="mt-7 max-w-4xl text-xl leading-relaxed text-neutral-700 sm:text-2xl sm:leading-relaxed dark:text-neutral-300" :class="{ 'min-[90rem]:max-w-180': comparison.take }">
         {{ comparison.intro }}
@@ -256,9 +268,18 @@ useSeo({
         </div>
       </section>
 
+      <section v-if="comparison.europe" class="mt-28" aria-labelledby="europe">
+        <h2 id="europe" class="font-display text-3xl leading-tight text-neutral-800 md:text-4xl dark:text-neutral-100">
+          Does {{ comparison.name }} host in the EU?
+        </h2>
+        <p class="mt-5 max-w-4xl text-lg/relaxed text-neutral-700 dark:text-neutral-300">
+          {{ comparison.europe }}
+        </p>
+      </section>
+
       <section class="mt-28" aria-labelledby="cost">
         <h2 id="cost" class="font-display text-4xl leading-tight text-neutral-800 lg:text-5xl lg:leading-tight dark:text-neutral-100">
-          What the same app costs
+          Is Lucity cheaper than {{ comparison.name }}?
         </h2>
         <p class="mt-5 max-w-4xl text-lg/relaxed text-neutral-600 dark:text-neutral-400">
           {{ comparison.priceIntro }}
@@ -340,6 +361,12 @@ useSeo({
             </li>
           </ol>
         </div>
+        <p class="mt-8 max-w-4xl text-lg/relaxed text-neutral-700 dark:text-neutral-300">
+          The framework guides cover the details for
+          <template v-for="(guide, index) in guides" :key="guide.to">
+            <NuxtLink :to="guide.to" class="font-semibold text-neutral-900 underline decoration-1 underline-offset-4 dark:text-neutral-100">{{ guide.title }}</NuxtLink>{{ index === guides.length - 1 ? '.' : index === guides.length - 2 ? ' and ' : ', ' }}
+          </template>
+        </p>
       </section>
 
       <section id="history" class="mt-28 scroll-mt-28" aria-labelledby="history-title">

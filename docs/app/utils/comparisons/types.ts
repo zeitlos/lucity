@@ -61,12 +61,15 @@ export interface Comparison {
   name: string;
   icon: string;
   checked: string;
-  description: string;
+  title: string;
+  heading: string;
+  pitch: string;
   intro: string;
   respect: string;
   take?: string | (string | { text: string; href: string })[];
   sources: string;
   hosting: string;
+  europe?: string;
   short: string[];
   fitOther: string[];
   fitLucity: string[];
