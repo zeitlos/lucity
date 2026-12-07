@@ -1,5 +1,12 @@
 [
   {
+    "date": "4 Dec",
+    "items": [
+      { "name": "See how Lucity compares", "text": "Side by side with Railway, Heroku, Render, Fly.io, Vercel and more, screenshots included." },
+      { "name": "A free www redirect", "text": "Send www to your domain, or the other way around, without using up a domain on your plan." }
+    ]
+  },
+  {
     "date": "23 Nov",
     "items": [
       { "name": "Pause a service", "text": "Scale it to zero and it stops. Config, volumes and domains wait for you." },
@@ -11,13 +18,6 @@
     "items": [
       { "name": "See where your money goes", "text": "Usage per project, environment and resource, day by day, with a CSV export." },
       { "name": "Deploys that say why they're stuck", "text": "If your app never gets ready, Lucity tells you, down to the port nothing listens on." }
-    ]
-  },
-  {
-    "date": "11 Nov",
-    "items": [
-      { "name": "Deploy one app from a monorepo", "text": "Lucity lists the apps it finds in your repository and you pick the one to deploy." },
-      { "name": "Custom domains behind a proxy", "text": "Keep your DNS provider's proxy on. Your domain still verifies and gets its certificate." }
     ]
   }
 ]
