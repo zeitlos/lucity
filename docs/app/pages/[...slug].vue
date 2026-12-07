@@ -64,6 +64,7 @@ useSeo({
   description,
   type: 'article',
   markdown: true,
+  modifiedAt: modifiedAt.value ?? undefined,
   breadcrumbs,
 });
 watch(() => navigation?.value, () => {
