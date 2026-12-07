@@ -14,6 +14,8 @@ const checked = computed(() => formatComparisonDate(props.comparison.checked));
 const editUrl = computed(() => `${repository}/edit/main/docs/app/utils/comparisons/${props.comparison.key}.ts`);
 const issueUrl = `${repository}/issues/new`;
 const captured = computed(() => props.comparison.key in manifest);
+const smallApp = computed(() => props.comparison.prices.find(price => price.setup === 'Small production app'));
+const lucityHosting = 'Germany';
 
 const contents = computed(() => [
   { id: 'short', text: 'In short' },
@@ -41,12 +43,17 @@ useSeo({
   title: `${props.comparison.name} alternative: Lucity and ${props.comparison.name} compared`,
   description: props.comparison.description,
   type: 'article',
+  modifiedAt: props.comparison.checked,
+  breadcrumbs: [
+    { title: 'Comparisons', path: '/comparisons' },
+    { title: props.comparison.name, path: `/comparisons/${props.comparison.slug}` },
+  ],
 });
 </script>
 
 <template>
   <article class="pb-28 md:pb-36 xl:grid xl:grid-cols-[minmax(16rem,1fr)_minmax(0,var(--container-content))_minmax(0,1fr)]" @click="jump">
-    <header class="mx-auto max-w-content px-6 pt-20 sm:pt-28 xl:col-start-2">
+    <header class="relative mx-auto w-full max-w-content px-6 pt-20 sm:pt-28 xl:col-start-2">
       <nav aria-label="Breadcrumb" class="text-[15px] text-neutral-600 dark:text-neutral-400">
         <NuxtLink to="/comparisons" class="underline decoration-stone-400 decoration-1 underline-offset-4 hover:decoration-current">Comparisons</NuxtLink>
         <span aria-hidden="true" class="mx-2">/</span>
@@ -62,10 +69,10 @@ useSeo({
       <h1 class="mt-7 font-display text-4xl/[1.15] text-neutral-800 sm:text-5xl/[1.1] md:text-6xl/[1.1] lg:text-7xl/22 dark:text-neutral-100">
         Lucity and {{ comparison.name }}
       </h1>
-      <p class="mt-7 max-w-4xl text-xl leading-relaxed text-neutral-700 sm:text-2xl sm:leading-relaxed dark:text-neutral-300">
+      <p class="mt-7 max-w-4xl text-xl leading-relaxed text-neutral-700 sm:text-2xl sm:leading-relaxed dark:text-neutral-300" :class="{ 'min-[90rem]:max-w-180': comparison.take }">
         {{ comparison.intro }}
       </p>
-      <p class="mt-4 max-w-4xl text-lg/relaxed text-neutral-600 dark:text-neutral-400">
+      <p class="mt-4 max-w-4xl text-lg/relaxed text-neutral-600 dark:text-neutral-400" :class="{ 'min-[90rem]:max-w-180': comparison.take }">
         We build Lucity, so we aren't neutral. We try to be as objective as we can anyway: this is not a “versus” page, and {{ comparison.respect }}
         If you spot something wrong or out of date,
         <a :href="editUrl" target="_blank" rel="noopener" class="font-semibold text-neutral-900 underline decoration-1 underline-offset-4 dark:text-neutral-100">edit this page on GitHub</a>
@@ -73,18 +80,41 @@ useSeo({
         <a :href="issueUrl" target="_blank" rel="noopener" class="font-semibold text-neutral-900 underline decoration-1 underline-offset-4 dark:text-neutral-100">open an issue</a>.
       </p>
 
-      <dl class="mt-11 grid grid-cols-1 border-y border-default sm:grid-cols-2" :class="captured ? 'lg:grid-cols-4' : 'lg:grid-cols-3'">
+      <dl class="mt-11 grid grid-cols-1 border-y border-default sm:grid-cols-2 lg:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
         <div class="py-4 pr-5">
           <dt class="text-sm text-neutral-600 dark:text-neutral-400">Last checked</dt>
           <dd class="mt-1 font-semibold text-neutral-900 dark:text-neutral-100">{{ checked }}</dd>
         </div>
-        <div class="py-4 pr-5">
-          <dt class="text-sm text-neutral-600 dark:text-neutral-400">Checked against</dt>
-          <dd class="mt-1 font-semibold text-neutral-900 dark:text-neutral-100">{{ comparison.sources }}</dd>
+        <div v-if="smallApp" class="py-4 pr-5">
+          <dt class="text-sm text-neutral-600 dark:text-neutral-400">
+            <UPopover mode="hover" :open-delay="150" :close-delay="80" :content="{ side: 'top' }" :ui="{ content: 'w-72 p-3.5' }">
+              <button type="button" class="inline-flex cursor-help items-center gap-1 hover:text-neutral-900 dark:hover:text-neutral-100">
+                Cost
+                <UIcon name="i-lucide-info" class="size-3.5" aria-hidden="true" />
+              </button>
+              <template #content>
+                <p class="text-sm/relaxed text-neutral-700 dark:text-neutral-300">
+                  <strong class="font-semibold text-neutral-900 dark:text-neutral-100">A small production app, per month.</strong>
+                  {{ smallApp.detail }}
+                </p>
+              </template>
+            </UPopover>
+          </dt>
+          <dd class="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
+            <span class="text-neutral-600 dark:text-neutral-400">{{ comparison.name }}</span>
+            <span class="font-semibold text-neutral-900 dark:text-neutral-100">{{ smallApp.other }}</span>
+            <span class="text-neutral-600 dark:text-neutral-400">Lucity</span>
+            <span class="font-semibold text-neutral-900 dark:text-neutral-100">{{ smallApp.lucity }}</span>
+          </dd>
         </div>
-        <div v-if="captured" class="py-4 pr-5">
-          <dt class="text-sm text-neutral-600 dark:text-neutral-400">Screenshots</dt>
-          <dd class="mt-1 font-semibold text-neutral-900 dark:text-neutral-100">Our own accounts on both</dd>
+        <div class="py-4 pr-5">
+          <dt class="text-sm text-neutral-600 dark:text-neutral-400">Hosted in</dt>
+          <dd class="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
+            <span class="text-neutral-600 dark:text-neutral-400">{{ comparison.name }}</span>
+            <span class="font-semibold text-neutral-900 dark:text-neutral-100">{{ comparison.hosting }}</span>
+            <span class="text-neutral-600 dark:text-neutral-400">Lucity</span>
+            <span class="font-semibold text-neutral-900 dark:text-neutral-100">{{ lucityHosting }}</span>
+          </dd>
         </div>
         <div class="py-4">
           <dt class="text-sm text-neutral-600 dark:text-neutral-400">Changes</dt>
@@ -93,19 +123,21 @@ useSeo({
           </dd>
         </div>
       </dl>
+
+      <CompareHotTake v-if="comparison.take" :take="comparison.take" class="mt-12 max-w-lg min-[90rem]:absolute min-[90rem]:top-40 min-[90rem]:right-10 min-[90rem]:m-0 min-[90rem]:w-96" />
     </header>
 
     <aside class="hidden xl:col-start-1 xl:row-start-2 xl:flex xl:justify-end xl:px-6">
       <CompareContents :links="contents" class="sticky top-28 mt-28 w-52 self-start" />
     </aside>
 
-    <div class="mx-auto max-w-content min-w-0 px-6 xl:col-start-2 xl:row-start-2 [&_h2]:scroll-mt-28">
+    <div class="mx-auto w-full max-w-content min-w-0 px-6 xl:col-start-2 xl:row-start-2 [&_h2]:scroll-mt-28">
       <section class="mt-24 lg:mt-28" aria-labelledby="short">
         <h2 id="short" class="font-display text-4xl leading-tight text-neutral-800 lg:text-5xl lg:leading-tight dark:text-neutral-100">
           In short
         </h2>
-        <p class="mt-5 max-w-4xl text-xl/relaxed text-neutral-700 dark:text-neutral-300">
-          {{ comparison.short }}
+        <p v-for="paragraph in comparison.short" :key="paragraph" class="mt-5 max-w-4xl text-xl/relaxed text-neutral-700 dark:text-neutral-300">
+          {{ paragraph }}
         </p>
         <div class="mt-11 grid gap-x-14 gap-y-10 lg:grid-cols-2">
           <div>
@@ -132,19 +164,48 @@ useSeo({
       </section>
 
       <section v-if="comparison.background" class="mt-28" aria-labelledby="background">
-        <div class="max-w-4xl">
-          <h2 id="background" class="font-display text-3xl leading-tight text-neutral-800 md:text-4xl dark:text-neutral-100">
-            {{ comparison.background.title }}
-          </h2>
-          <p class="mt-5 text-lg text-neutral-600 dark:text-neutral-400">
-            {{ comparison.background.intro }}
-          </p>
-          <ul class="mt-6 border-b border-default">
-            <li v-for="point in comparison.background.points" :key="point.title" class="border-t border-default py-3.5 text-[17px]/normal text-neutral-700 dark:text-neutral-300">
-              <strong class="font-semibold text-neutral-900 dark:text-neutral-100">{{ point.title }}</strong> {{ point.text }}
-            </li>
-          </ul>
+        <h2 id="background" class="font-display text-3xl leading-tight text-neutral-800 md:text-4xl dark:text-neutral-100">
+          {{ comparison.background.title }}
+        </h2>
+        <p class="mt-5 max-w-4xl text-lg/relaxed text-neutral-600 dark:text-neutral-400">
+          {{ comparison.background.intro }}
+        </p>
+        <div class="mt-8 rounded-2xl border border-default bg-neutral-50 px-5 py-2 sm:px-8 lg:py-6 dark:bg-neutral-900">
+          <div class="grid lg:grid-cols-[8rem_repeat(3,minmax(0,1fr))] lg:gap-x-8">
+            <div class="hidden lg:block" />
+            <div v-for="column in comparison.background.columns" :key="column.name" class="hidden pb-4 lg:block">
+              <p class="font-semibold text-neutral-900 dark:text-neutral-100">{{ column.name }}</p>
+              <p class="mt-0.5 text-[15px] text-neutral-600 tabular-nums dark:text-neutral-400">{{ column.price }}</p>
+            </div>
+            <template v-for="(row, rowIndex) in comparison.background.rows" :key="row.name">
+              <div class="flex items-baseline gap-3 pt-6 pb-2 lg:block lg:border-t lg:border-default lg:py-5" :class="{ 'border-t border-default': rowIndex > 0 }">
+                <p class="font-display text-2xl text-neutral-900 lg:text-3xl dark:text-neutral-100">{{ row.name }}</p>
+                <p class="text-[15px] text-neutral-600 lg:mt-1 dark:text-neutral-400">{{ row.note }}</p>
+              </div>
+              <div v-for="(cell, cellIndex) in row.cells" :key="cellIndex" class="py-3 lg:border-t lg:border-default lg:py-5" :class="{ 'pb-6 lg:pb-5': cellIndex === row.cells.length - 1 }">
+                <p class="mb-1.5 flex flex-wrap gap-x-2 text-sm lg:hidden">
+                  <span class="font-semibold text-neutral-900 dark:text-neutral-100">{{ comparison.background.columns[cellIndex]?.name }}</span>
+                  <span class="text-neutral-600 dark:text-neutral-400">{{ comparison.background.columns[cellIndex]?.price }}</span>
+                </p>
+                <p class="flex items-center gap-1.5 text-[17px] font-semibold" :class="cell.off ? 'text-neutral-500' : 'text-neutral-900 dark:text-neutral-100'">
+                  <UIcon v-if="cell.off" name="i-lucide-ban" class="size-4 shrink-0" />
+                  {{ cell.title }}
+                </p>
+                <p class="mt-1 text-[15px]/relaxed" :class="cell.off ? 'text-neutral-500' : 'text-neutral-600 dark:text-neutral-400'">
+                  {{ cell.text }}
+                </p>
+                <p v-if="cell.compared" class="mt-2.5 flex items-center gap-1.5 text-sm font-semibold text-primary-700 dark:text-primary-400">
+                  <UIcon name="i-lucide-scale" class="size-4 shrink-0" />
+                  Compared on this page
+                </p>
+              </div>
+            </template>
+          </div>
         </div>
+        <p class="mt-5 max-w-4xl text-base/relaxed text-neutral-600 dark:text-neutral-400">
+          {{ comparison.background.foot }}
+          More in <a :href="comparison.background.link.href" target="_blank" rel="noopener" class="font-semibold text-neutral-900 underline decoration-1 underline-offset-4 dark:text-neutral-100">{{ comparison.background.link.text }}</a>.
+        </p>
       </section>
 
       <section v-if="captured" class="mt-28" aria-labelledby="screens">
@@ -238,9 +299,10 @@ useSeo({
             </tbody>
           </table>
         </div>
-        <details class="mt-6 border-y border-default py-1">
-          <summary class="flex min-h-11 cursor-pointer items-center font-semibold text-neutral-900 dark:text-neutral-100">
+        <details class="group mt-6 border-y border-default py-1">
+          <summary class="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 font-semibold text-neutral-900 dark:text-neutral-100 [&::-webkit-details-marker]:hidden">
             How we worked these out
+            <UIcon name="i-lucide-chevron-down" class="size-5 shrink-0 transition-transform duration-300 ease-out group-open:rotate-180 motion-reduce:transition-none" />
           </summary>
           <p class="max-w-4xl pb-4 text-base/relaxed text-neutral-700 dark:text-neutral-300">
             {{ comparison.priceMethod }}

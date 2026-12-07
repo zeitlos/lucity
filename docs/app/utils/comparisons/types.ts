@@ -46,6 +46,15 @@ export interface Shot {
   note: string;
 }
 
+export interface Background {
+  title: string;
+  intro: string;
+  columns: { name: string; price: string }[];
+  rows: { name: string; note: string; cells: { title: string; text: string; off?: boolean; compared?: boolean }[] }[];
+  foot: string;
+  link: { text: string; href: string };
+}
+
 export interface Comparison {
   slug: string;
   key: string;
@@ -55,11 +64,13 @@ export interface Comparison {
   description: string;
   intro: string;
   respect: string;
+  take?: string | (string | { text: string; href: string })[];
   sources: string;
-  short: string;
+  hosting: string;
+  short: string[];
   fitOther: string[];
   fitLucity: string[];
-  background?: { title: string; intro: string; points: Point[] };
+  background?: Background;
   shotsIntro: string;
   shots: Shot[];
   tableIntro: string;

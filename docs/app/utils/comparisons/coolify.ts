@@ -9,8 +9,10 @@ export const coolify: Comparison = {
   description: "How Lucity and Coolify differ, with features and prices side by side, checked against Coolify's own docs. Including where Coolify is ahead.",
   intro: 'Coolify and Lucity are both open source, and both turn a repository into a running app. Coolify runs it on servers you bring; Lucity runs it for you, or on a Kubernetes cluster of your own. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Coolify is a popular, fast-moving project with a big community, and the right tool for a lot of people.',
+  take: "Coolify is cool (sorry) if you want to run a hobby deployment on one box. It falls apart once you bring a team, more than one tenant, or a second server. And the security history worries me: those weren't unlucky bugs, they point at gaps in the foundations.",
   sources: "Coolify's docs, pricing and releases",
-  short: 'Coolify puts a dashboard on top of Docker on servers you own: free to self-host, a flat fee per server on Coolify Cloud, hundreds of one-click services, Dockerfile and Compose builds, previews and scheduled tasks. You keep the servers patched, the backups running and the database alive. Lucity runs the platform for you, with replicated databases and point-in-time recovery, replicas and autoscaling, searchable logs and scans on every deploy, and you can still self-host it on Kubernetes.',
+  hosting: 'Your own servers',
+  short: ['Coolify puts a dashboard on top of Docker on servers you own: free to self-host, a flat fee per server on Coolify Cloud, hundreds of one-click services, Dockerfile and Compose builds, previews and scheduled tasks. You keep the servers patched, the backups running and the database alive. Lucity runs the platform for you, with replicated databases and point-in-time recovery, replicas and autoscaling, searchable logs and scans on every deploy, and you can still self-host it on Kubernetes.'],
   fitOther: [
     'You already run servers, and the lowest bill matters most.',
     'You need one of 360+ one-click services, or MySQL, MongoDB or ClickHouse.',

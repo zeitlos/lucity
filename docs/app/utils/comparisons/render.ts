@@ -9,8 +9,10 @@ export const render: Comparison = {
   description: "How Lucity and Render differ, with features, screenshots and prices side by side, checked against Render's own docs. Including where Render is ahead.",
   intro: 'Render and Lucity both deploy from a repository and run services and databases next to each other. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Render is a careful, well-documented platform that a lot of teams are happy on.',
+  take: "Render is the Heroku successor that actually shipped: solid, well documented, a little boring, and I mean that as a compliment. The catch is the same as with Railway, a US company on venture capital, and with fixed instance sizes you pay for the box whether you use it or not.",
   sources: "Render's docs, pricing and changelog",
-  short: 'Render is a mature US platform with fixed instance sizes, managed Postgres that grows very large, cron jobs, pre-deploy commands, previews and a long list of compliance reports. It has no object storage. Lucity bills what your app uses, includes S3-compatible buckets, replicates every database with point-in-time recovery, checks every deploy for leaked keys and vulnerabilities, and is European and open source.',
+  hosting: 'US, Frankfurt or Singapore',
+  short: ['Render is a mature US platform with fixed instance sizes, managed Postgres that grows very large, cron jobs, pre-deploy commands, previews and a long list of compliance reports. It has no object storage. Lucity bills what your app uses, includes S3-compatible buckets, replicates every database with point-in-time recovery, checks every deploy for leaked keys and vulnerabilities, and is European and open source.'],
   fitOther: [
     'Your database is large already, or will be, and needs read replicas and connection pooling.',
     'Your app relies on cron jobs, pre-deploy commands or a Dockerfile.',

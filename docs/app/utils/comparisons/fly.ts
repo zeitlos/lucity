@@ -9,8 +9,10 @@ export const fly: Comparison = {
   description: "How Lucity and Fly.io differ, with features and prices side by side, checked against Fly's own docs. Including where Fly.io is ahead.",
   intro: 'Fly.io and Lucity both run your app as containers with databases and storage next to it. Fly is built around machines you place anywhere in the world; Lucity around a project you run from a dashboard. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Fly.io is remarkable infrastructure, and its engineering blog is one of the best in the business.',
+  take: "Fly is what I'd pick if I wanted to build a platform, not use one. The Machines API is superb engineering. But it hands you machines, not a project: environments, previews and alerts are yours to assemble. That is a different layer than Lucity, and that's fine.",
   sources: "Fly's docs, pricing, changelog and security questionnaire",
-  short: 'Fly runs machines in 17 regions on six continents, billed by size per second, with a programmable Machines API, sleep when idle, public TCP and UDP, and a managed Postgres that is replicated on every plan. It is CLI-first and asks you to set up alerts, environments and previews yourself. Lucity bills what your app uses, keeps everything including its control plane in Europe, gives you environments, rollbacks, a table browser and scans on every deploy in the dashboard, and is open source.',
+  hosting: 'Six continents, control plane in the US',
+  short: ['Fly runs machines in 17 regions on six continents, billed by size per second, with a programmable Machines API, sleep when idle, public TCP and UDP, and a managed Postgres that is replicated on every plan. It is CLI-first and asks you to set up alerts, environments and previews yourself. Lucity bills what your app uses, keeps everything including its control plane in Europe, gives you environments, rollbacks, a table browser and scans on every deploy in the dashboard, and is open source.'],
   fitOther: [
     'Your users are spread around the world, and every millisecond counts.',
     'Your product creates machines from code, like sandboxes for agents.',

@@ -13,6 +13,8 @@ interface SeoOptions {
   type?: 'website' | 'article';
   markdown?: boolean;
   publishedAt?: string;
+  modifiedAt?: string;
+  author?: string;
   breadcrumbs?: MaybeRefOrGetter<Breadcrumb[] | undefined>;
 }
 
@@ -29,6 +31,7 @@ export function useSeo(options: SeoOptions) {
     ogType: options.type ?? 'article',
     ogUrl: url,
     articlePublishedTime: options.publishedAt,
+    articleModifiedTime: options.modifiedAt,
   });
 
   useHead({
@@ -37,14 +40,10 @@ export function useSeo(options: SeoOptions) {
       ...(options.markdown ? [{ rel: 'alternate' as const, type: 'text/markdown', href: `${siteUrl}/raw${path}.md` }] : []),
     ],
     script: computed(() => {
+      const graph: Record<string, unknown>[] = [];
       const breadcrumbs = toValue(options.breadcrumbs);
-      if (!breadcrumbs?.length) {
-        return [];
-      }
-      return [{
-        type: 'application/ld+json',
-        innerHTML: JSON.stringify({
-          '@context': 'https://schema.org',
+      if (breadcrumbs?.length) {
+        graph.push({
           '@type': 'BreadcrumbList',
           'itemListElement': breadcrumbs.map((item, index) => ({
             '@type': 'ListItem',
@@ -52,8 +51,26 @@ export function useSeo(options: SeoOptions) {
             'name': item.title,
             'item': `${siteUrl}${item.path}`,
           })),
-        }),
-      }];
+        });
+      }
+      if (options.type === 'article' && (options.publishedAt || options.modifiedAt)) {
+        const organization = { '@id': `${siteUrl}/#organization` };
+        graph.push({
+          '@type': 'Article',
+          'headline': toValue(options.title),
+          'description': toValue(options.description),
+          'url': url,
+          'mainEntityOfPage': url,
+          'datePublished': options.publishedAt,
+          'dateModified': options.modifiedAt ?? options.publishedAt,
+          'author': options.author ? { '@type': 'Person', 'name': options.author } : organization,
+          'publisher': organization,
+        });
+      }
+      return graph.map(item => ({
+        type: 'application/ld+json',
+        innerHTML: JSON.stringify({ '@context': 'https://schema.org', ...item }),
+      }));
     }),
   });
 }

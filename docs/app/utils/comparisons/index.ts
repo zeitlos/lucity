@@ -19,7 +19,7 @@ export const comparisonPlatforms: ComparisonPlatform[] = [
   { key: 'render', name: 'Render', icon: 'i-simple-icons-render', to: '/comparisons/vs-render' },
   { key: 'fly', name: 'Fly.io', icon: 'i-simple-icons-flydotio', to: '/comparisons/vs-fly-io' },
   { key: 'vercel', name: 'Vercel', icon: 'i-simple-icons-vercel', to: '/comparisons/vs-vercel' },
-  { key: 'deploio', name: 'Deploio', icon: '', to: '/comparisons/vs-deploio' },
+  { key: 'deploio', name: 'Deploio', icon: 'deploio', to: '/comparisons/vs-deploio' },
   { key: 'coolify', name: 'Coolify', icon: 'i-simple-icons-coolify', to: '/comparisons/vs-coolify' },
 ];
 

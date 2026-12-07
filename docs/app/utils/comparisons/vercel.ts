@@ -9,8 +9,14 @@ export const vercel: Comparison = {
   description: "How Lucity and Vercel differ, with features, screenshots and prices side by side, checked against Vercel's own docs. Including where Vercel is ahead.",
   intro: 'Vercel and Lucity both deploy a repository on every push, but they are built for different shapes of app. Vercel runs your code per request on a global edge; Lucity runs long-lived services with their databases and storage. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Vercel makes Next.js and much of the modern frontend toolchain, and its developer experience set the bar for everyone else.',
+  take: [
+    "Vercel doesn't just want to host your app. It wants to own your framework. Next.js and Svelte are steered by people on its payroll, and React has felt the pull too: ",
+    { text: 'Cassidy Williams put it better than I could', href: 'https://cassidoo.co/post/annoyed-at-react/' },
+    '. The pricing is complicated as well, and paying per seat gets expensive as a team grows.',
+  ],
   sources: "Vercel's docs, pricing, changelog and Neon's pricing",
-  short: 'Vercel is the home of Next.js: a preview for every push, a global edge, image optimization, a firewall, spend controls and a long list of compliance reports. Your code runs per request and pauses in between, databases and Redis come from Marketplace partners, and there are no persistent disks. Lucity runs always-on services with Postgres, a key-value store, buckets and volumes built in, applies config changes without a rebuild, has no per-seat fee, and is European and open source.',
+  hosting: '19 regions, Washington by default',
+  short: ['Vercel is the home of Next.js: a preview for every push, a global edge, image optimization, a firewall, spend controls and a long list of compliance reports. Your code runs per request and pauses in between, databases and Redis come from Marketplace partners, and there are no persistent disks. Lucity runs always-on services with Postgres, a key-value store, buckets and volumes built in, applies config changes without a rebuild, has no per-seat fee, and is European and open source.'],
   fitOther: [
     'You build with Next.js or another frontend framework.',
     'Your traffic is spiky or global, and paying nothing while idle matters more than servers that stay on.',

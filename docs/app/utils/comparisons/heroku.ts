@@ -9,8 +9,14 @@ export const heroku: Comparison = {
   description: "How Lucity and Heroku differ, with features, screenshots and prices side by side, checked against Heroku's own docs. Including where Heroku is ahead.",
   intro: 'Heroku made “push your code and it runs” normal, and Lucity borrows plenty of its ideas. This page explains where the two differ today, to help you pick the one that fits your project.',
   respect: 'Heroku invented much of what platforms like Lucity do, from buildpacks to the twelve-factor app.',
+  take: "Heroku taught the rest of us how this should feel, and I will always be grateful for that. But its prime is over. Since February 2026 it is in “sustaining engineering”, which is a polite way of saying nobody builds new things there anymore. I wouldn't start a project on it today.",
   sources: "Heroku's Dev Center, pricing and changelog",
-  short: "Heroku is the original: mature, documented in depth, with pipelines, review apps (an app for every pull request), a large add-on marketplace and a tight fit with Salesforce. It sells fixed dyno and database sizes and keeps its standard runtime simple: no volumes, no buckets, no private network. But since February 2026 Heroku is in a sustaining engineering model: it keeps running and gets fixes, but no new features. For a new project that matters, because what Heroku can't do today, it likely never will. Lucity, on the other hand, is under active development, bills only what your app uses, includes volumes, buckets and private networking, replicates every database with point-in-time recovery, and is open source and European.",
+  hosting: 'US or Ireland',
+  short: [
+    "Heroku is the original: mature and documented in depth, with an app for every pull request, promotion of the same build from staging to production, a large add-on marketplace and a tight fit with Salesforce. It sells fixed dyno and database sizes and keeps its standard runtime simple: no volumes, no buckets, no private network.",
+    "But since February 2026, Heroku has been in a sustaining engineering model. That means it keeps running and gets fixes, but no new features. For a new project this matters, because what Heroku can't do today, it likely never will.",
+    "Lucity, on the other hand, is under active development. It's often much cheaper, because it bills only for what your app actually uses. Volumes, buckets and private networking are built in, and every database is replicated with point-in-time recovery. And last but not least, it's open source and European.",
+  ],
   fitOther: [
     "You're already deep in the Heroku ecosystem and need nothing it doesn't offer today.",
     'You need HIPAA or PCI, or hosting in Asia or Australia, and have the budget for a Private Space.',
@@ -27,22 +33,42 @@ export const heroku: Comparison = {
     'Your customers or contracts want a European provider, or you want a way to leave.',
   ],
   background: {
-    title: 'Three ways to run on Heroku',
-    intro: 'What Heroku can do, and what it costs, depends on where your app runs. Unless a row says otherwise, this page describes the Common Runtime, and the prices below use it.',
-    points: [
+    title: 'Two generations, three runtimes',
+    intro: "Heroku comes in two generations, each with up to three runtimes, and not every combination exists. Cedar is the original, which Heroku's own docs now call legacy. Fir is the rebuild on Kubernetes, and it only runs in Private Spaces, so the newest Heroku costs about $1,000 a month before a single dyno runs. Moving an app between the two is a migration, not a setting.",
+    columns: [
+      { name: 'Common Runtime', price: 'No base fee' },
+      { name: 'Private Spaces', price: 'About $1,000 a month per space' },
+      { name: 'Shield Private Spaces', price: 'About $3,000 a month per space' },
+    ],
+    rows: [
       {
-        title: 'Common Runtime.',
-        text: "Where most apps run, on Heroku's Cedar generation: a network shared with other customers, in the US or Ireland. Dynos cost $5 to $1,500 a month and Postgres starts at $5. Dynos only take traffic from Heroku's router, so services can't reach each other privately, and databases are open to the internet.",
+        name: 'Cedar',
+        note: 'The original, now legacy',
+        cells: [
+          {
+            title: 'Shared network, US or Ireland',
+            text: 'Dynos $5 to $1,500 a month, Postgres from $5. No private networking between services, and databases are open to the internet.',
+            compared: true,
+          },
+          {
+            title: 'Dedicated network, ten regions',
+            text: 'Private networking, fixed outbound addresses and address rules for databases. Private dynos from $125, Private Postgres from $300. Verified Teams only.',
+          },
+          { title: 'HIPAA and PCI', text: 'A Private Space with compliance on top.' },
+        ],
       },
       {
-        title: 'Private Spaces.',
-        text: 'A dedicated network for one team, in one of ten regions, with private networking between apps, fixed outbound addresses and address rules for databases. A space costs about $1,000 a month before anything runs in it, Private dynos start at $125 and Private Postgres at $300. Only verified Teams can buy one. Shield, the variant for HIPAA and PCI, costs about $3,000 a month.',
-      },
-      {
-        title: 'Fir.',
-        text: "Heroku's newer generation, generally available since April 2025, built on Cloud Native Buildpacks and OpenTelemetry. It runs only in Private Spaces, so it starts at the same $1,000 a month. Autoscaling, Heroku CI, Shield and internal routing are still listed as to be added.",
+        name: 'Fir',
+        note: 'The rebuild on Kubernetes',
+        cells: [
+          { title: 'Not available', text: 'Listed as to be added.', off: true },
+          { title: 'Fir spaces only', text: 'Generally available since April 2025. No autoscaling, Heroku CI or internal routing yet.' },
+          { title: 'Not available', text: 'No compliance certification yet.', off: true },
+        ],
       },
     ],
+    foot: "Unless a row says otherwise, this page compares against Cedar on the Common Runtime, and the prices below use it. Fir still lists autoscaling, Heroku CI and the Common Runtime as to be added. With Heroku in sustaining engineering since February 2026, we wouldn't hold our breath.",
+    link: { text: "Heroku's overview of its generations", href: 'https://devcenter.heroku.com/articles/generations' },
   },
   shotsIntro: 'The same small app on both: a web service and a Postgres database. On our other comparison pages the app also has a bucket, but Heroku has no buckets of its own, so we left it out here. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
   shots: [

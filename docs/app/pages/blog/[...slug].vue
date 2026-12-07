@@ -42,6 +42,7 @@ useSeo({
   type: 'article',
   markdown: true,
   publishedAt: page.value.date,
+  author: page.value.author,
 });
 </script>
 

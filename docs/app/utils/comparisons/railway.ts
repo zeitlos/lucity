@@ -9,8 +9,10 @@ export const railway: Comparison = {
   description: "How Lucity and Railway differ, with features, screenshots and prices side by side, checked against Railway's own docs. Including where Railway is ahead.",
   intro: 'Railway and Lucity both turn a repository into a running app, with databases, buckets and domains next to it. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Railway is a good platform. Lucity even builds your code with Railpack, which Railway made and open-sourced.',
+  take: "Credit where it's due: Railway has the best UX and DX of every platform we compare ourselves to. The canvas, the speed, the small details. I open it regularly, partly to steal ideas and partly to stay humble. But for sovereignty it's the antichrist: a US provider running on venture capital. That money wants a return, so the chance of enshittification is high.",
   sources: "Railway's docs, pricing and changelog",
-  short: 'The two are close relatives: a canvas of services, CPU and memory billed on what you use, the same builder. Railway is older and much bigger, with more of everything: four regions, cron jobs, preview environments, templates, more database engines, alerts. Lucity is a small European platform that sets up the safe defaults for you (replicated databases, point-in-time recovery, scans for leaked keys and vulnerable dependencies) and is open source, so you can run it yourself or take your projects elsewhere.',
+  hosting: 'US, Amsterdam or Singapore',
+  short: ['The two are close relatives: a canvas of services, CPU and memory billed on what you use, the same builder. Railway is older and much bigger, with more of everything: four regions, cron jobs, preview environments, templates, more database engines, alerts. Lucity is a small European platform that sets up the safe defaults for you (replicated databases, point-in-time recovery, scans for leaked keys and vulnerable dependencies) and is open source, so you can run it yourself or take your projects elsewhere.'],
   fitOther: [
     'Your users are in the US or Asia, or spread across several continents.',
     'Your workflow depends on pull request previews, cron jobs or your own Dockerfile.',

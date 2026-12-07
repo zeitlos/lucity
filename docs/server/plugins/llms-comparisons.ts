@@ -38,7 +38,7 @@ function markdown(comparison: Comparison, domain: string) {
     '',
     '## In short',
     '',
-    comparison.short,
+    comparison.short.join('\n\n'),
     '',
     `### ${name} is the better fit if`,
     '',
