@@ -184,6 +184,7 @@ type KeyValueStoreSpec struct {
 	Version     string
 	Size        resource.Quantity
 	Password    string
+	Resources   Resources
 }
 
 type Autoscaling struct {

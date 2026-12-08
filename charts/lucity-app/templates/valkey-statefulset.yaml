@@ -62,7 +62,13 @@ spec:
           imagePullPolicy: IfNotPresent
           command: ["sh", "-c"]
           args:
-            - exec valkey-server --requirepass "$VALKEY_PASSWORD" --appendonly yes --dir /data
+            - |
+              limit=$(cat /sys/fs/cgroup/memory.max 2>/dev/null)
+              case "$limit" in
+                ''|max) ;;
+                *) set -- --maxmemory "$((limit / 4 * 3))" ;;
+              esac
+              exec valkey-server --requirepass "$VALKEY_PASSWORD" --appendonly yes --dir /data "$@"
           ports:
             - name: valkey
               containerPort: 6379
@@ -79,10 +85,9 @@ spec:
                   name: {{ include "lucity-app.fullname" $ }}-valkey-{{ $name }}
                   key: password
           readinessProbe:
-            tcpSocket:
-              port: valkey
-            initialDelaySeconds: 5
-            periodSeconds: 10
+            exec:
+              command: ["sh", "-c", "REDISCLI_AUTH=\"$VALKEY_PASSWORD\" valkey-cli ping | grep -q PONG"]
+            periodSeconds: 2
           livenessProbe:
             tcpSocket:
               port: valkey

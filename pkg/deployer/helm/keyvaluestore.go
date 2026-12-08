@@ -13,12 +13,17 @@ type keyValueStoreClient struct {
 }
 
 func (k *keyValueStoreClient) Create(ctx context.Context, env platform.EnvironmentID, name string, spec deployer.KeyValueStoreSpec) (deployer.RevisionID, error) {
+	if err := validateResources(spec.Resources); err != nil {
+		return "", err
+	}
+
 	return k.client.applyEnv(ctx, env, func(e *values.Env) error {
 		return values.CreateKeyValueStore(e, name, values.KeyValueStoreSpec{
 			DisplayName: spec.DisplayName,
 			Version:     spec.Version,
 			Size:        spec.Size,
 			Password:    spec.Password,
+			Resources:   deriveRequestsAndLimtis(spec.Resources),
 		})
 	})
 }

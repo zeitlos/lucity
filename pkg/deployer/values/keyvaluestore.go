@@ -25,6 +25,7 @@ type KeyValueStoreSpec struct {
 	Version     string
 	Size        resource.Quantity
 	Password    string
+	Resources   Resources
 }
 
 func CreateKeyValueStore(env *Env, name string, spec KeyValueStoreSpec) error {
@@ -41,6 +42,7 @@ func CreateKeyValueStore(env *Env, name string, spec KeyValueStoreSpec) error {
 		Version:     spec.Version,
 		Size:        spec.Size.String(),
 		Password:    spec.Password,
+		Resources:   spec.Resources,
 		Labels:      map[string]string{labelKeyValueStore: name},
 		Annotations: withDisplayName(nil, spec.DisplayName),
 	}

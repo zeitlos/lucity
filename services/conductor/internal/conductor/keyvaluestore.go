@@ -9,7 +9,13 @@ import (
 
 	"github.com/zeitlos/lucity/pkg/deployer"
 	"github.com/zeitlos/lucity/pkg/platform"
+	"github.com/zeitlos/lucity/pkg/resources"
 	"github.com/zeitlos/lucity/pkg/usererror"
+)
+
+var (
+	defaultKeyValueStoreCPU    = resources.DefaultCPULimit
+	defaultKeyValueStoreMemory = resources.DefaultMemoryLimit
 )
 
 type KeyValueStoreID = platform.KeyValueStoreID
@@ -69,6 +75,10 @@ func (c *Client) CreateKeyValueStore(ctx context.Context, environment platform.E
 		Version:     version,
 		Size:        parsedSize,
 		Password:    randCrockford32(32),
+		Resources: deployer.Resources{
+			CPU:    defaultKeyValueStoreCPU,
+			Memory: defaultKeyValueStoreMemory,
+		},
 	}); err != nil {
 		return nil, fmt.Errorf("create key-value store: %w", err)
 	}
