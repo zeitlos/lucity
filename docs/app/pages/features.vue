@@ -192,7 +192,7 @@ const groups: Group[] = [
     title: 'Ownership',
     intro: "Where it lives, and how you'd leave.",
     features: [
-      { name: 'Hosting in the EU', text: 'Apps and databases in Germany, files and backups in France.' },
+      { name: 'Hosting in the EU', text: 'Apps, databases, files and backups stay in the EU.' },
       { name: 'Open source', href: 'https://github.com/zeitlos/lucity', text: 'Read every line of the platform.' },
       { name: 'Self-hosting', to: '/docs/self-hosting', text: 'Run the whole platform on your own infrastructure.' },
       { name: 'Eject', to: '/docs/eject', text: 'Download any project in a standard format and run it on any major cloud, without Lucity.' },

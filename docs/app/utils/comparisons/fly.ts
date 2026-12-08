@@ -14,7 +14,7 @@ export const fly: Comparison = {
   take: "Fly is what I'd pick if I wanted to build a platform, not use one. The Machines API is superb engineering. But it hands you machines, not a project: environments, previews and alerts are yours to assemble. That is a different layer than Lucity, and that's fine.",
   sources: "Fly's docs, pricing, changelog and security questionnaire",
   hosting: 'Six continents, control plane in the US',
-  europe: 'Partly. Fly runs machines in Amsterdam, Stockholm, Paris and Frankfurt, but the control plane, secrets, logs and volume snapshots stay in the US whichever region you pick. Lucity is a Swiss company, and its control plane, logs and backups run in the EU too, with apps and databases in Germany and files and backups in France.',
+  europe: 'Partly. Fly runs machines in Amsterdam, Stockholm, Paris and Frankfurt, but the control plane, secrets, logs and volume snapshots stay in the US whichever region you pick. Lucity is a Swiss company, and its control plane, logs and backups run in the EU too.',
   short: ['Fly runs machines in 17 regions on six continents, billed by size per second, with a programmable Machines API, sleep when idle, public TCP and UDP, and a managed Postgres that is replicated on every plan. It is CLI-first and asks you to set up alerts, environments and previews yourself. Lucity bills what your app uses, keeps everything including its control plane in Europe, gives you environments, rollbacks, a table browser and scans on every deploy in the dashboard, and is open source.'],
   fitOther: [
     'Your users are spread around the world, and every millisecond counts.',

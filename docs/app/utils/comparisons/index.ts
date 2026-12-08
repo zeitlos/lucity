@@ -27,7 +27,7 @@ export const comparisonCheckedOn = '2026-11-12';
 
 export const securityScans = {
   title: 'Automated security scans',
-  intro: 'Code now ships faster than it gets reviewed, especially when an AI agent wrote most of it. Lucity checks every deploy for you: the repository and its history are scanned for leaked keys that still work, and the apps Lucity builds are rechecked for known vulnerabilities every two hours. There is nothing to set up, and a finding never blocks a deploy.',
+  intro: 'Code now ships faster than it gets reviewed, especially when an AI agent wrote most of it. Lucity checks every deploy for you: the repository and its history are scanned for leaked keys that still work, and the apps Lucity builds keep getting rechecked for known vulnerabilities while they run. There is nothing to set up, and a finding never blocks a deploy.',
   keys: ['secrets', 'cve'],
 };
 

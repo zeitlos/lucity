@@ -45,7 +45,7 @@ function label(cell: Cell) {
         <dl class="border-b border-default">
           <div v-for="row in group.rows" :key="row.key" class="border-t border-default py-3.5">
             <dt class="font-semibold text-neutral-900 dark:text-neutral-100">{{ row.name }}</dt>
-            <dd v-for="side in [{ key: 'lucity', name: 'Lucity', icon: '', cell: row.lucity }, { key: 'other', name, icon, cell: row.other }]" :key="side.key" class="mt-2 flex items-start gap-2.5 text-[15px]/snug">
+            <dd v-for="side in [{ key: 'other', name, icon, cell: row.other }, { key: 'lucity', name: 'Lucity', icon: '', cell: row.lucity }]" :key="side.key" class="mt-2 flex items-start gap-2.5 text-[15px]/snug">
               <span class="inline-flex w-22 shrink-0 items-center gap-1.5 text-neutral-600 dark:text-neutral-400">
                 <ComparePlatformIcon :name="side.name" :icon="side.icon" :lucity="side.key === 'lucity'" />{{ side.name }}
               </span>
@@ -78,10 +78,10 @@ function label(cell: Cell) {
           <tr class="text-left text-[15px] text-neutral-600 dark:text-neutral-400">
             <th scope="col" class="py-3.5 pr-4 font-semibold">Feature</th>
             <th scope="col" class="py-3.5 pr-4 font-semibold">
-              <span class="inline-flex items-center gap-2"><ComparePlatformIcon name="Lucity" icon="" lucity />Lucity</span>
+              <span class="inline-flex items-center gap-2"><ComparePlatformIcon :name="name" :icon="icon" />{{ name }}</span>
             </th>
             <th scope="col" class="py-3.5 pr-4 font-semibold">
-              <span class="inline-flex items-center gap-2"><ComparePlatformIcon :name="name" :icon="icon" />{{ name }}</span>
+              <span class="inline-flex items-center gap-2"><ComparePlatformIcon name="Lucity" icon="" lucity />Lucity</span>
             </th>
           </tr>
         </thead>
@@ -95,7 +95,7 @@ function label(cell: Cell) {
             <th scope="row" class="py-3.5 pr-4 text-left font-semibold text-neutral-900 dark:text-neutral-100">
               {{ row.name }}
             </th>
-            <td v-for="(cell, side) in [row.lucity, row.other]" :key="side" class="py-3.5 pr-5">
+            <td v-for="(cell, side) in [row.other, row.lucity]" :key="side" class="py-3.5 pr-5">
               <span class="flex gap-2.5">
                 <CompareMark :mark="cell.mark" />
                 <span>

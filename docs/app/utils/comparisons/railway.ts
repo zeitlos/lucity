@@ -11,11 +11,11 @@ export const railway: Comparison = {
   pitch: 'Lucity is a European, open source alternative to Railway.',
   intro: 'Railway and Lucity both turn a repository into a running app, with databases, buckets and domains next to it. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Railway is a good platform. Lucity even builds your code with Railpack, which Railway made and open-sourced.',
-  take: "Credit where it's due: Railway has the best UX and DX of every platform we compare ourselves to. The canvas, the speed, the small details. I open it regularly, partly to steal ideas and partly to stay humble. But for sovereignty it's the antichrist: a US provider running on venture capital. That money wants a return, so the chance of enshittification is high.",
+  take: "Credit where it's due: Railway has the best UX and DX of every platform we compare ourselves to. The canvas, the speed, the small details. I open it regularly, partly to steal ideas. But for sovereignty it's the antichrist: a US provider running on venture capital. That money wants a return, so the chance of enshittification is high.",
   sources: "Railway's docs, pricing and changelog",
   hosting: 'US, Amsterdam or Singapore',
-  europe: 'Partly. Railway has a region in Amsterdam, next to California, Virginia and Singapore, so your services and databases can run in the EU. Railway itself is a US company and does most of its own processing in the US. Lucity is a Swiss company that hosts in the EU only, with apps and databases in Germany and files and backups in France.',
-  short: ['The two are close relatives: a canvas of services, CPU and memory billed on what you use, the same builder. Railway is older and much bigger, with more of everything: four regions, cron jobs, preview environments, templates, more database engines, alerts. Lucity is a small European platform that sets up the safe defaults for you (replicated databases, point-in-time recovery, scans for leaked keys and vulnerable dependencies) and is open source, so you can run it yourself or take your projects elsewhere.'],
+  europe: 'Partly. Railway has a region in Amsterdam, next to California, Virginia and Singapore, so your services and databases can run in the EU. Railway itself is a US company and does most of its own processing in the US. Lucity is a Swiss company that hosts in the EU only.',
+  short: ["The two are close relatives: a canvas of services, CPU and memory billed on what you use, the same builder. Railway is older and much bigger, with more of everything: four regions, cron jobs, preview environments, templates, more database engines, alerts. Lucity is the open source alternative, and it comes with things Railway doesn't have: every Postgres database is replicated, with point-in-time recovery built in, and automated scans for vulnerabilities and leaked secrets catch security issues before they become incidents."],
   fitOther: [
     'Your users are in the US or Asia, or spread across several continents.',
     'Your workflow depends on pull request previews, cron jobs or your own Dockerfile.',
@@ -224,7 +224,7 @@ export const railway: Comparison = {
   aheadLucity: [
     {
       title: 'A European provider.',
-      text: 'Lucity is a Swiss company hosting in the EU: apps and databases in Germany, files and backups in France. Railway has a region in Amsterdam, but it is a US company and does most of its own processing in the US.',
+      text: 'Lucity is a Swiss company that hosts in the EU only. Railway has a region in Amsterdam, but it is a US company and does most of its own processing in the US.',
     },
     {
       title: 'Production-grade databases.',
@@ -232,7 +232,7 @@ export const railway: Comparison = {
     },
     {
       title: 'Security guard rails.',
-      text: 'Every deploy checks your repository and its history for keys that still work. Running apps are checked for known vulnerabilities every two hours, with the findings listed per service.',
+      text: 'Every deploy checks your repository and its history for keys that still work. Running apps are rechecked for known vulnerabilities on an ongoing basis, with the findings listed per service.',
     },
     {
       title: 'A way out.',

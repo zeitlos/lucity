@@ -14,7 +14,7 @@ export const deploio: Comparison = {
   take: "I love that a Swiss company builds a platform like this and runs it on its own hardware in Zürich. That takes guts, and I wish more did it. The dashboard is another story: it feels a generation behind, and I'm being polite.",
   sources: "Deploio's guides, Nine's docs and pricing",
   hosting: 'Switzerland',
-  short: ['Both are run by Swiss companies, and both feel familiar if you know Heroku. Deploio keeps everything in Zürich, on infrastructure Nine has run for decades, with buildpacks, fixed sizes, and deploy, worker and scheduled jobs. Lucity hosts in Germany and France, bills on use, and adds what Deploio leaves out today: environments, private networking between services, volumes, replicated databases with point-in-time recovery, autoscaling, automated checks for leaked keys and vulnerabilities, and an open-source platform you can run yourself.'],
+  short: ['Both are run by Swiss companies, and both feel familiar if you know Heroku. Deploio keeps everything in Zürich, on infrastructure Nine has run for decades, with buildpacks, fixed sizes, and deploy, worker and scheduled jobs. Lucity hosts in the EU, bills on use, and adds what Deploio leaves out today: environments, private networking between services, volumes, replicated databases with point-in-time recovery, autoscaling, automated checks for leaked keys and vulnerabilities, and an open-source platform you can run yourself.'],
   fitOther: [
     'Your data has to stay in Switzerland, by contract or by regulation.',
     "You're regulated, and your auditors ask for ISO 27001 or FINMA-relevant reports.",
@@ -191,7 +191,7 @@ export const deploio: Comparison = {
   aheadOther: [
     {
       title: 'Hosting in Switzerland.',
-      text: 'Apps, databases and buckets in Zürich data centres, under Swiss law. Lucity is a Swiss company too, but hosts in Germany and France.',
+      text: 'Apps, databases and buckets in Zürich data centres, under Swiss law. Lucity is a Swiss company too, but hosts in the EU.',
     },
     {
       title: 'A long-standing operator.',
@@ -233,7 +233,7 @@ export const deploio: Comparison = {
     },
     {
       title: 'Security guard rails.',
-      text: 'Every deploy checks your repository and its history for leaked keys, and running apps are checked for known vulnerabilities every two hours. Deploio does neither.',
+      text: 'Every deploy checks your repository and its history for leaked keys, and running apps are rechecked for known vulnerabilities on an ongoing basis. Deploio does neither.',
     },
     {
       title: 'Built for coding agents.',

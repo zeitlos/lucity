@@ -18,7 +18,7 @@ export const vercel: Comparison = {
   ],
   sources: "Vercel's docs, pricing, changelog and Neon's pricing",
   hosting: '19 regions, Washington by default',
-  europe: 'Yes, if you pick it. Vercel has compute regions in Frankfurt, Paris, Dublin and Stockholm, but the default is Washington, and Vercel is a US company. Lucity is a Swiss company that hosts in the EU only, with apps and databases in Germany and files and backups in France.',
+  europe: 'Yes, if you pick it. Vercel has compute regions in Frankfurt, Paris, Dublin and Stockholm, but the default is Washington, and Vercel is a US company. Lucity is a Swiss company that hosts in the EU only.',
   short: ['Vercel is the home of Next.js: a preview for every push, a global edge, image optimization, a firewall, spend controls and a long list of compliance reports. Your code runs per request and pauses in between, databases and Redis come from Marketplace partners, and there are no persistent disks. Lucity runs always-on services with Postgres, a key-value store, buckets and volumes built in, applies config changes without a rebuild, has no per-seat fee, and is European and open source.'],
   fitOther: [
     'You build with Next.js or another frontend framework.',

@@ -189,22 +189,27 @@ useSeo({
         <p class="mt-5 max-w-4xl text-lg/relaxed text-neutral-600 dark:text-neutral-400">
           {{ securityScans.intro }}
         </p>
-        <dl class="mt-9 grid gap-x-14 gap-y-10 lg:grid-cols-2">
-          <div v-for="row in scans" :key="row.key">
-            <dt class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">{{ row.name }}</dt>
-            <dd class="mt-3.5 border-b border-default">
-              <div
-                v-for="side in [{ key: 'lucity', name: 'Lucity', icon: '', cell: row.lucity }, { key: 'other', name: comparison.name, icon: comparison.icon, cell: row.other }]"
+        <div class="mt-9 border-b border-default">
+          <div class="hidden grid-cols-[24%_38%_38%] py-3.5 text-[15px] font-semibold text-neutral-600 md:grid dark:text-neutral-400">
+            <span>Feature</span>
+            <span class="inline-flex items-center gap-2"><ComparePlatformIcon :name="comparison.name" :icon="comparison.icon" />{{ comparison.name }}</span>
+            <span class="inline-flex items-center gap-2"><ComparePlatformIcon name="Lucity" icon="" lucity />Lucity</span>
+          </div>
+          <dl>
+            <div v-for="row in scans" :key="row.key" class="border-t border-default py-3.5 md:grid md:grid-cols-[24%_38%_38%]">
+              <dt class="pr-4 font-semibold text-neutral-900 dark:text-neutral-100">{{ row.name }}</dt>
+              <dd
+                v-for="side in [{ key: 'other', name: comparison.name, icon: comparison.icon, cell: row.other }, { key: 'lucity', name: 'Lucity', icon: '', cell: row.lucity }]"
                 :key="side.key"
-                class="flex items-start gap-2.5 border-t border-default py-3 text-[17px]/normal"
+                class="mt-2 flex items-start gap-2.5 pr-5 text-[15px]/snug md:mt-0 md:text-base/snug"
               >
-                <span class="inline-flex w-24 shrink-0 items-center gap-1.5 text-neutral-600 dark:text-neutral-400">
+                <span class="inline-flex w-22 shrink-0 items-center gap-1.5 text-neutral-600 md:hidden dark:text-neutral-400">
                   <ComparePlatformIcon :name="side.name" :icon="side.icon" :lucity="side.key === 'lucity'" />{{ side.name }}
                 </span>
                 <CompareMark :mark="side.cell.mark" />
                 <span>
                   <span class="font-semibold text-neutral-900 dark:text-neutral-100">{{ label(side.cell) }}</span>
-                  <span v-if="side.cell.text" class="text-neutral-700 dark:text-neutral-300"><template v-if="label(side.cell)"> · </template>{{ side.cell.text }}</span>
+                  <span v-if="side.cell.text" class="text-neutral-600 dark:text-neutral-400"><template v-if="label(side.cell)"> · </template>{{ side.cell.text }}</span>
                   <a
                     v-if="side.cell.href"
                     :href="side.cell.href"
@@ -213,10 +218,10 @@ useSeo({
                     class="ml-1.5 inline-flex items-center gap-0.5 text-[13px] whitespace-nowrap text-neutral-600 underline decoration-stone-400 decoration-1 underline-offset-4 hover:decoration-current dark:text-neutral-400"
                   >source<UIcon name="i-lucide-arrow-up-right" class="size-3.5" /></a>
                 </span>
-              </div>
-            </dd>
-          </div>
-        </dl>
+              </dd>
+            </div>
+          </dl>
+        </div>
       </section>
 
       <section v-if="comparison.background" class="mt-28" aria-labelledby="background">

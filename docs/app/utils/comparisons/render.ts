@@ -14,7 +14,7 @@ export const render: Comparison = {
   take: "Render is the Heroku successor that actually shipped: solid, well documented, a little boring, and I mean that as a compliment. The catch is the same as with Railway, a US company on venture capital, and with fixed instance sizes you pay for the box whether you use it or not.",
   sources: "Render's docs, pricing and changelog",
   hosting: 'US, Frankfurt or Singapore',
-  europe: 'Partly. Render has a region in Frankfurt, next to Oregon, Ohio, Virginia and Singapore. Render is a US company, and the hosting providers behind the Frankfurt region are US companies too. Lucity is a Swiss company that hosts in the EU only, with apps and databases in Germany and files and backups in France.',
+  europe: 'Partly. Render has a region in Frankfurt, next to Oregon, Ohio, Virginia and Singapore. Render is a US company, and the hosting providers behind the Frankfurt region are US companies too. Lucity is a Swiss company that hosts in the EU only.',
   short: ['Render is a mature US platform with fixed instance sizes, managed Postgres that grows very large, cron jobs, pre-deploy commands, previews and a long list of compliance reports. It has no object storage. Lucity bills what your app uses, includes S3-compatible buckets, replicates every database with point-in-time recovery, checks every deploy for leaked keys and vulnerabilities, and is European and open source.'],
   fitOther: [
     'Your database is large already, or will be, and needs read replicas and connection pooling.',

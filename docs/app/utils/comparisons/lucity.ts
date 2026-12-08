@@ -412,7 +412,7 @@ export const lucityGroups: LucityGroup[] = [
       {
         key: 'cve',
         name: 'Vulnerability checks',
-        lucity: { mark: 'yes', text: 'running apps rechecked every two hours' },
+        lucity: { mark: 'yes', text: 'running apps rechecked on an ongoing basis' },
       },
       {
         key: 'isolation',
@@ -437,17 +437,17 @@ export const lucityGroups: LucityGroup[] = [
       {
         key: 'regions',
         name: 'Regions',
-        lucity: { mark: 'partly', label: 'One', text: 'Germany, with files and backups in France' },
+        lucity: { mark: 'partly', label: 'One', text: 'Germany' },
       },
       {
         key: 'eu',
         name: 'Hosting in the EU',
-        lucity: { mark: 'yes', text: 'apps and databases in Germany' },
+        lucity: { mark: 'yes' },
       },
       {
         key: 'swiss',
         name: 'Hosting in Switzerland',
-        lucity: { mark: 'no', text: 'Germany and France' },
+        lucity: { mark: 'no' },
       },
       {
         key: 'company',

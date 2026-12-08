@@ -261,7 +261,7 @@ export const matrixGroups: MatrixGroup[] = [
       {
         name: 'Vulnerability checks',
         cells: {
-          lucity: { mark: 'yes', text: 'Every two hours' },
+          lucity: { mark: 'yes', text: 'Ongoing, while apps run' },
           railway: { mark: 'partly', text: 'Patched for you, no list' },
           heroku: { mark: 'no', text: 'No' },
           vercel: { mark: 'partly', text: 'Known issues in dependencies' },
