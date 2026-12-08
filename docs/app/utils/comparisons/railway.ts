@@ -194,7 +194,7 @@ export const railway: Comparison = {
       href: 'https://docs.railway.com/enterprise/security',
     },
     company: { mark: 'info', label: 'United States', href: 'https://railway.com/legal/terms' },
-    oss: { mark: 'partly', text: 'the CLI and the Railpack builder are open, the platform is not', href: 'https://github.com/railwayapp' },
+    oss: { mark: 'no', text: 'the platform is closed; the CLI and the Railpack builder are open', href: 'https://github.com/railwayapp' },
     selfhost: { mark: 'no', text: 'no bring-your-own-cloud option', href: 'https://docs.railway.com/platform/compare-to-northflank' },
     eject: { mark: 'partly', text: "exports to Railway's own config format", href: 'https://docs.railway.com/infrastructure-as-code' },
   },
@@ -231,7 +231,7 @@ export const railway: Comparison = {
       text: 'Every Postgres database is replicated to another machine, with point-in-time recovery from the start. Railway has both, as options you switch on, with each node billed.',
     },
     {
-      title: 'Guard rails.',
+      title: 'Security guard rails.',
       text: 'Every deploy checks your repository and its history for keys that still work. Running apps are checked for known vulnerabilities every two hours, with the findings listed per service.',
     },
     {
@@ -246,7 +246,7 @@ export const railway: Comparison = {
   differ: [
     {
       title: 'Your repository.',
-      text: "Railway can read its config from a file in your repository. Lucity never reads config from your repository or writes to it: everything lives in the dashboard, the CLI and the API, and you can download what's deployed.",
+      text: "Railway can read its config from a file in your repository. On Lucity everything lives in the dashboard, the CLI and the API, and you can download what's deployed.",
     },
     {
       title: 'Sizing.',
@@ -310,6 +310,10 @@ export const railway: Comparison = {
     'Turn off the Railway services once the traffic has moved.',
   ],
   history: [
+    {
+      date: '2026-12-07',
+      text: 'Stricter mark: an open source CLI and builder no longer count as a partly open source platform. Lucity can now stop a service at zero replicas.',
+    },
     {
       date: '2026-11-12',
       text: 'Rewritten: one table built from both feature lists, side-by-side screenshots, prices worked out from the published rates.',

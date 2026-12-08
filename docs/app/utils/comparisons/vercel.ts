@@ -195,11 +195,11 @@ export const vercel: Comparison = {
     eu: { mark: 'yes', text: 'Frankfurt, Paris, Dublin, Stockholm; the default is Washington', href: 'https://vercel.com/docs/regions' },
     swiss: { mark: 'no', href: 'https://vercel.com/docs/regions' },
     company: { mark: 'info', label: 'United States', href: 'https://vercel.com/legal/terms' },
-    oss: { mark: 'partly', text: 'Next.js and the CLI; the platform is closed', href: 'https://github.com/vercel/vercel' },
+    oss: { mark: 'no', text: 'the platform is closed; Next.js and the CLI are open', href: 'https://github.com/vercel/vercel' },
     selfhost: { mark: 'no', href: 'https://vercel.com/docs/networking/bring-your-own-cloud' },
     eject: {
-      mark: 'partly',
-      text: "Next.js runs anywhere; vercel.json and the Blob SDK don't",
+      mark: 'no',
+      text: "no export; Next.js runs anywhere, vercel.json and the Blob SDK don't",
       href: 'https://nextjs.org/docs/app/getting-started/deploying',
     },
   },
@@ -247,7 +247,7 @@ export const vercel: Comparison = {
     },
     {
       title: 'Where configuration lives.',
-      text: 'Vercel reads a vercel.json or vercel.ts from your repository. Lucity never reads config from your repository; settings live in the dashboard, the CLI and the API.',
+      text: 'Vercel reads a vercel.json or vercel.ts from your repository. On Lucity, settings live in the dashboard, the CLI and the API.',
     },
     {
       title: 'Using both.',
@@ -304,6 +304,10 @@ export const vercel: Comparison = {
     'Check the app on its platform domain, add your custom domain, move the DNS records, then remove the Vercel project.',
   ],
   history: [
+    {
+      date: '2026-12-07',
+      text: 'Stricter marks: an open source framework and CLI no longer count as a partly open source platform, and a portable framework without an export no longer counts as an export. Lucity can now stop a service at zero replicas.',
+    },
     {
       date: '2026-11-12',
       text: 'Rewritten: one table built from both feature lists, side-by-side screenshots, prices worked out from the published rates.',

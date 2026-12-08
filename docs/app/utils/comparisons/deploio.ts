@@ -13,19 +13,19 @@ export const deploio: Comparison = {
   respect: 'Deploio is a careful, well-documented platform from Nine, a Swiss hosting company since 1999, built together with an agency that ran on Heroku for years.',
   take: "I love that a Swiss company builds a platform like this and runs it on its own hardware in Zürich. That takes guts, and I wish more did it. The dashboard is another story: it feels a generation behind, and I'm being polite.",
   sources: "Deploio's guides, Nine's docs and pricing",
-  hosting: 'Zürich',
-  short: ['Both are run by Swiss companies, and both feel familiar if you know Heroku. Deploio keeps everything in Zürich, on infrastructure Nine has run for decades, with buildpacks, fixed sizes, and deploy, worker and scheduled jobs. Lucity hosts in Germany and France, bills on use, and adds what Deploio leaves out today: volumes, replicated databases with point-in-time recovery, autoscaling, checks for leaked keys and vulnerabilities, and an open-source platform you can run yourself.'],
+  hosting: 'Switzerland',
+  short: ['Both are run by Swiss companies, and both feel familiar if you know Heroku. Deploio keeps everything in Zürich, on infrastructure Nine has run for decades, with buildpacks, fixed sizes, and deploy, worker and scheduled jobs. Lucity hosts in Germany and France, bills on use, and adds what Deploio leaves out today: environments, private networking between services, volumes, replicated databases with point-in-time recovery, autoscaling, automated checks for leaked keys and vulnerabilities, and an open-source platform you can run yourself.'],
   fitOther: [
     'Your data has to stay in Switzerland, by contract or by regulation.',
     "You're regulated, and your auditors ask for ISO 27001 or FINMA-relevant reports.",
     'Your app needs a Dockerfile, scheduled jobs, MySQL or a fixed outbound IP.',
     'You expect to outgrow a platform, and want Kubernetes or servers from the same provider then.',
-    'You run staging apps you only use now and then.',
   ],
   fitLucity: [
     'Your app keeps uploads or other files that must survive a restart.',
     "Restoring a database shouldn't need a support ticket.",
     'Your traffic goes up and down, and the bill should follow it.',
+    'You run staging next to production, or services that talk to each other privately.',
     "You'd like leaked keys and vulnerabilities caught for you, and the option to run the platform yourself.",
   ],
   shotsIntro: 'The same small app on both: a web service, a Postgres database and a bucket. Captured from our own accounts at the same window size, and not edited. Videos play in real time.',
@@ -78,15 +78,10 @@ export const deploio: Comparison = {
       text: 'build-time variables and a Procfile; no system packages documented',
       href: 'https://docs.nine.ch/docs/deplo-io/configuration/deploio-build-customization',
     },
-    templates: { mark: 'partly', text: 'an examples repository', href: 'https://docs.nine.ch/docs/deplo-io/getting-started-with-deploio' },
+    templates: { mark: 'no', href: 'https://docs.nine.ch/docs/deplo-io/getting-started-with-deploio' },
     push: { mark: 'yes', text: 'the repository is checked every minute', href: 'https://guides.deplo.io/user-guide/code-repository-setup.html' },
     ci: { mark: 'no', text: 'a service account secret stored in CI', href: 'https://guides.deplo.io/user-guide/ci-cd-integration.html' },
-    zero: {
-      mark: 'yes',
-      text: 'a single replica goes down in the weekly maintenance window',
-      href: 'https://guides.deplo.io/user-guide/faq.html',
-      differs: true,
-    },
+    zero: { mark: 'yes', href: 'https://docs.nine.ch/docs/deplo-io/getting-started-with-deploio' },
     config: { mark: 'yes', text: 'a new release from the same build', href: 'https://docs.nine.ch/docs/deplo-io/getting-started-with-deploio' },
     reasons: {
       mark: 'partly',
@@ -98,17 +93,12 @@ export const deploio: Comparison = {
       text: 'no one-click; retry a release or pin an older revision; three releases kept',
       href: 'https://guides.deplo.io/user-guide/troubleshooting.html',
     },
-    envs: {
-      mark: 'yes',
-      text: 'one project per environment, with shared config layers',
-      href: 'https://docs.nine.ch/docs/deplo-io/configuration/deploio-configuration-layers',
-      differs: true,
-    },
+    envs: { mark: 'no', text: 'each stage is another app or project', href: 'https://guides.deplo.io/introduction/how-deploio-works.html' },
     previews: { mark: 'partly', text: 'copy an app from your own CI scripts', href: 'https://guides.deplo.io/user-guide/ci-cd-integration.html' },
     cron: { mark: 'yes', text: 'scheduled jobs, with time zones', href: 'https://docs.nine.ch/docs/deplo-io/configuration/scheduled-jobs' },
     release: { mark: 'yes', text: 'deploy jobs run before each release', href: 'https://docs.nine.ch/docs/deplo-io/configuration/deploio-deploy-jobs' },
     size: { mark: 'no', text: 'five fixed sizes, from 1/8 vCPU and 256 MB to 1.5 vCPU and 4 GB', href: 'https://docs.nine.ch/docs/deplo-io/' },
-    replicas: { mark: 'yes', text: 'no documented cap; organisation quotas apply', href: 'https://docs.nine.ch/docs/general/quotas' },
+    replicas: { mark: 'yes', text: 'a single replica goes down in the weekly maintenance window', href: 'https://guides.deplo.io/user-guide/faq.html' },
     autoscale: { mark: 'no', text: '"There is no automatic scaling."', href: 'https://nine.ch/en/products/deploio/' },
     sleep: { mark: 'partly', text: 'pause by hand; databases keep billing', href: 'https://docs.nine.ch/docs/deplo-io/configuration/pausing-an-app' },
     private: { mark: 'no', text: 'apps reach databases privately, not each other', href: 'https://guides.deplo.io/introduction/how-deploio-works.html' },
@@ -173,21 +163,16 @@ export const deploio: Comparison = {
       href: 'https://docs.nine.ch/docs/cockpit/contact-management-and-cockpit-access',
     },
     sso: { mark: 'no', text: 'Nine login with two-factor', href: 'https://docs.nine.ch/docs/cockpit/change-your-cockpit-credentials' },
-    usage: { mark: 'partly', text: 'per minute a size runs, not what it uses', href: 'https://deplo.io/en/pricing/' },
+    usage: { mark: 'no', text: 'per minute a size runs, whatever the app uses', href: 'https://deplo.io/en/pricing/' },
     credit: { mark: 'no' },
     trial: { mark: 'no', text: 'none on the pricing page', href: 'https://deplo.io/en/pricing/' },
     free: { mark: 'no' },
     secrets: { mark: 'no', href: 'https://guides.deplo.io/user-guide/security.html' },
-    cve: {
-      mark: 'partly',
-      label: 'Differently',
-      text: 'apps are rebuilt when base images are patched; no scan',
-      href: 'https://docs.nine.ch/docs/deplo-io/observing-your-app',
-    },
+    cve: { mark: 'no', href: 'https://docs.nine.ch/docs/deplo-io/observing-your-app' },
     isolation: { mark: 'yes', text: 'a namespace per project, with network policies', href: 'https://guides.deplo.io/introduction/our-stack.html' },
     envisolation: {
-      mark: 'partly',
-      text: 'staging can reach production unless you restrict it',
+      mark: 'no',
+      text: 'not by default: staging can reach production unless you restrict it',
       href: 'https://guides.deplo.io/introduction/how-deploio-works.html',
     },
     soc2: { mark: 'partly', text: 'ISO 27001; SOC 2-equivalent reports from the data centre', href: 'https://docs.nine.ch/docs/general/certifications' },
@@ -195,11 +180,11 @@ export const deploio: Comparison = {
     eu: { mark: 'info', label: 'No, Switzerland', text: 'Zürich, under Swiss law', href: 'https://docs.nine.ch/docs/general/datacenter-locations' },
     swiss: { mark: 'yes', text: 'apps, databases and buckets in Zürich', href: 'https://docs.nine.ch/docs/general/datacenter-locations' },
     company: { mark: 'info', label: 'Switzerland', href: 'https://deplo.io/en/' },
-    oss: { mark: 'partly', text: 'the nctl CLI only', href: 'https://github.com/ninech/nctl' },
+    oss: { mark: 'no', text: 'the platform is closed; only the nctl CLI is open', href: 'https://github.com/ninech/nctl' },
     selfhost: { mark: 'no', text: 'managed only; Nine also sells managed Kubernetes', href: 'https://nine.ch/en/products/deploio/' },
     eject: {
-      mark: 'partly',
-      text: 'standard buildpacks and images, no export of the setup',
+      mark: 'no',
+      text: 'standard buildpacks and images, but no export of the setup',
       href: 'https://docs.nine.ch/docs/deplo-io/deploio-troubleshooting-and-advanced-topics',
     },
   },
@@ -224,9 +209,12 @@ export const deploio: Comparison = {
       title: 'Room to grow at the same provider.',
       text: 'Managed Kubernetes, servers and colocation from Nine when an app outgrows the platform.',
     },
-    { title: 'Pausing.', text: 'A paused app costs nothing, which suits staging apps you only use now and then.' },
   ],
   aheadLucity: [
+    {
+      title: 'A real-time dashboard.',
+      text: 'A project is a canvas of its services, and builds, rollouts and logs update as they happen, without a reload. The screenshots above show both dashboards side by side.',
+    },
     {
       title: 'Files that stay.',
       text: 'Volumes keep files across deploys and restarts. Deploio has no persistent disk for apps, only scratch space that resets.',
@@ -240,8 +228,16 @@ export const deploio: Comparison = {
       text: 'CPU and memory are billed for what your app uses, and services add instances as CPU climbs. Deploio sells fixed sizes and has no autoscaling.',
     },
     {
-      title: 'Guard rails.',
-      text: "Leaked keys and known vulnerabilities are flagged on every deploy. Deploio rebuilds apps when base images are patched, but doesn't scan them.",
+      title: 'Environments and private networking.',
+      text: "An environment is a copy of the whole project, with its services and databases, on a network of its own, and services reach each other privately by name. Deploio has no environments: each stage is another app or project, apps can't reach each other privately, and staging can reach production services unless you restrict it.",
+    },
+    {
+      title: 'Security guard rails.',
+      text: 'Every deploy checks your repository and its history for leaked keys, and running apps are checked for known vulnerabilities every two hours. Deploio does neither.',
+    },
+    {
+      title: 'Built for coding agents.',
+      text: 'An MCP server and a Claude Code plugin let an agent deploy, read logs and fix a failed rollout, and it sees variable names, never values. Deploio has a Claude Code plugin that drives its CLI, and no MCP server.',
     },
     {
       title: 'A way out.',
@@ -249,7 +245,7 @@ export const deploio: Comparison = {
     },
     {
       title: 'Smaller things.',
-      text: 'Private networking between services, a table browser and SQL editor, database metrics, a file explorer for buckets, an MCP server for agents, searchable logs and a free trial.',
+      text: 'A table browser and SQL editor, database metrics, a file explorer for buckets, searchable logs and a free trial.',
     },
   ],
   differ: [
@@ -259,18 +255,14 @@ export const deploio: Comparison = {
     },
     {
       title: 'Where configuration lives.',
-      text: 'Deploio can read a .deploio.yaml and a Procfile from your repository, and layers settings from organisation to project to app. Lucity never reads config from your repository; settings live in the dashboard, the CLI and the API.',
-    },
-    {
-      title: 'Environments.',
-      text: 'On Deploio each environment is its own project. On Lucity an environment is a copy of the whole project, with all its services and databases.',
+      text: 'Deploio can read a .deploio.yaml and a Procfile from your repository, and layers settings from organisation to project to app. On Lucity, settings live in the dashboard, the CLI and the API.',
     },
     {
       title: 'Size.',
       text: 'Nine is an established hosting company with office-hours support and a paid 24/7 emergency line. Lucity is a small team, and the person answering your email probably wrote the code.',
     },
   ],
-  priceIntro: 'Deploio sells five fixed sizes, billed by the minute they run, and a paused app costs nothing. Lucity bills what the app actually uses. For the three setups below Lucity comes out lower, and its databases are replicated, which Deploio does not offer in self-service. Deploio prices are in Swiss francs before VAT, Lucity prices in euros.',
+  priceIntro: 'Deploio sells five fixed sizes, billed by the minute they run. Lucity bills what the app actually uses. For the three setups below Lucity comes out lower, and its databases are replicated, which Deploio does not offer in self-service. Deploio prices are in Swiss francs before VAT, Lucity prices in euros.',
   prices: [
     {
       setup: 'Side project',
@@ -321,6 +313,10 @@ export const deploio: Comparison = {
     'Check the app on its platform domain, add your custom domain, move the DNS records, then pause the Deploio apps.',
   ],
   history: [
+    {
+      date: '2026-12-07',
+      text: 'Stricter marks: an open source CLI, standard build formats and isolation you set up yourself no longer count as partly. Environments, private networking, the dashboard and coding agents added to where Lucity is ahead. Lucity can now stop a service at zero replicas, so pausing is no longer listed as a Deploio advantage.',
+    },
     {
       date: '2026-11-12',
       text: 'First version: one table built from both feature lists, side-by-side screenshots, prices worked out from the published rates.',

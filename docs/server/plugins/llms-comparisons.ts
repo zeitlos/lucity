@@ -1,4 +1,4 @@
-import { comparisonDescription, comparisonGroups, comparisons, formatComparisonDate } from '../../app/utils/comparisons';
+import { comparisonDescription, comparisonGroups, comparisons, formatComparisonDate, securityScans } from '../../app/utils/comparisons';
 import type { Cell, Comparison, Point } from '../../app/utils/comparisons/types';
 
 const labels = { yes: 'Yes', partly: 'Partly', no: 'No', info: '' };
@@ -47,6 +47,10 @@ function markdown(comparison: Comparison, domain: string) {
     '### Lucity is the better fit if',
     '',
     ...comparison.fitLucity.map(item => `- ${item}`),
+    '',
+    `## ${securityScans.title}`,
+    '',
+    securityScans.intro,
     '',
     '## Feature by feature',
     '',

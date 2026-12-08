@@ -117,7 +117,7 @@ export const lucityGroups: LucityGroup[] = [
       {
         key: 'sleep',
         name: 'Sleep when idle',
-        lucity: { mark: 'no', text: 'idle services cost little, since CPU and memory are billed on use' },
+        lucity: { mark: 'partly', text: 'by hand: 0 replicas stops a service, and nothing wakes it on a request' },
       },
       {
         key: 'private',
@@ -347,7 +347,7 @@ export const lucityGroups: LucityGroup[] = [
       {
         key: 'iac',
         name: 'Config as code in your repository',
-        lucity: { mark: 'no', text: 'Lucity never writes to or reads config from your repository; you can download the deployed config' },
+        lucity: { mark: 'no', text: 'settings live in the dashboard, the CLI and the API; you can download the deployed config' },
       },
     ],
   },

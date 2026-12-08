@@ -77,7 +77,7 @@ export const fly: Comparison = {
     cache: { mark: 'yes', text: 'Docker layer cache on remote builders', href: 'https://docs.fly.io/about/pricing' },
     monorepo: { mark: 'yes', text: 'one fly.toml per app, deployed from a subfolder', href: 'https://docs.fly.io/launch/monorepo' },
     settings: { mark: 'partly', text: 'set through your Dockerfile; start command per process group', href: 'https://docs.fly.io/reference/configuration' },
-    templates: { mark: 'partly', text: 'launch from a GitHub repository; no marketplace', href: 'https://docs.fly.io/flyctl/cmd/fly_launch' },
+    templates: { mark: 'no', text: 'launch from a GitHub repository; no marketplace', href: 'https://docs.fly.io/flyctl/cmd/fly_launch' },
     push: {
       mark: 'yes',
       text: 'connect GitHub in the dashboard and turn on auto-deploy',
@@ -100,7 +100,7 @@ export const fly: Comparison = {
       text: 'no rollback command: redeploy an old image, config not restored',
       href: 'https://docs.fly.io/blueprints/rollback-guide',
     },
-    envs: { mark: 'partly', text: 'a separate app or organization per stage', href: 'https://docs.fly.io/blueprints/staging-prod-isolation' },
+    envs: { mark: 'no', text: 'a separate app or organization per stage', href: 'https://docs.fly.io/blueprints/staging-prod-isolation' },
     previews: { mark: 'partly', text: 'a GitHub Action you add yourself', href: 'https://docs.fly.io/blueprints/review-apps-guide' },
     cron: {
       mark: 'partly',
@@ -168,7 +168,7 @@ export const fly: Comparison = {
     ws: { mark: 'yes', text: 'organizations, with member and admin roles', href: 'https://docs.fly.io/security/org-roles-permissions' },
     sso: { mark: 'partly', text: 'require Google or GitHub login; no SAML', href: 'https://docs.fly.io/security/sso' },
     audit: { mark: 'no', text: 'Fly says there is none for customers', href: 'https://fly.io/legal/security-questionnaire.md' },
-    usage: { mark: 'partly', text: 'per second for the size you run, not what it uses', href: 'https://docs.fly.io/about/billing' },
+    usage: { mark: 'no', text: 'per second for the size you run, whatever the app uses', href: 'https://docs.fly.io/about/billing' },
     credit: { mark: 'info', label: 'No plan fee', text: 'yearly prepaid blocks give 40% off', href: 'https://docs.fly.io/about/pricing' },
     spend: { mark: 'no', text: '"we don\'t support billing alerts (yet)"', href: 'https://docs.fly.io/about/cost-management' },
     trial: { mark: 'partly', text: '$1 for 7 days; trial machines stop after 5 minutes', href: 'https://docs.fly.io/about/free-trial' },
@@ -177,8 +177,8 @@ export const fly: Comparison = {
     cve: { mark: 'partly', text: 'an experimental CLI command', href: 'https://docs.fly.io/blueprints/working-with-docker' },
     isolation: { mark: 'yes', text: 'Firecracker microVMs, no shared kernel', href: 'https://fly.io/security.md' },
     envisolation: {
-      mark: 'partly',
-      text: 'one network per organization unless you add custom networks',
+      mark: 'no',
+      text: 'not by default: one network per organization unless you add custom networks',
       href: 'https://docs.fly.io/networking/custom-private-networks',
     },
     soc2: {
@@ -194,7 +194,7 @@ export const fly: Comparison = {
     },
     swiss: { mark: 'no', href: 'https://docs.fly.io/reference/regions' },
     company: { mark: 'info', label: 'United States', href: 'https://fly.io/legal/terms-of-service/' },
-    oss: { mark: 'partly', text: 'flyctl only', href: 'https://github.com/superfly/flyctl' },
+    oss: { mark: 'no', text: 'the platform is closed; only flyctl is open', href: 'https://github.com/superfly/flyctl' },
     selfhost: { mark: 'no', href: 'https://fly.io/enterprise.md' },
     eject: { mark: 'partly', text: "standard images; fly.toml is Fly's own", href: 'https://docs.fly.io/reference/configuration' },
   },
@@ -237,7 +237,7 @@ export const fly: Comparison = {
       text: 'A table browser, a SQL editor, top queries, and public access limited to the addresses you list.',
     },
     {
-      title: 'Guard rails and a way out.',
+      title: 'Security guard rails and a way out.',
       text: 'Leaked keys and known vulnerabilities are flagged on every deploy. Lucity is open source and self-hostable, and any project downloads as a standard Helm chart.',
     },
   ],
@@ -248,7 +248,7 @@ export const fly: Comparison = {
     },
     {
       title: 'Where configuration lives.',
-      text: 'Fly keeps a fly.toml in your repository, and writes a Dockerfile into it when you launch. Lucity never reads config from your repository or writes to it.',
+      text: 'Fly keeps a fly.toml in your repository, and writes a Dockerfile into it when you launch. On Lucity, settings live in the dashboard, the CLI and the API.',
     },
     {
       title: 'Databases on the internet.',
@@ -310,6 +310,10 @@ export const fly: Comparison = {
     'Check the app on its platform domain, add your custom domain, move the DNS records, then scale the Fly machines to zero.',
   ],
   history: [
+    {
+      date: '2026-12-07',
+      text: 'Stricter marks: an open source CLI, billing by machine size, a separate app per stage and isolation you set up yourself no longer count as partly. Lucity can now stop a service at zero replicas.',
+    },
     {
       date: '2026-11-12',
       text: 'Rewritten: one table built from both feature lists, prices worked out from the published rates.',

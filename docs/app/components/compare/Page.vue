@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import manifest from '~~/public/img/compare/manifest.json';
-import { comparisonDescription, comparisonGroups, formatComparisonDate } from '~/utils/comparisons';
-import type { Comparison } from '~/utils/comparisons/types';
+import { comparisonDescription, comparisonGroups, formatComparisonDate, securityScans } from '~/utils/comparisons';
+import type { Cell, Comparison } from '~/utils/comparisons/types';
 
 const props = defineProps<{
   comparison: Comparison;
@@ -10,6 +10,12 @@ const props = defineProps<{
 const repository = 'https://github.com/zeitlos/lucity';
 
 const groups = computed(() => comparisonGroups(props.comparison));
+const scans = computed(() => groups.value.flatMap(group => group.rows).filter(row => securityScans.keys.includes(row.key)));
+const markLabels = { yes: 'Yes', partly: 'Partly', no: 'No', info: '' };
+
+function label(cell: Cell) {
+  return cell.label ?? markLabels[cell.mark];
+}
 const checked = computed(() => formatComparisonDate(props.comparison.checked));
 const editUrl = computed(() => `${repository}/edit/main/docs/app/utils/comparisons/${props.comparison.key}.ts`);
 const issueUrl = `${repository}/issues/new`;
@@ -30,6 +36,7 @@ const guides = [
 
 const contents = computed(() => [
   { id: 'short', text: 'In short' },
+  ...(scans.value.length > 0 ? [{ id: 'security', text: 'Security scans' }] : []),
   ...(props.comparison.background ? [{ id: 'background', text: props.comparison.background.title }] : []),
   ...(captured.value ? [{ id: 'screens', text: 'Side by side' }] : []),
   { id: 'features', text: 'Feature by feature' },
@@ -173,6 +180,43 @@ useSeo({
             </ul>
           </div>
         </div>
+      </section>
+
+      <section v-if="scans.length > 0" class="mt-28" aria-labelledby="security">
+        <h2 id="security" class="font-display text-3xl leading-tight text-neutral-800 md:text-4xl dark:text-neutral-100">
+          {{ securityScans.title }}
+        </h2>
+        <p class="mt-5 max-w-4xl text-lg/relaxed text-neutral-600 dark:text-neutral-400">
+          {{ securityScans.intro }}
+        </p>
+        <dl class="mt-9 grid gap-x-14 gap-y-10 lg:grid-cols-2">
+          <div v-for="row in scans" :key="row.key">
+            <dt class="text-lg font-semibold text-neutral-900 dark:text-neutral-100">{{ row.name }}</dt>
+            <dd class="mt-3.5 border-b border-default">
+              <div
+                v-for="side in [{ key: 'lucity', name: 'Lucity', icon: '', cell: row.lucity }, { key: 'other', name: comparison.name, icon: comparison.icon, cell: row.other }]"
+                :key="side.key"
+                class="flex items-start gap-2.5 border-t border-default py-3 text-[17px]/normal"
+              >
+                <span class="inline-flex w-24 shrink-0 items-center gap-1.5 text-neutral-600 dark:text-neutral-400">
+                  <ComparePlatformIcon :name="side.name" :icon="side.icon" :lucity="side.key === 'lucity'" />{{ side.name }}
+                </span>
+                <CompareMark :mark="side.cell.mark" />
+                <span>
+                  <span class="font-semibold text-neutral-900 dark:text-neutral-100">{{ label(side.cell) }}</span>
+                  <span v-if="side.cell.text" class="text-neutral-700 dark:text-neutral-300"><template v-if="label(side.cell)"> · </template>{{ side.cell.text }}</span>
+                  <a
+                    v-if="side.cell.href"
+                    :href="side.cell.href"
+                    target="_blank"
+                    rel="noopener"
+                    class="ml-1.5 inline-flex items-center gap-0.5 text-[13px] whitespace-nowrap text-neutral-600 underline decoration-stone-400 decoration-1 underline-offset-4 hover:decoration-current dark:text-neutral-400"
+                  >source<UIcon name="i-lucide-arrow-up-right" class="size-3.5" /></a>
+                </span>
+              </div>
+            </dd>
+          </div>
+        </dl>
       </section>
 
       <section v-if="comparison.background" class="mt-28" aria-labelledby="background">

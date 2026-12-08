@@ -272,11 +272,11 @@ export const heroku: Comparison = {
       href: 'https://devcenter.heroku.com/articles/regions',
     },
     company: { mark: 'info', label: 'United States', href: 'https://www.heroku.com/compliance/' },
-    oss: { mark: 'partly', text: 'the CLI and buildpacks are open, the platform is not', href: 'https://github.com/heroku' },
+    oss: { mark: 'no', text: 'the platform is closed; the CLI and buildpacks are open', href: 'https://github.com/heroku' },
     selfhost: { mark: 'no' },
     eject: {
-      mark: 'partly',
-      text: 'Procfile, app.json and buildpacks work elsewhere; the setup itself has no export',
+      mark: 'no',
+      text: 'Procfile, app.json and buildpacks work elsewhere, but the setup itself has no export',
       href: 'https://devcenter.heroku.com/articles/app-json-schema',
     },
   },
@@ -313,7 +313,7 @@ export const heroku: Comparison = {
       title: 'Networking without a Private Space.',
       text: "Services reach each other privately by name, environments are separate networks, and the database takes an address allowlist, on every plan. On Heroku's Common Runtime a frontend calls its backend over the public internet; all three need a Private Space, at about $1,000 a month.",
     },
-    { title: 'Guard rails.', text: 'Leaked keys and known vulnerabilities are flagged on every deploy.' },
+    { title: 'Security guard rails.', text: 'Leaked keys and known vulnerabilities are flagged on every deploy.' },
     {
       title: 'Europe and a way out.',
       text: 'A Swiss company hosting in the EU, open source under AGPL-3.0, self-hostable, and any project downloads as a standard Helm chart. Heroku is part of Salesforce, a US company, runs on AWS, and its platform is closed.',
@@ -326,7 +326,7 @@ export const heroku: Comparison = {
   differ: [
     {
       title: 'Where configuration lives.',
-      text: 'Heroku reads a Procfile and app.json from your repository. Lucity never reads config from your repository or writes to it; the start command and settings live in the dashboard, the CLI and the API, and export with the rest of the project when you eject.',
+      text: 'Heroku reads a Procfile and app.json from your repository. On Lucity the start command and settings live in the dashboard, the CLI and the API, and export with the rest of the project when you eject.',
     },
     {
       title: 'Environments.',
@@ -388,6 +388,10 @@ export const heroku: Comparison = {
     'Check the app on its platform domain, add your custom domain, move the DNS records, then scale the Heroku dynos to zero.',
   ],
   history: [
+    {
+      date: '2026-12-07',
+      text: 'Stricter marks: an open source CLI and buildpacks no longer count as a partly open source platform, and portable build formats without an export no longer count as an export. Lucity can now stop a service at zero replicas.',
+    },
     {
       date: '2026-11-12',
       text: 'Rewritten: one table built from both feature lists, side-by-side screenshots, prices worked out from the published rates.',

@@ -115,7 +115,7 @@ export const coolify: Comparison = {
       href: 'https://coolify.io/docs/core/infrastructure/scaling/overview',
     },
     autoscale: { mark: 'no', href: 'https://coolify.io/docs/core/infrastructure/scaling/overview' },
-    sleep: { mark: 'no', text: 'containers always run' },
+    sleep: { mark: 'partly', text: 'stop by hand; nothing wakes it on a request', href: 'https://coolify.io/docs/applications/operations/overview' },
     private: {
       mark: 'partly',
       text: 'one network per server; nothing crosses servers',
@@ -213,8 +213,8 @@ export const coolify: Comparison = {
       href: 'https://coolify.io/docs/core/security/credentials/api-tokens',
     },
     envisolation: {
-      mark: 'partly',
-      text: 'apps on one server share a network unless you separate them',
+      mark: 'no',
+      text: 'not by default: apps on one server share a network unless you separate them',
       href: 'https://coolify.io/docs/core/networking/destinations/overview',
     },
     soc2: { mark: 'no', href: 'https://coolify.io/dpa' },
@@ -279,7 +279,7 @@ export const coolify: Comparison = {
       title: 'Isolation.',
       text: 'Workspaces and environments are separated on the network. On Coolify, apps that share a server share a network unless you split them.',
     },
-    { title: 'Guard rails.', text: 'Leaked keys are flagged on every deploy, and vulnerability checks are on without asking.' },
+    { title: 'Security guard rails.', text: 'Leaked keys are flagged on every deploy, and vulnerability checks are on without asking.' },
   ],
   differ: [
     {
@@ -289,7 +289,7 @@ export const coolify: Comparison = {
     { title: 'Who is on call.', text: 'On Coolify, you are. On Lucity Cloud, we are.' },
     {
       title: 'Where configuration lives.',
-      text: 'Coolify can build from a Compose file in your repository. Lucity never reads config from your repository; settings live in the dashboard, the CLI and the API.',
+      text: 'Coolify can build from a Compose file in your repository. On Lucity, settings live in the dashboard, the CLI and the API.',
     },
     {
       title: 'Size.',
@@ -346,6 +346,10 @@ export const coolify: Comparison = {
     'Check the app on its platform domain, add your custom domain, move the DNS records, then stop the Coolify resources.',
   ],
   history: [
+    {
+      date: '2026-12-07',
+      text: 'Stricter mark: isolation you set up yourself no longer counts as partly. Lucity can now stop a service at zero replicas; so can Coolify, by hand.',
+    },
     {
       date: '2026-11-12',
       text: 'Rewritten: one table built from both feature lists, prices worked out from the published rates.',

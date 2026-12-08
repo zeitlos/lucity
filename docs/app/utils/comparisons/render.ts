@@ -174,7 +174,7 @@ export const render: Comparison = {
     eu: { mark: 'partly', text: 'Frankfurt; the hosting providers behind it are US companies', href: 'https://render.com/security' },
     swiss: { mark: 'no', href: 'https://render.com/docs/regions' },
     company: { mark: 'info', label: 'United States', href: 'https://render.com/terms' },
-    oss: { mark: 'partly', text: 'the CLI, MCP server and Terraform provider only', href: 'https://github.com/render-oss' },
+    oss: { mark: 'no', text: 'the platform is closed; the CLI, MCP server and Terraform provider are open', href: 'https://github.com/render-oss' },
     selfhost: { mark: 'no' },
     eject: {
       mark: 'partly',
@@ -209,7 +209,7 @@ export const render: Comparison = {
       title: 'Production-grade databases.',
       text: 'Every Postgres database is replicated, with point-in-time recovery, from the start. On Render high availability is opt-in at double the price, and recovery reaches back 3 to 7 days.',
     },
-    { title: 'Guard rails.', text: 'Leaked keys and known vulnerabilities are flagged on every deploy.' },
+    { title: 'Security guard rails.', text: 'Leaked keys and known vulnerabilities are flagged on every deploy.' },
     {
       title: 'Europe and a way out.',
       text: 'A Swiss company hosting in the EU, open source, self-hostable, and any project downloads as a standard Helm chart. Render is a US company whose hosting providers are US companies too.',
@@ -222,7 +222,7 @@ export const render: Comparison = {
   differ: [
     {
       title: 'Where configuration lives.',
-      text: 'Render can read a render.yaml from your repository. Lucity never reads config from your repository; settings live in the dashboard, the CLI and the API.',
+      text: 'Render can read a render.yaml from your repository. On Lucity, settings live in the dashboard, the CLI and the API.',
     },
     {
       title: 'Environments.',
@@ -283,6 +283,10 @@ export const render: Comparison = {
     'Check the app on its platform domain, add your custom domain, move the DNS records, then suspend the Render services.',
   ],
   history: [
+    {
+      date: '2026-12-07',
+      text: 'Stricter mark: open source tooling no longer counts as a partly open source platform. Lucity can now stop a service at zero replicas.',
+    },
     {
       date: '2026-11-12',
       text: 'Rewritten: one table built from both feature lists, side-by-side screenshots, prices worked out from the published rates.',
