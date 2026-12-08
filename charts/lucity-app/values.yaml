@@ -225,13 +225,20 @@ agents: {}
 # open. A value is either literal or read at render time from a Secret, which
 # defaults to the gateway namespace. Omit to route every request.
 # removeRequestHeaders: request headers the gateway drops before a backend sees
-# them, so a header the edge sets for origin checks never reaches the workload.
+# them: the header the edge sets for origin checks, and the forwarding headers
+# nothing upstream sets, so a client can't forge them.
 gateway:
   name: lucity-gateway
   namespace: lucity-system
   httpsListener: ""
   removeRequestHeaders:
     - X-Lucity-Edge
+    - Forwarded
+    - X-Forwarded-Host
+    - X-Forwarded-Port
+    - X-Forwarded-Prefix
+    - X-Forwarded-Scheme
+    - X-Forwarded-Ssl
   # headerMatches:
   #   - name: X-Lucity-Edge
   #     type: Exact            # or RegularExpression
