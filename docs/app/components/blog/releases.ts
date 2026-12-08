@@ -9,7 +9,7 @@ export interface Release {
 export const releasesUrl = 'https://github.com/zeitlos/lucity/releases';
 
 const tags: Record<string, string> = {
-  '4 Dec': 'v26.12.1',
+  '8 Dec': 'v26.12.1',
   '23 Nov': 'v26.11.5',
   '17 Nov': 'v26.11.4',
 };
