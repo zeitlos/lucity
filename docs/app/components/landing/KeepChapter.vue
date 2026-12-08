@@ -17,7 +17,7 @@ const entries: Entry[] = [
 
 const promises = [
   { name: 'Leave anytime', text: 'One click downloads your services, variables, databases and domains. Your data is yours to copy over, and the guide shows how.', link: { to: '/docs/eject', label: 'How leaving works' } },
-  { name: 'Hosted in Europe', text: 'Lucity is a Swiss company. Apps and databases run in Germany, files and backups in France.', link: { to: '/features#ownership', label: 'Where your data lives' } },
+  { name: 'Hosted in Europe', text: 'Lucity is a Swiss company, and your apps, databases and files stay in the EU.', link: { to: '/features#ownership', label: 'Where your data lives' } },
   { name: 'Open source', text: 'Read every line of the platform, or run the whole thing on your own infrastructure for free.', link: { to: '/docs/self-hosting', label: 'Self-hosting' } },
 ];
 

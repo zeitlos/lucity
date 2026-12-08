@@ -15,16 +15,16 @@ const groups = [
 ];
 
 const depth = [
-  { to: '/security', icon: 'i-lucide-shield-check', title: 'Security', text: 'Guard rails, on by default.' },
-  { to: '/no-lock-in', icon: 'i-lucide-door-open', title: 'No lock-in', text: 'How leaving works.' },
-  { to: '/agents', icon: 'i-lucide-bot', title: 'Agent hosting', text: 'Agents, next to your app.', soon: true },
+  { to: '/security', icon: 'i-lucide-lock-keyhole', title: 'Security', text: 'Guard rails, on by default.' },
+  { to: '/no-lock-in', icon: 'i-lucide-package-open', title: 'No lock-in', text: 'Built on open standards.' },
+  { to: '/agents', icon: 'i-lucide-bot', title: 'Agents', text: 'Hosted next to your app.', soon: true },
 ];
 </script>
 
 <template>
   <NavPanel single>
     <div>
-      <p class="mb-1.5 px-3 text-sm text-stone-600 dark:text-stone-400">Every part, on one page</p>
+      <p class="mb-1.5 px-3 text-sm text-stone-600 dark:text-stone-400">Features</p>
       <div class="grid grid-cols-3 gap-x-1">
         <NavMini v-for="item in groups" :key="item.to" v-bind="item" />
       </div>
@@ -48,8 +48,8 @@ const depth = [
 
     <template #stage>
       <NavStage to="/features" tint="keep" action="See every feature">
-        <img src="/img/landing/sketch-releases.svg" alt="" class="mx-auto mb-2.5 block h-auto w-full max-w-55 dark:hidden">
-        <img src="/img/landing/sketch-releases-night.svg" alt="" class="mx-auto mb-2.5 hidden h-auto w-full max-w-55 dark:block">
+        <img src="/img/landing/sketch-releases.svg" alt="" class="mx-auto -mt-6 -mb-3 block h-auto w-full max-w-60 dark:hidden">
+        <img src="/img/landing/sketch-releases-night.svg" alt="" class="mx-auto -mt-6 -mb-3 hidden h-auto w-full max-w-60 dark:block">
         <span class="font-display text-[25px]/[1.15]">The parts you need to run what you build.</span>
       </NavStage>
     </template>

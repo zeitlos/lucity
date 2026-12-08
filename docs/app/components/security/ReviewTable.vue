@@ -15,7 +15,7 @@ interface Row {
 const rows: Row[] = [
   {
     area: 'Where data lives',
-    answer: 'Apps and databases run in Germany. Buckets and database backups are stored in France. Lucity is a Swiss company.',
+    answer: 'In the EU: apps, databases, buckets and backups. Lucity is a Swiss company.',
     check: { label: 'Privacy policy', to: '/legal/privacy-policy' },
   },
   {

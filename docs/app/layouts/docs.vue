@@ -3,17 +3,21 @@ provide('navigation', await useContentSectionNavigation());
 </script>
 
 <template>
-  <UMain>
-    <UContainer>
-      <UPage>
-        <template #left>
-          <UPageAside>
-            <DocsAsideLeftTop />
-            <DocsAsideLeftBody />
-          </UPageAside>
-        </template>
-        <slot />
-      </UPage>
-    </UContainer>
-  </UMain>
+  <div class="[--ui-header-height:84px]">
+    <AnnouncementBanner />
+    <LandingNav />
+    <UMain>
+      <UContainer>
+        <UPage>
+          <template #left>
+            <UPageAside>
+              <DocsAsideLeftBody />
+            </UPageAside>
+          </template>
+          <slot />
+        </UPage>
+      </UContainer>
+    </UMain>
+    <SiteFooter plain />
+  </div>
 </template>

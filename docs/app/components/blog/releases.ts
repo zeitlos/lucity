@@ -9,12 +9,20 @@ export interface Release {
 export const releasesUrl = 'https://github.com/zeitlos/lucity/releases';
 
 const tags: Record<string, string> = {
+  '4 Dec': 'v26.12.1',
   '23 Nov': 'v26.11.5',
   '17 Nov': 'v26.11.4',
-  '11 Nov': 'v26.11.3',
 };
 
 const earlier: Release[] = [
+  {
+    date: '11 Nov',
+    tag: 'v26.11.3',
+    items: [
+      { name: 'Deploy one app from a monorepo', text: 'Lucity lists the apps it finds in your repository and you pick the one to deploy.' },
+      { name: 'Custom domains behind a proxy', text: "Keep your DNS provider's proxy on. Your domain still verifies and gets its certificate." },
+    ],
+  },
   {
     date: '6 Nov',
     tag: 'v26.11.2',

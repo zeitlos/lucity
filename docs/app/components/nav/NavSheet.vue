@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import type { ContentNavigationItem } from '@nuxt/content';
+
 defineProps<{
   signInUrl: string;
   signUpUrl: string;
@@ -23,7 +25,7 @@ const groups = [
       { to: '/use-cases/agencies', label: 'Agencies' },
       { to: '/use-cases/platform-teams', label: 'Platform teams' },
       { to: '/agents', label: 'Agent hosting', soon: true },
-      { to: '/comparisons', label: 'Switching from another platform' },
+      { to: '/comparisons', label: 'Comparisons' },
     ],
   },
   {
@@ -38,13 +40,30 @@ const groups = [
   },
 ];
 
-const expanded = ref<string | null>('solutions');
+const sectionNavigation = inject<Ref<ContentNavigationItem[] | null>>('navigation', ref(null));
+const section = useContentSection();
+const inSection = computed(() => !!sectionNavigation.value?.length);
+
+const expanded = ref<string | null>(inSection.value ? null : 'solutions');
 
 const row = 'flex min-h-15.5 items-center justify-between border-b border-stone-300/70 text-xl text-stone-900 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-(--nav-accent) dark:border-stone-800 dark:text-stone-100';
 </script>
 
 <template>
   <div class="px-6 pt-1 pb-8 text-left">
+    <div v-if="inSection" class="border-b border-stone-300/70 pt-4 pb-5 dark:border-stone-800">
+      <UContentSearchButton
+        :collapsed="false"
+        variant="outline"
+        class="mb-4 w-full justify-start py-2.5 bg-elevated hover:bg-accented"
+        :ui="{ leadingIcon: 'size-4' }"
+      />
+      <p class="mb-2 text-sm font-semibold text-stone-600 dark:text-stone-400">
+        {{ section.label }}
+      </p>
+      <DocsNavTree />
+    </div>
+
     <nav aria-label="Main" class="flex flex-col">
       <div v-for="group in groups" :key="group.key" class="border-b border-stone-300/70 dark:border-stone-800">
         <button

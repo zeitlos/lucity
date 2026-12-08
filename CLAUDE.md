@@ -1,6 +1,6 @@
 # Lucity
 
-Open-source PaaS on Kubernetes with full ejectability. Monorepo with a single Go control-plane binary plus a Vue 3 dashboard.
+The European open source alternative to Vercel, Heroku and Railway. Connect a repo and Lucity runs it, with databases, domains, backups and scaling built in, and everything stays ejectable to plain Kubernetes and Helm. Monorepo with the Go platform services plus a Vue 3 dashboard.
 
 ## Project
 

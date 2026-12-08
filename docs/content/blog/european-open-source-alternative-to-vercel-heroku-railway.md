@@ -2,6 +2,8 @@
 title: "The European open-source alternative to Vercel, Heroku, and Railway"
 description: "Why I built Lucity: the same developer experience as Vercel, Heroku, and Railway, on an open platform you own and can leave at any time."
 date: "2026-07-27"
+seo:
+  description: "Lucity is a European, open source alternative to Vercel, Heroku and Railway, with git push deploys and managed PostgreSQL. Hosted in the EU by a Swiss company, with no lock-in."
 author: "Christian Blättler"
 ---
 
@@ -34,6 +36,8 @@ The result is Lucity. You can [try it for free](https://lucity.cloud/app/login).
 - Custom domains, private networking, and much more
 
 And naturally, that headline feature is what makes "no lock-in" more than a slogan. When you want out, the [Eject](/docs/eject) button downloads your project as a standard Helm chart, ready to run on any Kubernetes cluster with Lucity out of the picture. It works because Lucity keeps no database of its own: it derives all of its state from Kubernetes and the systems around it. Your infrastructure stays yours.
+
+If you are weighing Lucity against one of the three, I wrote down where it stands as [an alternative to Vercel](/comparisons/vs-vercel), [to Heroku](/comparisons/vs-heroku) and [to Railway](/comparisons/vs-railway), including where each of them is ahead.
 
 Lucity is under active development. Reach out at christian@zeitlos.software or open an issue at [github.com/zeitlos/lucity](https://github.com/zeitlos/lucity) for feature requests and bug reports.
 

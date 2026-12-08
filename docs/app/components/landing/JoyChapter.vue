@@ -4,7 +4,7 @@ const way = ref(0);
 
 const features = [
   { name: 'Push to deploy', text: 'Connect a GitHub repo. Lucity detects the framework, builds it and ships every push.' },
-  { name: 'A live URL, then your domain', text: "Every service gets an address with HTTPS on its first deploy. Add your own domain when you're ready." },
+  { name: 'Instant URLs and domains', text: "Every service gets an address with HTTPS on its first deploy. Add your own domain when you're ready." },
   { name: 'Changes in seconds', text: 'Variables, resources and the start command apply without a rebuild.' },
   { name: 'Your data, right there', text: 'Browse tables and run SQL next to your services, with the slowest queries one tab away.' },
 ];

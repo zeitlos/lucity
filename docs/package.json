@@ -3,21 +3,31 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "nuxt dev --extends docus",
-    "build": "nuxt build --extends docus",
-    "generate": "nuxt generate --extends docus",
-    "preview": "nuxt preview --extends docus",
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
     "shots": "node scripts/capture-screenshots.mjs"
   },
   "dependencies": {
-    "@nuxt/content": "^3.16.1",
-    "@nuxt/ui": "^4.11.3",
+    "@nuxt/content": "^3.17.0",
+    "@nuxt/image": "^2.2.1",
+    "@nuxt/kit": "^4.7.0",
+    "@nuxt/ui": "^4.13.1",
+    "@nuxtjs/sitemap": "^9.2.0",
+    "@takumi-rs/core": "^2.22.1",
     "better-sqlite3": "^12.5.0",
-    "docus": "^5.15.0",
-    "nuxt": "^4.5.2"
+    "nuxt": "^4.7.0",
+    "nuxt-llms": "^0.3.2",
+    "nuxt-og-image": "^7.2.1",
+    "scule": "^1.3.0",
+    "tailwindcss": "^4.3.5"
   },
   "devDependencies": {
     "@iconify-json/devicon": "^1.2.68",
+    "@iconify-json/lucide": "^1.2.159",
+    "@iconify-json/simple-icons": "^1.2.104",
+    "@iconify-json/vscode-icons": "^1.2.100",
     "esbuild": "^0.28.2",
     "playwright": "^1.63.0"
   },

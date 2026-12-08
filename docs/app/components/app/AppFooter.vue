@@ -1,3 +1,0 @@
-<template>
-  <SiteFooter plain />
-</template>

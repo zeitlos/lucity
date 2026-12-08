@@ -14,7 +14,7 @@
     {
       "guid": "lucity",
       "name": "Lucity",
-      "description": "Deploy your code in minutes (no Dockerfile or YAML required). One-click Postgres databases. Minimal lock-in thanks to unique ejectable architecture.",
+      "description": "Get your apps online and running in production, without the lock-in. Connect a repo and Lucity runs it, with databases, domains, backups and scaling built in, and your whole stack stays yours to move anywhere.",
       "webpageUrl": {
         "url": "https://lucity.cloud"
       },

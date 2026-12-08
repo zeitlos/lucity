@@ -24,6 +24,7 @@ useSeo({
   title: page.value.title,
   description: page.value.description,
   type: 'article',
+  markdown: true,
 });
 
 const { data: siblings } = await useAsyncData(`${kebabCase(route.path)}-siblings`, () =>

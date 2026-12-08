@@ -138,7 +138,7 @@ const glyphs = wordmarkGlyphs.map(glyph => ({
 
 const typefaces = [
   { name: 'Mona Sans', role: 'Wordmark, docs and landing page', family: '\'Mona Sans\', system-ui, sans-serif', sample: 'Deploy anything. Own your stack.' },
-  { name: 'Redaction 20', role: 'Headlines', family: 'var(--font-serif)', sample: 'The PaaS you can leave.' },
+  { name: 'Redaction 20', role: 'Headlines', family: 'var(--font-serif)', sample: 'Deploy anything. Own your stack.' },
   { name: 'Sora', role: 'Dashboard', family: 'var(--font-sans)', sample: 'Projects, environments and services' },
   { name: 'Fira Code', role: 'Code', family: 'var(--font-mono)', sample: 'git push origin main' },
 ];

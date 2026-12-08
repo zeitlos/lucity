@@ -1,8 +1,6 @@
 <script setup lang="ts">
 definePageMeta({
   layout: 'landing',
-  header: false,
-  footer: false,
 });
 
 useSeo({
@@ -194,7 +192,7 @@ const groups: Group[] = [
     title: 'Ownership',
     intro: "Where it lives, and how you'd leave.",
     features: [
-      { name: 'Hosting in the EU', text: 'Apps and databases in Germany, files and backups in France.' },
+      { name: 'Hosting in the EU', text: 'Apps, databases, files and backups stay in the EU.' },
       { name: 'Open source', href: 'https://github.com/zeitlos/lucity', text: 'Read every line of the platform.' },
       { name: 'Self-hosting', to: '/docs/self-hosting', text: 'Run the whole platform on your own infrastructure.' },
       { name: 'Eject', to: '/docs/eject', text: 'Download any project in a standard format and run it on any major cloud, without Lucity.' },
@@ -209,6 +207,7 @@ const comparisons = [
   { label: 'vs Render', to: '/comparisons/vs-render' },
   { label: 'vs Fly.io', to: '/comparisons/vs-fly-io' },
   { label: 'vs Coolify', to: '/comparisons/vs-coolify' },
+  { label: 'vs Deploio', to: '/comparisons/vs-deploio' },
 ];
 </script>
 
@@ -331,7 +330,7 @@ const comparisons = [
         The same list, side by side with what you use today.
       </p>
 
-      <div class="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3 xl:grid-cols-6">
+      <div class="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-4 xl:grid-cols-7">
         <NuxtLink
           v-for="comparison in comparisons"
           :key="comparison.to"

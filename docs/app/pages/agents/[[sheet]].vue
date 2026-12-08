@@ -3,8 +3,6 @@ import { agentSheets } from '~/utils/agentSheets';
 
 definePageMeta({
   layout: 'landing',
-  header: false,
-  footer: false,
   key: 'agents',
   scrollToTop: (to, from) => !(to.path.startsWith('/agents') && from.path.startsWith('/agents')),
   validate: route => !route.params.sheet || agentSheets.some(sheet => sheet.slug === route.params.sheet),
