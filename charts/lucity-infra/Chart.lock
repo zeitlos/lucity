@@ -10,30 +10,30 @@ dependencies:
   version: 0.9.0
 - name: victoria-metrics-single
   repository: https://victoriametrics.github.io/helm-charts/
-  version: 0.52.0
+  version: 0.53.0
 - name: victoria-logs-single
   repository: https://victoriametrics.github.io/helm-charts/
   version: 0.13.14
 - name: victoria-metrics-alert
   repository: https://victoriametrics.github.io/helm-charts/
-  version: 0.54.0
+  version: 0.55.0
 - name: grafana
   repository: https://grafana-community.github.io/helm-charts
-  version: 14.7.0
+  version: 14.8.0
 - name: traefik
   repository: https://traefik.github.io/charts
   version: 43.0.0
 - name: hcloud-exporter
   repository: https://promhippie.github.io/charts
-  version: 4.33.0
+  version: 4.34.0
 - name: vertical-pod-autoscaler
   repository: https://kubernetes.github.io/autoscaler
-  version: 0.17.0
+  version: 0.18.0
 - name: agentgateway-crds
   repository: oci://cr.agentgateway.dev/charts
   version: v1.8.1
 - name: agentgateway
   repository: oci://cr.agentgateway.dev/charts
   version: v1.8.1
-digest: sha256:5f40a6d3f3eb9a3a292e84fe96997941ea81a7ce7c5aeaecf74e8cbc5fa388fa
-generated: "2026-12-07T01:43:58.501760648Z"
+digest: sha256:de3ddb36822f6825cc62c573154300e97c0232f70fbb160026939a49fcbed8e1
+generated: "2026-12-09T13:35:47.001571836Z"
