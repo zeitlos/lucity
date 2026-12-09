@@ -1269,6 +1269,8 @@ vertical-pod-autoscaler:
       enabled: true
       createSelfSignedIssuer:
         enabled: true
+    tls:
+      create: false
     mutatingWebhookConfiguration:
       namespaceSelector:
         matchExpressions:
