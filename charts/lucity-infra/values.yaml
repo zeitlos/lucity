@@ -428,7 +428,7 @@ rybbit:
   clickhouse:
     image:
       repository: clickhouse/clickhouse-server
-      tag: "26.3.17.4"
+      tag: "26.3.77.6"
       pullPolicy: IfNotPresent
     port: 8123
     database: analytics
