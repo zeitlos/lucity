@@ -405,8 +405,8 @@ github.com/prometheus/otlptranslator v1.0.0 h1:s0LJW/iN9dkIH+EnhiD3BlkkP5QVIUVEo
 github.com/prometheus/otlptranslator v1.0.0/go.mod h1:vRYWnXvI6aWGpsdY/mOT/cbeVRBlPWtBNDb7kGR3uKM=
 github.com/prometheus/procfs v0.22.0 h1:6q9+/JL9IKAPbCmBrv9n5O5Ty3NKnciV5X7YGw0oics=
 github.com/prometheus/procfs v0.22.0/go.mod h1:CvmFr/GVhIjIvWJZW3tgkODBQMRIf0EyWMQLHCHab58=
-github.com/railwayapp/railpack v0.44.0 h1:MW0Iqy/DCefwXe0xI/C3LUPE6UalOPVBq0p9EcYi6+M=
-github.com/railwayapp/railpack v0.44.0/go.mod h1:FTjH3mLXS/u/h6thLkQ78Goe+NPeLRERS6LqEgFZSBg=
+github.com/railwayapp/railpack v0.45.0 h1:XMZ/Qw/hwrof5pwRLqiJpIEK3oOTUiMVfVgiyTWqexk=
+github.com/railwayapp/railpack v0.45.0/go.mod h1:FTjH3mLXS/u/h6thLkQ78Goe+NPeLRERS6LqEgFZSBg=
 github.com/redis/go-redis/extra/rediscmd/v9 v9.0.5 h1:EaDatTxkdHG+U3Bk4EUr+DZ7fOGwTfezUiUJMaIcaho=
 github.com/redis/go-redis/extra/rediscmd/v9 v9.0.5/go.mod h1:fyalQWdtzDBECAQFBJuQe5bzQ02jGd5Qcbgb97Flm7U=
 github.com/redis/go-redis/extra/redisotel/v9 v9.0.5 h1:EfpWLLCyXw8PSM2/XNJLjI3Pb27yVE+gIAfeqp8LUCc=

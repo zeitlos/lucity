@@ -24,7 +24,7 @@ require (
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/ovh/go-ovh v1.10.0
 	github.com/prometheus/client_golang v1.25.0
-	github.com/railwayapp/railpack v0.44.0
+	github.com/railwayapp/railpack v0.45.0
 	github.com/robfig/cron/v3 v3.0.1
 	github.com/rs/cors v1.11.1
 	github.com/stripe/stripe-go/v87 v87.2.0

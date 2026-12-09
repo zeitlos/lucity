@@ -13,7 +13,7 @@ require (
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/moby/buildkit v0.35.1
 	github.com/opencontainers/image-spec v1.1.1
-	github.com/railwayapp/railpack v0.44.0
+	github.com/railwayapp/railpack v0.45.0
 	github.com/tonistiigi/fsutil v0.0.0-20261103125000-e075fd9305eb
 	github.com/zeitlos/lucity/pkg v0.0.0-20260706084318-3ef7184f18d8
 )
