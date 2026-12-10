@@ -18,11 +18,12 @@ func New(dsn string) *Client {
 }
 
 const (
-	statementTimeout = "30s"
-	maxQueryRows     = 1000
-	maxMessageBytes  = 8 << 20
-	maxResultBytes   = 8 << 20
-	maxTableColumns  = 20000
+	statementTimeout  = "30s"
+	maxQueryRows      = 1000
+	maxMessageBytes   = 8 << 20
+	maxResultBytes    = 8 << 20
+	cellOverheadBytes = 8
+	maxTableColumns   = 20000
 )
 
 func (c *Client) connect(ctx context.Context) (*pgx.Conn, error) {

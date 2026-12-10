@@ -54,7 +54,9 @@ const (
 	maxSubscriptionsPerConnection = 20
 	maxGraphQLTokens              = 2000
 	maxGraphQLBodyBytes           = 1 << 20
-	detectServicesComplexity      = 300
+	maxGraphQLQueryBytes          = 64 << 10
+	maxResponseNameRepeats        = 20
+	exclusiveComplexity           = 300
 )
 
 type openSubscriptionsKey struct{}
@@ -69,11 +71,17 @@ func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvid
 	var complexity gatewaygraphql.ComplexityRoot
 
 	detectServicesCost := func(int, string, *string) int {
-		return detectServicesComplexity
+		return exclusiveComplexity
 	}
 
 	complexity.Query.DetectServices = detectServicesCost
 	complexity.Mutation.DetectServices = detectServicesCost
+	complexity.Mutation.ExecuteQuery = func(int, platform.DatabaseID, string) int {
+		return exclusiveComplexity
+	}
+	complexity.Query.DatabaseTableData = func(int, platform.DatabaseID, string, *string, *int, *int) int {
+		return exclusiveComplexity
+	}
 
 	srv := gqlhandler.New(gatewaygraphql.NewExecutableSchema(gatewaygraphql.Config{
 		Resolvers:  &resolver,
@@ -238,10 +246,13 @@ func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvid
 		},
 		InitTimeout: 10 * time.Second,
 	})
-	srv.SetQueryCache(lru.New[*ast.QueryDocument](1000))
+	queryCache := lru.New[*ast.QueryDocument](1000)
+
+	srv.SetQueryCache(queryCache)
 	srv.SetParserTokenLimit(maxGraphQLTokens)
+	srv.Use(documentLimits{cache: queryCache})
 	srv.Use(extension.Introspection{})
-	srv.Use(extension.FixedComplexityLimit(300))
+	srv.Use(extension.FixedComplexityLimit(exclusiveComplexity))
 
 	// Audit logging for mutations
 	srv.AroundOperations(func(ctx context.Context, next gqlgen.OperationHandler) gqlgen.ResponseHandler {

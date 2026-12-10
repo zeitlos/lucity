@@ -72,13 +72,15 @@ func collectRows(rows pgx.Rows) ([][]*string, error) {
 		cells := make([]*string, len(vals))
 
 		for i, v := range vals {
+			size += cellOverheadBytes
+
 			if v == nil {
 				cells[i] = nil
 				continue
 			}
 
 			s := fmt.Sprintf("%v", v)
-			size += len(s)
+			size += encodedLen(s)
 			cells[i] = &s
 		}
 
@@ -94,6 +96,21 @@ func collectRows(rows pgx.Rows) ([][]*string, error) {
 	}
 
 	return out, nil
+}
+
+func encodedLen(s string) int {
+	n := len(s)
+
+	for i := 0; i < len(s); i++ {
+		switch c := s[i]; {
+		case c == '"' || c == '\\' || c == '\n' || c == '\r' || c == '\t':
+			n++
+		case c < 0x20:
+			n += 5
+		}
+	}
+
+	return n
 }
 
 func rowTooLarge(err error) error {
