@@ -129,6 +129,8 @@ func (c *Client) backupStore(envID platform.EnvironmentID) values.BackupStore {
 // Callers must check history and route manually. elsewhere names the kinds the
 // release may render into namespaces other than its own.
 func installOrUpgrade(ctx context.Context, config *action.Configuration, releaseName, namespace string, chart *helmchart.Chart, vals map[string]any, kinds map[schema.GroupKind]bool, elsewhere map[string]map[schema.GroupKind]bool) (release.Releaser, error) {
+	ctx = context.WithoutCancel(ctx)
+
 	exists, replace, err := releaseState(config, releaseName)
 
 	if err != nil {
@@ -265,7 +267,23 @@ func loadRelease(cfg *action.Configuration) (env *values.Env, installed bool, er
 func deployedVersion(cfg *action.Configuration) (int, error) {
 	deployed, err := cfg.Releases.Deployed(releaseName)
 
-	if errors.Is(err, driver.ErrNoDeployedReleases) {
+	if err == nil {
+		accessor, err := release.NewAccessor(deployed)
+
+		if err != nil {
+			return 0, err
+		}
+
+		return accessor.Version(), nil
+	}
+
+	if !errors.Is(err, driver.ErrNoDeployedReleases) {
+		return 0, err
+	}
+
+	history, err := cfg.Releases.History(releaseName)
+
+	if errors.Is(err, driver.ErrReleaseNotFound) {
 		return 0, nil
 	}
 
@@ -273,13 +291,21 @@ func deployedVersion(cfg *action.Configuration) (int, error) {
 		return 0, err
 	}
 
-	accessor, err := release.NewAccessor(deployed)
+	superseded := 0
 
-	if err != nil {
-		return 0, err
+	for _, revision := range history {
+		accessor, err := release.NewAccessor(revision)
+
+		if err != nil {
+			return 0, err
+		}
+
+		if accessor.Status() == common.StatusSuperseded.String() && accessor.Version() > superseded {
+			superseded = accessor.Version()
+		}
 	}
 
-	return accessor.Version(), nil
+	return superseded, nil
 }
 
 func envToMap(env *values.Env) (map[string]any, error) {

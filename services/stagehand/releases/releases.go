@@ -82,7 +82,7 @@ func New(environment environment.Interface, environments deployer.EnvironmentCli
 		}),
 		applyFailures: prometheus.NewGauge(prometheus.GaugeOpts{
 			Name: "lucity_release_apply_failures",
-			Help: "Environments whose release failed to apply in the last pass.",
+			Help: "Environments whose release failed to read or apply in the last pass.",
 		}),
 	}
 
@@ -210,6 +210,7 @@ func (w *Worker) reconcile(ctx context.Context) error {
 
 		if err != nil {
 			slog.Warn("release: failed to read release", "environment", id, "error", err)
+			failed++
 			continue
 		}
 
@@ -221,6 +222,7 @@ func (w *Worker) reconcile(ctx context.Context) error {
 
 		if err != nil {
 			slog.Warn("release: failed to read chart version", "environment", id, "error", err)
+			failed++
 			continue
 		}
 
