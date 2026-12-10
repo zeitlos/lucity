@@ -2,7 +2,9 @@ package registry
 
 import (
 	"context"
+	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"sync"
@@ -21,6 +23,7 @@ const (
 	errorCacheTTL   = time.Minute
 	fetchTimeout    = 30 * time.Second
 	maxConfigSize   = 1 << 20
+	maxManifestSize = 64 << 10
 	maxCacheEntries = 256
 )
 
@@ -64,15 +67,16 @@ func New(cfg Config) *Client {
 		dialEndpoint: dialEndpoint,
 		keychain:     cfg.Keychain,
 		ttl:          ttl,
-		public: &http.Transport{
+		public: limitedTransport{next: &http.Transport{
 			Proxy:                 nil,
 			DialContext:           publicnet.Dialer(5 * time.Second).DialContext,
 			ForceAttemptHTTP2:     true,
+			DisableCompression:    true,
 			TLSHandshakeTimeout:   5 * time.Second,
 			ResponseHeaderTimeout: 15 * time.Second,
 			MaxIdleConns:          10,
 			IdleConnTimeout:       30 * time.Second,
-		},
+		}},
 		cache: make(map[string]entry),
 	}
 }
@@ -196,4 +200,50 @@ func (c *Client) fetch(ctx context.Context, imageRef string) (*v1.Config, error)
 		Cmd:          cfg.Config.Cmd,
 		ExposedPorts: cfg.Config.ExposedPorts,
 	}, nil
+}
+
+var errResponseTooLarge = errors.New("registry response is too large")
+
+type limitedTransport struct {
+	next http.RoundTripper
+}
+
+func (t limitedTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	resp, err := t.next.RoundTrip(req)
+
+	if err != nil {
+		return nil, err
+	}
+
+	limit := int64(maxConfigSize)
+
+	if strings.Contains(req.URL.Path, "/manifests/") {
+		limit = maxManifestSize
+	}
+
+	if resp.ContentLength > limit {
+		resp.Body.Close()
+		return nil, errResponseTooLarge
+	}
+
+	resp.Body = &limitedBody{ReadCloser: resp.Body, limit: limit}
+
+	return resp, nil
+}
+
+type limitedBody struct {
+	io.ReadCloser
+	limit int64
+	read  int64
+}
+
+func (b *limitedBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	b.read += int64(n)
+
+	if b.read > b.limit {
+		return n, errResponseTooLarge
+	}
+
+	return n, err
 }
