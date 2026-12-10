@@ -150,6 +150,12 @@ export default defineNuxtConfig({
             url: 'https://lucity.cloud',
             logo: 'https://lucity.cloud/logo-light.png?v=4',
             description: 'The European open source alternative to Vercel, Heroku, and Railway. Deploy anything, own your stack.',
+            address: {
+              '@type': 'PostalAddress',
+              addressLocality: 'Bern',
+              addressCountry: 'CH'
+            },
+            areaServed: 'Europe',
             sameAs: [
               'https://github.com/zeitlos/lucity',
               'https://www.linkedin.com/company/lucity/'
