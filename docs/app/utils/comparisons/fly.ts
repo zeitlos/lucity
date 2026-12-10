@@ -8,7 +8,7 @@ export const fly: Comparison = {
   checked: '2026-11-12',
   title: 'European open source Fly.io alternative: Lucity vs Fly.io',
   heading: 'Lucity as a European alternative to Fly.io',
-  pitch: 'Lucity is a European, open source alternative to Fly.io.',
+  pitch: 'Lucity is a managed, open source alternative to Fly.io, made in Switzerland and hosted in the EU.',
   intro: 'Fly.io and Lucity both run your app as containers with databases and storage next to it. Fly is built around machines you place anywhere in the world; Lucity around a project you run from a dashboard. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Fly.io is remarkable infrastructure, and its engineering blog is one of the best in the business.',
   take: "Fly is what I'd pick if I wanted to build a platform, not use one. The Machines API is superb engineering. But it hands you machines, not a project: environments, previews and alerts are yours to assemble. That is a different layer than Lucity, and that's fine.",

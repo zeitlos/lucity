@@ -8,7 +8,7 @@ export const railway: Comparison = {
   checked: '2026-11-12',
   title: 'European open source Railway alternative: Lucity vs Railway',
   heading: 'Lucity as a European alternative to Railway',
-  pitch: 'Lucity is a European, open source alternative to Railway.',
+  pitch: 'Lucity is a managed, open source alternative to Railway, made in Switzerland and hosted in the EU.',
   intro: 'Railway and Lucity both turn a repository into a running app, with databases, buckets and domains next to it. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Railway is a good platform. Lucity even builds your code with Railpack, which Railway made and open-sourced.',
   take: "Credit where it's due: Railway has the best UX and DX of every platform we compare ourselves to. The canvas, the speed, the small details. I open it regularly, partly to steal ideas. But for sovereignty it's the antichrist: a US provider running on venture capital. That money wants a return, so the chance of enshittification is high.",

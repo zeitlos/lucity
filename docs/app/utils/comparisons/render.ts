@@ -8,7 +8,7 @@ export const render: Comparison = {
   checked: '2026-11-12',
   title: 'European open source Render alternative: Lucity vs Render',
   heading: 'Lucity as a European alternative to Render',
-  pitch: 'Lucity is a European, open source alternative to Render.',
+  pitch: 'Lucity is a managed, open source alternative to Render, made in Switzerland and hosted in the EU.',
   intro: 'Render and Lucity both deploy from a repository and run services and databases next to each other. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Render is a careful, well-documented platform that a lot of teams are happy on.',
   take: "Render is the Heroku successor that actually shipped: solid, well documented, a little boring, and I mean that as a compliment. The catch is the same as with Railway, a US company on venture capital, and with fixed instance sizes you pay for the box whether you use it or not.",

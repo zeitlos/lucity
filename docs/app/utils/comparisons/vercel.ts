@@ -8,7 +8,7 @@ export const vercel: Comparison = {
   checked: '2026-11-12',
   title: 'European open source Vercel alternative: Lucity vs Vercel',
   heading: 'Lucity as a European alternative to Vercel',
-  pitch: 'Lucity is a European, open source alternative to Vercel.',
+  pitch: 'Lucity is a managed, open source alternative to Vercel, made in Switzerland and hosted in the EU.',
   intro: 'Vercel and Lucity both deploy a repository on every push, but they are built for different shapes of app. Vercel runs your code per request on a global edge; Lucity runs long-lived services with their databases and storage. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Vercel makes Next.js and much of the modern frontend toolchain, and its developer experience set the bar for everyone else.',
   take: [

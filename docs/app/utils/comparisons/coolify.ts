@@ -6,9 +6,9 @@ export const coolify: Comparison = {
   name: 'Coolify',
   icon: 'i-simple-icons-coolify',
   checked: '2026-11-12',
-  title: 'Hosted Coolify alternative: Lucity vs Coolify',
-  heading: 'Lucity as a hosted alternative to Coolify',
-  pitch: 'Lucity is a hosted, open source alternative to Coolify, with no servers to look after.',
+  title: 'Managed Coolify alternative: Lucity vs Coolify',
+  heading: 'Lucity as a managed alternative to Coolify',
+  pitch: 'Lucity is a managed, open source alternative to Coolify, with no servers to look after. Made in Switzerland, hosted in the EU.',
   intro: 'Coolify and Lucity are both open source, and both turn a repository into a running app. Coolify runs it on servers you bring; Lucity runs it for you, or on a Kubernetes cluster of your own. This page explains where they differ, to help you pick the one that fits your project.',
   respect: 'Coolify is a popular, fast-moving project with a big community, and the right tool for a lot of people.',
   take: "Coolify is cool (sorry) if you want to run a hobby deployment on one box. It falls apart once you bring a team, more than one tenant, or a second server. And the security history worries me: those weren't unlucky bugs, they point at gaps in the foundations.",
@@ -284,7 +284,7 @@ export const coolify: Comparison = {
   differ: [
     {
       title: 'Two ways to own it.',
-      text: 'Both are open source. Coolify runs Docker on servers you bring. Lucity runs on Kubernetes, managed for you or on your own cluster, and an ejected project is a standard Helm chart.',
+      text: 'Both are open source. Coolify runs Docker on servers you bring. Lucity runs on Kubernetes, managed for you so you never touch it, or on your own cluster, and an ejected project is a standard Helm chart.',
     },
     { title: 'Who is on call.', text: 'On Coolify, you are. On Lucity Cloud, we are.' },
     {

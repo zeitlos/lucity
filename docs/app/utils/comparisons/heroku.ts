@@ -8,7 +8,7 @@ export const heroku: Comparison = {
   checked: '2026-11-12',
   title: 'European open source Heroku alternative: Lucity vs Heroku',
   heading: 'Lucity as a European alternative to Heroku',
-  pitch: 'Lucity is a European, open source alternative to Heroku.',
+  pitch: 'Lucity is a managed, open source alternative to Heroku, made in Switzerland and hosted in the EU.',
   intro: 'Heroku made “push your code and it runs” normal, and Lucity borrows plenty of its ideas. This page explains where the two differ today, to help you pick the one that fits your project.',
   respect: 'Heroku invented much of what platforms like Lucity do, from buildpacks to the twelve-factor app.',
   take: "Heroku taught the rest of us how this should feel. But its prime is over. Since February 2026 it is in “sustaining engineering”, which is a polite way of saying nobody builds new things there anymore. I wouldn't start a project on it today.",
