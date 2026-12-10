@@ -24,7 +24,7 @@ type ProjectID struct {
 func ParseProjectID(s string) (ProjectID, error) {
 	ws, name, ok := strings.Cut(s, "/")
 
-	if !ok || ws == "" || name == "" {
+	if !ok || !ValidWorkspaceID(ws) || !ValidID(name) {
 		return ProjectID{}, usererror.Errorf("invalid project id %q", s)
 	}
 

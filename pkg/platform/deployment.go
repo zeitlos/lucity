@@ -90,7 +90,7 @@ type DeploymentID struct {
 func ParseDeploymentID(s string) (DeploymentID, error) {
 	parts := strings.SplitN(s, "/", 5)
 
-	if len(parts) != 5 || slices.Contains(parts, "") {
+	if len(parts) != 5 || slices.Contains(parts, "") || !validEnvironmentPath(parts[0], parts[1], parts[2]) {
 		return DeploymentID{}, usererror.Errorf("invalid deployment id %q", s)
 	}
 

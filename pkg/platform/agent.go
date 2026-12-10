@@ -25,7 +25,7 @@ type ModelProviderID struct {
 func ParseModelProviderID(s string) (ModelProviderID, error) {
 	workspace, name, ok := strings.Cut(s, "/")
 
-	if !ok || workspace == "" || name == "" || strings.Contains(name, "/") {
+	if !ok || !ValidWorkspaceID(workspace) || name == "" || strings.Contains(name, "/") {
 		return ModelProviderID{}, usererror.Errorf("invalid model provider id %q", s)
 	}
 
@@ -74,7 +74,7 @@ type ConnectorID struct {
 func ParseConnectorID(s string) (ConnectorID, error) {
 	workspace, name, ok := strings.Cut(s, "/")
 
-	if !ok || workspace == "" || name == "" || strings.Contains(name, "/") {
+	if !ok || !ValidWorkspaceID(workspace) || name == "" || strings.Contains(name, "/") {
 		return ConnectorID{}, usererror.Errorf("invalid connector id %q", s)
 	}
 
@@ -123,7 +123,7 @@ type ChatAppID struct {
 func ParseChatAppID(s string) (ChatAppID, error) {
 	workspace, name, ok := strings.Cut(s, "/")
 
-	if !ok || workspace == "" || name == "" || strings.Contains(name, "/") {
+	if !ok || !ValidWorkspaceID(workspace) || name == "" || strings.Contains(name, "/") {
 		return ChatAppID{}, usererror.Errorf("invalid chat app id %q", s)
 	}
 
@@ -174,7 +174,7 @@ type AgentID struct {
 func ParseAgentID(s string) (AgentID, error) {
 	parts := strings.SplitN(s, "/", 4)
 
-	if len(parts) != 4 || slices.Contains(parts, "") || strings.Contains(parts[3], "/") {
+	if len(parts) != 4 || slices.Contains(parts, "") || !validEnvironmentPath(parts[0], parts[1], parts[2]) || strings.Contains(parts[3], "/") {
 		return AgentID{}, usererror.Errorf("invalid agent id %q", s)
 	}
 
@@ -277,6 +277,10 @@ func (a AgentSessionID) WorkspaceID() string {
 	return a.Agent.Workspace
 }
 
+func (a AgentSessionID) Namespace() string {
+	return a.Agent.Namespace()
+}
+
 func (a *AgentSessionID) UnmarshalGQL(val interface{}) error {
 	str, ok := val.(string)
 
@@ -338,6 +342,10 @@ func (a AgentTriggerID) String() string {
 
 func (a AgentTriggerID) WorkspaceID() string {
 	return a.Agent.Workspace
+}
+
+func (a AgentTriggerID) Namespace() string {
+	return a.Agent.Namespace()
 }
 
 func (a *AgentTriggerID) UnmarshalGQL(val interface{}) error {

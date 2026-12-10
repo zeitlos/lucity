@@ -5,6 +5,7 @@ import (
 	"sort"
 
 	core "k8s.io/api/core/v1"
+	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	meta "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/labels"
 	coreinformers "k8s.io/client-go/informers/core/v1"
@@ -114,4 +115,31 @@ func indexByProject(object any) ([]string, error) {
 
 func projectKey(workspace, project string) string {
 	return workspace + "/" + project
+}
+
+// NamespaceWorkspace returns the workspace label of the namespace called name
+// and whether the namespace exists. An existing namespace without the label
+// returns an empty workspace.
+func (c *Client) NamespaceWorkspace(ctx context.Context, name string) (string, bool, error) {
+	if c.namespaces.HasSynced() {
+		object, exists, err := c.namespaces.GetIndexer().GetByKey(name)
+
+		if err == nil && exists {
+			if namespace, ok := object.(*core.Namespace); ok {
+				return namespace.Labels[workspaceLabel], true, nil
+			}
+		}
+	}
+
+	namespace, err := c.kubernetes.CoreV1().Namespaces().Get(ctx, name, meta.GetOptions{})
+
+	if apierrors.IsNotFound(err) {
+		return "", false, nil
+	}
+
+	if err != nil {
+		return "", false, err
+	}
+
+	return namespace.Labels[workspaceLabel], true, nil
 }

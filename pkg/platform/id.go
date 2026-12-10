@@ -12,12 +12,26 @@ import (
 // IDMaxLength is the longest id a project, environment, service or resource can have.
 const IDMaxLength = 16
 
-var idPattern = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
+var (
+	idPattern          = regexp.MustCompile(`^[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
+	workspaceIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`)
+)
 
 // ValidID reports whether id follows the id rule: 2 to IDMaxLength lowercase
 // letters, digits and hyphens, starting and ending with a letter or digit.
 func ValidID(id string) bool {
 	return len(id) >= 2 && len(id) <= IDMaxLength && idPattern.MatchString(id)
+}
+
+// ValidWorkspaceID reports whether id follows the workspace id rule: 3 to 63
+// lowercase letters, digits and hyphens, starting and ending with a letter or
+// digit. Workspaces created before the id rule may be longer than IDMaxLength.
+func ValidWorkspaceID(id string) bool {
+	return workspaceIDPattern.MatchString(id)
+}
+
+func validEnvironmentPath(workspace, project, environment string) bool {
+	return ValidWorkspaceID(workspace) && ValidID(project) && ValidID(environment)
 }
 
 // DeriveID turns a readable name into an id. Names without two usable

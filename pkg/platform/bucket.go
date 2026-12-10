@@ -21,7 +21,7 @@ type BucketID struct {
 func ParseBucketID(s string) (BucketID, error) {
 	parts := strings.SplitN(s, "/", 4)
 
-	if len(parts) != 4 || slices.Contains(parts, "") {
+	if len(parts) != 4 || slices.Contains(parts, "") || !validEnvironmentPath(parts[0], parts[1], parts[2]) {
 		return BucketID{}, usererror.Errorf("invalid bucket id %q", s)
 	}
 

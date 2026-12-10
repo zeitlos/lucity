@@ -45,7 +45,7 @@ type Volume struct {
 func ParseVolumeID(s string) (VolumeID, error) {
 	parts := strings.SplitN(s, "/", 4)
 
-	if len(parts) != 4 || slices.Contains(parts, "") {
+	if len(parts) != 4 || slices.Contains(parts, "") || !validEnvironmentPath(parts[0], parts[1], parts[2]) {
 		return VolumeID{}, usererror.Errorf("invalid volume id %q", s)
 	}
 

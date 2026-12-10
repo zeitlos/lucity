@@ -39,7 +39,7 @@ type KeyValueStoreID struct {
 func ParseKeyValueStoreID(s string) (KeyValueStoreID, error) {
 	parts := strings.SplitN(s, "/", 4)
 
-	if len(parts) != 4 || slices.Contains(parts, "") {
+	if len(parts) != 4 || slices.Contains(parts, "") || !validEnvironmentPath(parts[0], parts[1], parts[2]) {
 		return KeyValueStoreID{}, usererror.Errorf("invalid key-value store id %q", s)
 	}
 

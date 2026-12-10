@@ -22,6 +22,18 @@ func (c *Client) Environment(ctx context.Context, id EnvironmentID) (*Environmen
 	return c.platform.Environment(ctx, id)
 }
 
+// NamespaceAllowed reports whether workspace may act on the namespace: it
+// doesn't exist yet, or it carries that workspace's label.
+func (c *Client) NamespaceAllowed(ctx context.Context, namespace, workspace string) (bool, error) {
+	owner, exists, err := c.platform.NamespaceWorkspace(ctx, namespace)
+
+	if err != nil {
+		return false, err
+	}
+
+	return !exists || owner == workspace, nil
+}
+
 const updateSettle = time.Second
 
 // EnvironmentUpdates sends the environment, then sends it again after the

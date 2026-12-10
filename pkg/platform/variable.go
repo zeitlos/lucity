@@ -37,7 +37,7 @@ type VariableID struct {
 func ParseVariableID(s string) (VariableID, error) {
 	parts := strings.SplitN(s, "/", 5)
 
-	if len(parts) != 5 || slices.Contains(parts, "") {
+	if len(parts) != 5 || slices.Contains(parts, "") || !validEnvironmentPath(parts[0], parts[1], parts[2]) {
 		return VariableID{}, usererror.Errorf("invalid variable id %q", s)
 	}
 
@@ -60,6 +60,10 @@ func (v VariableID) String() string {
 
 func (v VariableID) EnvironmentID() EnvironmentID {
 	return EnvironmentID{Workspace: v.Workspace, Project: v.Project, Name: v.Environment}
+}
+
+func (v VariableID) Namespace() string {
+	return v.EnvironmentID().Namespace()
 }
 
 func (v VariableID) WorkspaceID() string {

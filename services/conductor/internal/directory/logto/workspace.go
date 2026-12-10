@@ -4,16 +4,14 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"regexp"
 	"time"
 
 	"github.com/zeitlos/lucity/pkg/auth"
 	"github.com/zeitlos/lucity/pkg/logto"
+	"github.com/zeitlos/lucity/pkg/platform"
 	"github.com/zeitlos/lucity/pkg/usererror"
 	"github.com/zeitlos/lucity/services/conductor/internal/directory"
 )
-
-var workspaceIDPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$`)
 
 func (c *Client) Workspaces(ctx context.Context) ([]directory.Workspace, error) {
 	orgs, err := c.api.Organizations(ctx)
@@ -60,7 +58,7 @@ func (c *Client) Workspace(ctx context.Context, id string) (*directory.Workspace
 }
 
 func (c *Client) CreateWorkspace(ctx context.Context, id, name string, metadata map[string]any) (*directory.WorkspaceDetails, error) {
-	if !workspaceIDPattern.MatchString(id) {
+	if !platform.ValidWorkspaceID(id) {
 		return nil, usererror.New("invalid workspace ID: must be 3-63 lowercase alphanumeric characters or hyphens")
 	}
 

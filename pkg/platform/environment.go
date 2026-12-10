@@ -34,7 +34,7 @@ func ParseEnvironmentID(s string) (EnvironmentID, error) {
 
 	proj, name, ok := strings.Cut(rest, "/")
 
-	if !ok || proj == "" || name == "" {
+	if !ok || !validEnvironmentPath(ws, proj, name) {
 		return EnvironmentID{}, usererror.Errorf("invalid environment id %q", s)
 	}
 

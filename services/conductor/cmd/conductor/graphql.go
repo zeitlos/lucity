@@ -305,6 +305,24 @@ func NewGraphQLServer(port string, conductorClient *conductor.Client, oidcProvid
 					return usererror.New("not found")
 				}
 
+				namespaced, ok := scoped.(interface{ Namespace() string })
+
+				if !ok {
+					return nil
+				}
+
+				allowed, err := conductorClient.NamespaceAllowed(ctx, namespaced.Namespace(), callerWorkspace)
+
+				if err != nil {
+					return err
+				}
+
+				if !allowed {
+					slog.WarnContext(ctx, "namespace of id belongs to another workspace", "namespace", namespaced.Namespace(), "header", callerWorkspace)
+
+					return usererror.New("not found")
+				}
+
 				return nil
 			})
 
