@@ -46,6 +46,10 @@ func (c *Client) Plan(ctx context.Context, repoURL, ref, token, contextPath stri
 		return nil, fmt.Errorf("hide symlinks: %w", err)
 	}
 
+	if err := sourcetree.RemoveDirectorySymlinks(tmpDir); err != nil {
+		return nil, fmt.Errorf("remove directory symlinks: %w", err)
+	}
+
 	dir, err := contextDir(tmpDir, contextPath)
 
 	if err != nil {

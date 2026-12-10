@@ -66,3 +66,33 @@ func HideEscapingSymlinks(dir string) (func() error, error) {
 
 	return restore, nil
 }
+
+// RemoveDirectorySymlinks removes the symlinks under dir that resolve to a
+// directory, so tools that walk the tree and follow links cannot loop.
+func RemoveDirectorySymlinks(dir string) error {
+	root, err := os.OpenRoot(dir)
+
+	if err != nil {
+		return err
+	}
+
+	defer root.Close()
+
+	return fs.WalkDir(root.FS(), ".", func(path string, entry fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+
+		if entry.Type()&fs.ModeSymlink == 0 {
+			return nil
+		}
+
+		info, err := root.Stat(path)
+
+		if err != nil || !info.IsDir() {
+			return nil
+		}
+
+		return root.Remove(path)
+	})
+}
