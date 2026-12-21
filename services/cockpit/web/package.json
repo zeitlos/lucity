@@ -15,11 +15,11 @@
   },
   "dependencies": {
     "@apollo/client": "3.14.1",
-    "@lucide/vue": "1.87.0",
+    "@lucide/vue": "1.94.0",
     "@tailwindcss/vite": "4.3.5",
     "@vue/apollo-composable": "4.2.2",
     "graphql": "16.15.0",
-    "rrweb-player": "2.3.1",
+    "rrweb-player": "2.4.0",
     "tailwindcss": "4.3.5",
     "vue": "3.5.47"
   },
@@ -27,19 +27,19 @@
     "@graphql-codegen/cli": "8.0.0",
     "@graphql-codegen/client-preset": "7.0.1",
     "@tsconfig/node26": "26.0.2",
-    "@types/node": "26.6.11",
-    "@vitejs/plugin-vue": "6.1.1",
+    "@types/node": "26.6.12",
+    "@vitejs/plugin-vue": "6.1.2",
     "@vue/eslint-config-typescript": "14.9.0",
     "@vue/tsconfig": "0.9.1",
-    "eslint": "10.16.0",
-    "eslint-plugin-oxlint": "1.96.0",
+    "eslint": "10.17.0",
+    "eslint-plugin-oxlint": "1.98.0",
     "eslint-plugin-vue": "10.13.0",
     "jiti": "2.7.0",
     "npm-run-all2": "9.1.0",
-    "oxlint": "1.96.0",
+    "oxlint": "1.98.0",
     "typescript": "6.0.3",
-    "vite": "8.4.1",
-    "vue-tsc": "3.3.14"
+    "vite": "8.4.4",
+    "vue-tsc": "3.4.3"
   },
   "engines": {
     "node": ">=24"
