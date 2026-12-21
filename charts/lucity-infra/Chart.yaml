@@ -23,7 +23,7 @@ dependencies:
     repository: "https://victoriametrics.github.io/helm-charts/"
     condition: victoria-metrics-single.enabled
   - name: victoria-logs-single
-    version: "0.13.14"
+    version: "0.13.15"
     repository: "https://victoriametrics.github.io/helm-charts/"
     condition: victoria-logs-single.enabled
   - name: victoria-metrics-alert
@@ -31,7 +31,7 @@ dependencies:
     repository: "https://victoriametrics.github.io/helm-charts/"
     condition: victoria-metrics-alert.enabled
   - name: grafana
-    version: "14.8.0"
+    version: "14.9.0"
     repository: "https://grafana-community.github.io/helm-charts"
     condition: grafana.enabled
   - name: traefik
@@ -39,7 +39,7 @@ dependencies:
     repository: "https://traefik.github.io/charts"
     condition: traefik.enabled
   - name: hcloud-exporter
-    version: "4.34.0"
+    version: "4.35.0"
     repository: "https://promhippie.github.io/charts"
     condition: hcloud-exporter.enabled
   - name: vertical-pod-autoscaler
