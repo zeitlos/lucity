@@ -32,7 +32,7 @@
     "playwright": "^1.63.0"
   },
   "overrides": {
-    "mdast-util-to-markdown": "2.2.5",
+    "mdast-util-to-markdown": "2.2.6",
     "nuxt": {
       "unimport": "7.1.0"
     }
