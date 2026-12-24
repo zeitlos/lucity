@@ -1,4 +1,4 @@
-FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine@sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa AS builder
 
 WORKDIR /workspace
 ENV GOWORK=off
@@ -16,7 +16,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     cd services/agent && \
     GOOS=$TARGETOS GOARCH=$TARGETARCH CGO_ENABLED=0 go build -ldflags="-s -w" -o /out/agent ./cmd/agent
 
-FROM --platform=$BUILDPLATFORM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c AS harnesses
+FROM --platform=$BUILDPLATFORM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214 AS harnesses
 
 ARG TARGETARCH
 WORKDIR /opt/harness
@@ -27,7 +27,7 @@ RUN NPM_CPU=$([ "$TARGETARCH" = "arm64" ] && echo arm64 || echo x64) && \
     ln -s "../$OPENCODE/bin/opencode" node_modules/.bin/opencode && \
     npm cache clean --force
 
-FROM node:26-bookworm-slim@sha256:c54438ba7af5c051f986abcbd084d07111a0c442343f3c27941806a4dddcb57c
+FROM node:26-bookworm-slim@sha256:91800df00693b328158b9ed5ed77eb28d63afdba500fed37789eed57dc17e214
 
 RUN apt-get update && \
     apt-get install -y --no-install-recommends ca-certificates curl git ripgrep && \
