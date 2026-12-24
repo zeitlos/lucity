@@ -205,6 +205,12 @@
       "allowedVersions": "<13"
     },
     {
+      "description": "7.2 silently skips auto-imports after some TypeScript type assertions (unjs/unimport#602), so pages fail with 'is not defined' at prerender; lift together with the nuxt override in docs/package.json once a release fixes it",
+      "matchFileNames": ["docs/package.json"],
+      "matchPackageNames": ["unimport"],
+      "allowedVersions": "<7.2"
+    },
+    {
       "matchFileNames": ["services/dashboard/package.json"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "dashboard npm non-major"
